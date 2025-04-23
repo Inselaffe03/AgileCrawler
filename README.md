@@ -10,7 +10,7 @@
 ## Projektstruktur
 
 ```txt
-Hello-World
+AgileCrawler
 ├── README.md (diese Datei)
 ├── hello_world   (Codeordner für "Hello World")
 │   ├── main.cpp
@@ -30,8 +30,7 @@ Hello-World
 │       ├── sprint_ziel.md
 │       ├── review.md
 │       ├── retrospective.md
-│       └── increment
-│   
+│       └── increment 
 └── .gitignore
 ```
 
@@ -91,16 +90,16 @@ Die Projektgruppe (bitte hier namentlich oder mit Kürzel aufführen).
 
 Projektgruppe INF-5:
 
-Jason Buche
-Mark Triloff
-Max Bergmann
-Christian Hohner
-Patrik Kallaba
-Malte Kahn
-Lukas Lensinger
-Justus Sager
-Lukas Schlicher
-Michael Titze
+- Jason Buche
+- Mark Triloff
+- Max Bergmann
+- Christian Hohner
+- Patrik Kallaba
+- Malte Kahn
+- Lukas Lensinger
+- Justus Sager
+- Lukas Schlicher
+- Michael Titze
 
 ### Lizenz
 Dieses Projekt steht ausschließlich im Sinne des Moduls AEM + PIC zur Verfügung.

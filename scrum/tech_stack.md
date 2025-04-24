@@ -5,5 +5,8 @@ CLion als IDE
 
 Folgende Libraries werden innerhalb des Projekts verwendet
 - sfml (v3.0.1)
+  - https://github.com/SFML/SFML
 - box2d (v3.0.0)
+  - https://github.com/erincatto/box2d
 - imgui
+  - https://github.com/ocornut/imgui

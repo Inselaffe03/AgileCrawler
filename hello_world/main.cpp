@@ -9,5 +9,6 @@ int main(int argc, char *argv[]) {
     std::cout << "Hello! This the Hello World from Mark" << std::endl;
     std::cout << "Hello! This the Hello World from Max" << std::endl;
     std::cout << "Hello World from Malte" << std::endl;
+    std::cout << "Hello World from Patrik" << std::endl;
     return 0;
 }

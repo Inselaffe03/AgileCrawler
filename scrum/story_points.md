@@ -10,6 +10,6 @@ Die Rule of Three bezieht sich auf folgende drei zentrale Elemente in einer Klas
 
 1. **Destruktor**
 2. **Kopierkonstruktor**
-3.  **Kopierkonstruktor**
+3. **Copy-Assignment-Operator**
 
 Dadurch ist der Umfang für jeden im Team klar verständlich, und gleichzeitig bleibt der Story Point kompakt genug, um gut abgeschätzt und umgesetzt zu werden – also nicht zu groß und nicht zu unhandlich.

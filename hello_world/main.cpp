@@ -1,7 +1,6 @@
 #include <iostream>
 
 int main(int argc, char *argv[]) {
-<<<<<<< hello_world/main.cpp
     std::cout << "Hello World from the hello_world" << std::endl;
     std::cout << "Michael" << std::endl;
     std::cout << "Hello! This the Hello World from Jason" << std::endl;

@@ -3,6 +3,7 @@
 int main(int argc, char *argv[]) {
     std::cout << "Hello! This the Hello World from Jason" << std::endl;
     std::cout << "Hello from Justus" << std::endl;
+    std::cout << "Hallihallo (Oder Hallo Welt) von Lukas L." << std::endl;
     std::cout << "Hello! This the Hello World from Mark" << std::endl;
     return 0;
 }

@@ -5,6 +5,8 @@
 #include "SFML/Window.hpp"
 #include <SFML/Graphics.hpp>
 
+#define PLAYER_SPEED 5
+
 int main(int argc, char *argv[]) {
     sf::RenderWindow window(sf::VideoMode({800, 600}), "AgileCrawler", sf::Style::Default, sf::State::Windowed);
 
@@ -22,9 +24,21 @@ int main(int argc, char *argv[]) {
         // check all the window's events that were triggered since the last iteration of the loop
         while (const std::optional event = window.pollEvent()) {
             if (event->is<sf::Event::KeyPressed>()) {
-                if (event->getIf<sf::Event::KeyPressed>()->code == sf::Keyboard::Key::A) {
+                if (event->getIf<sf::Event::KeyPressed>()->code == sf::Keyboard::Key::W) {
                     sf::Vector2f player_pos = player.getPosition();
-                    player_pos.x -= 5;
+                    player_pos.y -= PLAYER_SPEED;
+                    player.setPosition(player_pos);
+                } else if (event->getIf<sf::Event::KeyPressed>()->code == sf::Keyboard::Key::A) {
+                    sf::Vector2f player_pos = player.getPosition();
+                    player_pos.x -= PLAYER_SPEED;
+                    player.setPosition(player_pos);
+                } else if (event->getIf<sf::Event::KeyPressed>()->code == sf::Keyboard::Key::S) {
+                    sf::Vector2f player_pos = player.getPosition();
+                    player_pos.y += PLAYER_SPEED;
+                    player.setPosition(player_pos);
+                } else if (event->getIf<sf::Event::KeyPressed>()->code == sf::Keyboard::Key::D) {
+                    sf::Vector2f player_pos = player.getPosition();
+                    player_pos.x += PLAYER_SPEED;
                     player.setPosition(player_pos);
                 } else {
                     // Spawn a random positioned Circle

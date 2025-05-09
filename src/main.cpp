@@ -18,14 +18,14 @@ int main(int argc, char *argv[]) {
     std::vector<std::unique_ptr<sf::Shape>> shapes{};
     sf::CircleShape player(25.f);
     player.setFillColor(color_green);
-    player.setPosition(sf::Vector2f(50, 50));
-    sf::Vector2f player_velocity {0, 0};
+    player.setPosition(sf::Vector2f(50, 50)); // Player position ist relativ zur oberen linken Ecke der Shape
+    sf::Vector2f player_velocity{0, 0};
 
     // Game Loop
     while (window.isOpen()) {
         // check all the window's events that were triggered since the last iteration of the loop
         while (const std::optional event = window.pollEvent()) {
-            if (auto const * keyPressed = event->getIf<sf::Event::KeyPressed>()) {
+            if (auto const *keyPressed{event->getIf<sf::Event::KeyPressed>()}) {
                 if (keyPressed->scancode == sf::Keyboard::Scancode::W) {
                     player_velocity.y = -PLAYER_SPEED;
                 }
@@ -48,7 +48,7 @@ int main(int argc, char *argv[]) {
                     shapes.emplace_back(std::make_unique<sf::CircleShape>(c));
                 }
             }
-            if (auto const * keyReleased = event->getIf<sf::Event::KeyReleased>()) {
+            if (auto const *keyReleased = event->getIf<sf::Event::KeyReleased>()) {
                 if (keyReleased->scancode == sf::Keyboard::Scancode::W) {
                     player_velocity.y = 0;
                 }
@@ -61,15 +61,6 @@ int main(int argc, char *argv[]) {
                 if (keyReleased->scancode == sf::Keyboard::Scancode::D) {
                     player_velocity.x = 0;
                 }
-                if (keyReleased->scancode == sf::Keyboard::Scancode::Space) {
-                    // Spawn a random positioned Circle
-                    float x = rand() % window.getSize().x;
-                    float y = rand() % window.getSize().y;
-                    sf::CircleShape c(50.f);
-                    c.setFillColor(color_red);
-                    c.setPosition(sf::Vector2f(x, y));
-                    shapes.emplace_back(std::make_unique<sf::CircleShape>(c));
-                }
             }
             // close event
             if (event->is<sf::Event::Closed>())
@@ -79,6 +70,18 @@ int main(int argc, char *argv[]) {
         // update loop
         std::cout << "pos: " << player.getPosition().x << " " << player.getPosition().x << std::endl;
         std::cout << "vel: " << player_velocity.x << " " << player_velocity.y << std::endl;
+        if (player.getPosition().x < 0 && player_velocity.x < 0) {
+            player_velocity.x = 0;
+        }
+        if (player.getPosition().x > (window.getSize().x - 2 * player.getRadius()) && player_velocity.x > 0) {
+            player_velocity.x = 0;
+        }
+        if (player.getPosition().y < 0 && player_velocity.y < 0) {
+            player_velocity.y = 0;
+        }
+        if (player.getPosition().y > (window.getSize().y - 2 * player.getRadius()) && player_velocity.y > 0) {
+            player_velocity.y = 0;
+        }
         // change player position
         player.setPosition(player.getPosition() + player_velocity);
 

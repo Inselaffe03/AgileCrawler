@@ -8,29 +8,33 @@
 int main(int argc, char *argv[]) {
     sf::RenderWindow window(sf::VideoMode({800, 600}), "AgileCrawler", sf::Style::Default, sf::State::Windowed);
 
-    sf::Color color_pink = sf::Color(245, 40, 145, 1);
+    sf::Color color_pink = sf::Color(245, 40, 145);
     sf::Color color_green = sf::Color(100, 250, 50);
+    sf::Color color_red = sf::Color(250, 30, 50);
 
     std::vector<std::unique_ptr<sf::Shape>> shapes{};
-    sf::CircleShape circleShape(50.f);
-    circleShape.setFillColor(color_green);
-    circleShape.setPosition(sf::Vector2f(50, 50));
-
-    shapes.emplace_back(std::make_unique<sf::CircleShape>(circleShape));
+    sf::CircleShape player(25.f);
+    player.setFillColor(color_green);
+    player.setPosition(sf::Vector2f(50, 50));
 
     // Game Loop
-    while(window.isOpen()) {
+    while (window.isOpen()) {
         // check all the window's events that were triggered since the last iteration of the loop
-        while (const std::optional event = window.pollEvent())
-        {
-            // push space event
+        while (const std::optional event = window.pollEvent()) {
             if (event->is<sf::Event::KeyPressed>()) {
-                float x = rand() % window.getSize().x;
-                float y = rand() % window.getSize().y;
-                sf::CircleShape c(50.f);
-                c.setFillColor(color_green);
-                c.setPosition(sf::Vector2f(x, y));
-                shapes.emplace_back(std::make_unique<sf::CircleShape>(c));
+                if (event->getIf<sf::Event::KeyPressed>()->code == sf::Keyboard::Key::A) {
+                    sf::Vector2f player_pos = player.getPosition();
+                    player_pos.x -= 5;
+                    player.setPosition(player_pos);
+                } else {
+                    // Spawn a random positioned Circle
+                    float x = rand() % window.getSize().x;
+                    float y = rand() % window.getSize().y;
+                    sf::CircleShape c(50.f);
+                    c.setFillColor(color_red);
+                    c.setPosition(sf::Vector2f(x, y));
+                    shapes.emplace_back(std::make_unique<sf::CircleShape>(c));
+                }
             }
 
             // close event
@@ -41,9 +45,10 @@ int main(int argc, char *argv[]) {
         window.clear(color_pink);
         // draw everything here...
 
-        for (std::unique_ptr<sf::Shape> const &s : shapes) {
+        for (std::unique_ptr<sf::Shape> const &s: shapes) {
             window.draw(*s);
         }
+        window.draw(player);
 
         // end the current frame
         window.display();

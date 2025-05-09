@@ -70,8 +70,6 @@ int main(int argc, char *argv[]) {
         }
 
         // update loop
-        std::cout << "pos: " << player.getPosition().x << " " << player.getPosition().x << std::endl;
-        std::cout << "vel: " << player_velocity.x << " " << player_velocity.y << std::endl;
         if (player.getPosition().x < 0 && player_velocity.x < 0) {
             player_velocity.x = 0;
         }

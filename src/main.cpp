@@ -5,10 +5,11 @@
 #include "SFML/Window.hpp"
 #include <SFML/Graphics.hpp>
 
-#define PLAYER_SPEED 5
+#define PLAYER_SPEED 1
 
 int main(int argc, char *argv[]) {
     sf::RenderWindow window(sf::VideoMode({800, 600}), "AgileCrawler", sf::Style::Default, sf::State::Windowed);
+    window.setKeyRepeatEnabled(false); // Eine Taste halten führt nicht mehr zu mehreren KeyPressed Events
 
     sf::Color color_pink = sf::Color(245, 40, 145);
     sf::Color color_green = sf::Color(100, 250, 50);
@@ -24,20 +25,43 @@ int main(int argc, char *argv[]) {
     while (window.isOpen()) {
         // check all the window's events that were triggered since the last iteration of the loop
         while (const std::optional event = window.pollEvent()) {
-            if (event->is<sf::Event::KeyPressed>()) {
-                if (event->getIf<sf::Event::KeyPressed>()->code == sf::Keyboard::Key::W) {
-                    player_velocity.y -= PLAYER_SPEED;
+            if (auto const * keyPressed = event->getIf<sf::Event::KeyPressed>()) {
+                if (keyPressed->scancode == sf::Keyboard::Scancode::W) {
+                    player_velocity.y = -PLAYER_SPEED;
                 }
-                if (event->getIf<sf::Event::KeyPressed>()->code == sf::Keyboard::Key::A) {
-                    player_velocity.x -= PLAYER_SPEED;
+                if (keyPressed->scancode == sf::Keyboard::Scancode::A) {
+                    player_velocity.x = -PLAYER_SPEED;
                 }
-                if (event->getIf<sf::Event::KeyPressed>()->code == sf::Keyboard::Key::S) {
-                    player_velocity.y += PLAYER_SPEED;
+                if (keyPressed->scancode == sf::Keyboard::Scancode::S) {
+                    player_velocity.y = PLAYER_SPEED;
                 }
-                if (event->getIf<sf::Event::KeyPressed>()->code == sf::Keyboard::Key::D) {
-                    player_velocity.x += PLAYER_SPEED;
+                if (keyPressed->scancode == sf::Keyboard::Scancode::D) {
+                    player_velocity.x = PLAYER_SPEED;
                 }
-                if (event->getIf<sf::Event::KeyPressed>()->code == sf::Keyboard::Key::Space) {
+                if (keyPressed->scancode == sf::Keyboard::Scancode::Space) {
+                    // Spawn a random positioned Circle
+                    float x = rand() % window.getSize().x;
+                    float y = rand() % window.getSize().y;
+                    sf::CircleShape c(50.f);
+                    c.setFillColor(color_red);
+                    c.setPosition(sf::Vector2f(x, y));
+                    shapes.emplace_back(std::make_unique<sf::CircleShape>(c));
+                }
+            }
+            if (auto const * keyReleased = event->getIf<sf::Event::KeyReleased>()) {
+                if (keyReleased->scancode == sf::Keyboard::Scancode::W) {
+                    player_velocity.y = 0;
+                }
+                if (keyReleased->scancode == sf::Keyboard::Scancode::A) {
+                    player_velocity.x = 0;
+                }
+                if (keyReleased->scancode == sf::Keyboard::Scancode::S) {
+                    player_velocity.y = 0;
+                }
+                if (keyReleased->scancode == sf::Keyboard::Scancode::D) {
+                    player_velocity.x = 0;
+                }
+                if (keyReleased->scancode == sf::Keyboard::Scancode::Space) {
                     // Spawn a random positioned Circle
                     float x = rand() % window.getSize().x;
                     float y = rand() % window.getSize().y;
@@ -52,11 +76,11 @@ int main(int argc, char *argv[]) {
                 window.close();
         }
 
-        // update
+        // update loop
+        std::cout << "pos: " << player.getPosition().x << " " << player.getPosition().x << std::endl;
+        std::cout << "vel: " << player_velocity.x << " " << player_velocity.y << std::endl;
+        // change player position
         player.setPosition(player.getPosition() + player_velocity);
-        player_velocity.x = 0;
-        player_velocity.y = 0;
-
 
         // draw
         // clear the window

@@ -5,11 +5,13 @@
 #include "SFML/Window.hpp"
 #include <SFML/Graphics.hpp>
 
-#define PLAYER_SPEED 1
+#define PLAYER_SPEED 2
+#define FPS 60
 
 int main(int argc, char *argv[]) {
     sf::RenderWindow window(sf::VideoMode({800, 600}), "AgileCrawler", sf::Style::Default, sf::State::Windowed);
     window.setKeyRepeatEnabled(false); // Eine Taste halten führt nicht mehr zu mehreren KeyPressed Events
+    window.setFramerateLimit(FPS);
 
     sf::Color color_pink = sf::Color(245, 40, 145);
     sf::Color color_green = sf::Color(100, 250, 50);

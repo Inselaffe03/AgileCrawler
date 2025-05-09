@@ -18,6 +18,7 @@ int main(int argc, char *argv[]) {
     sf::CircleShape player(25.f);
     player.setFillColor(color_green);
     player.setPosition(sf::Vector2f(50, 50));
+    sf::Vector2f player_velocity {0, 0};
 
     // Game Loop
     while (window.isOpen()) {
@@ -25,22 +26,18 @@ int main(int argc, char *argv[]) {
         while (const std::optional event = window.pollEvent()) {
             if (event->is<sf::Event::KeyPressed>()) {
                 if (event->getIf<sf::Event::KeyPressed>()->code == sf::Keyboard::Key::W) {
-                    sf::Vector2f player_pos = player.getPosition();
-                    player_pos.y -= PLAYER_SPEED;
-                    player.setPosition(player_pos);
-                } else if (event->getIf<sf::Event::KeyPressed>()->code == sf::Keyboard::Key::A) {
-                    sf::Vector2f player_pos = player.getPosition();
-                    player_pos.x -= PLAYER_SPEED;
-                    player.setPosition(player_pos);
-                } else if (event->getIf<sf::Event::KeyPressed>()->code == sf::Keyboard::Key::S) {
-                    sf::Vector2f player_pos = player.getPosition();
-                    player_pos.y += PLAYER_SPEED;
-                    player.setPosition(player_pos);
-                } else if (event->getIf<sf::Event::KeyPressed>()->code == sf::Keyboard::Key::D) {
-                    sf::Vector2f player_pos = player.getPosition();
-                    player_pos.x += PLAYER_SPEED;
-                    player.setPosition(player_pos);
-                } else {
+                    player_velocity.y -= PLAYER_SPEED;
+                }
+                if (event->getIf<sf::Event::KeyPressed>()->code == sf::Keyboard::Key::A) {
+                    player_velocity.x -= PLAYER_SPEED;
+                }
+                if (event->getIf<sf::Event::KeyPressed>()->code == sf::Keyboard::Key::S) {
+                    player_velocity.y += PLAYER_SPEED;
+                }
+                if (event->getIf<sf::Event::KeyPressed>()->code == sf::Keyboard::Key::D) {
+                    player_velocity.x += PLAYER_SPEED;
+                }
+                if (event->getIf<sf::Event::KeyPressed>()->code == sf::Keyboard::Key::Space) {
                     // Spawn a random positioned Circle
                     float x = rand() % window.getSize().x;
                     float y = rand() % window.getSize().y;
@@ -50,11 +47,18 @@ int main(int argc, char *argv[]) {
                     shapes.emplace_back(std::make_unique<sf::CircleShape>(c));
                 }
             }
-
             // close event
             if (event->is<sf::Event::Closed>())
                 window.close();
         }
+
+        // update
+        player.setPosition(player.getPosition() + player_velocity);
+        player_velocity.x = 0;
+        player_velocity.y = 0;
+
+
+        // draw
         // clear the window
         window.clear(color_pink);
         // draw everything here...

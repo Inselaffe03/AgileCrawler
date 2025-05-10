@@ -11,6 +11,9 @@
 
 
 class Player {
+    sf::Vector2f const relative_vertex_0 {0,  -2 * PLAYER_SIZE};
+    sf::Vector2f const relative_vertex_1 {-PLAYER_SIZE, PLAYER_SIZE};
+    sf::Vector2f const relative_vertex_2 {PLAYER_SIZE, PLAYER_SIZE};
     sf::VertexArray triangle;
     sf::Color playerColor;
 
@@ -22,14 +25,15 @@ class Player {
     void updateColor();
 public:
     Player();
-    explicit Player(sf::Vector2f const &startingPosition);
+    explicit Player(sf::Vector2f const &startingPosition, sf::Angle const &_angle);
     sf::Vector2f getPosition() const;
     void move(sf::Vector2f const &movement);
     void setPosition(sf::Vector2f const &position);
 
-    float getRotation() const;
-    void rotate(sf::Angle angle);
+    sf::Angle getRotation() const;
+    void rotate(sf::Angle const angle);
     void setRotation(sf::Angle const &angle);
+
     float getSize() const;
 
     void render(sf::RenderWindow &window) const;

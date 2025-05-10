@@ -19,12 +19,12 @@ int main(int argc, char *argv[]) {
     sf::Color color_green = sf::Color(100, 250, 50);
     sf::Color color_red = sf::Color(250, 30, 50);
 
-    sf::Vector2i mousePosition;
-    sf::Vector2i relativeMousePosition;
+    sf::Vector2f mousePosition;
+    sf::Vector2f relativeMousePosition;
 
     std::vector<std::unique_ptr<sf::Shape>> shapes{};
 
-    Player player(sf::Vector2f(50.f, 50.f), 90);
+    Player player(sf::Vector2f(50.f, 50.f), sf::Angle(sf::radians(0)));
     sf::Vector2f player_velocity(0, 0);
 
     // Game Loop
@@ -69,12 +69,11 @@ int main(int argc, char *argv[]) {
                 }
             }
             if (auto const *mouseMoved = event->getIf<sf::Event::MouseMoved>()) {
-                relativeMousePosition = sf::Vector2i(
+                relativeMousePosition = sf::Vector2f(
                         mouseMoved->position.x - player.getPosition().x,
                         mouseMoved->position.y - player.getPosition().y
                 );
-                player.setRotation(std::atan2(relativeMousePosition.y, relativeMousePosition.x));
-
+                player.setRotation(sf::radians(std::atan2(relativeMousePosition.y, relativeMousePosition.x)));
             }
             // close event
             if (event->is<sf::Event::Closed>())

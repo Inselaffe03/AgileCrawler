@@ -12,16 +12,24 @@
 
 class Player {
     sf::VertexArray triangle;
-    sf::Color playerColor {sf::Color::Green};
+    sf::Color playerColor;
 
     sf::Vector2f position;
     sf::Angle rotation;
+
+    void updatePosition();
+    void updateRotation();
+    void updateColor();
 public:
     Player();
     explicit Player(sf::Vector2f const &startingPosition);
-    void move(sf::Vector2f const &movement);
-    void rotate(sf::Angle angle);
     sf::Vector2f getPosition() const;
+    void move(sf::Vector2f const &movement);
+    void setPosition(sf::Vector2f const &position);
+
+    float getRotation() const;
+    void rotate(sf::Angle angle);
+    void setRotation(sf::Angle const &angle);
     float getSize() const;
 
     void render(sf::RenderWindow &window) const;

@@ -11,9 +11,9 @@
 
 
 class Player {
-    sf::Vector2f const relative_vertex_0 {0,  -2 * PLAYER_SIZE};
-    sf::Vector2f const relative_vertex_1 {-PLAYER_SIZE, PLAYER_SIZE};
-    sf::Vector2f const relative_vertex_2 {PLAYER_SIZE, PLAYER_SIZE};
+    sf::Vector2f const relative_vertex_0 {-PLAYER_SIZE,  -PLAYER_SIZE};
+    sf::Vector2f const relative_vertex_1 {2* PLAYER_SIZE, 0};
+    sf::Vector2f const relative_vertex_2 {-PLAYER_SIZE, PLAYER_SIZE};
     sf::VertexArray triangle;
     sf::Color playerColor;
 

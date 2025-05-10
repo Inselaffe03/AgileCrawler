@@ -2,8 +2,9 @@
 #include <vector>
 #include <memory>
 #include <cstdlib>
+#include <cmath>
 #include "SFML/Window.hpp"
-#include <SFML/Graphics.hpp>
+#include "SFML/Graphics.hpp"
 #include "Player.h"
 
 #define PLAYER_SPEED 5
@@ -18,9 +19,12 @@ int main(int argc, char *argv[]) {
     sf::Color color_green = sf::Color(100, 250, 50);
     sf::Color color_red = sf::Color(250, 30, 50);
 
+    sf::Vector2i mousePosition;
+    sf::Vector2i relativeMousePosition;
+
     std::vector<std::unique_ptr<sf::Shape>> shapes{};
 
-    Player player(sf::Vector2f(50.f, 50.f));
+    Player player(sf::Vector2f(50.f, 50.f), 90);
     sf::Vector2f player_velocity(0, 0);
 
     // Game Loop
@@ -63,6 +67,14 @@ int main(int argc, char *argv[]) {
                 if (keyReleased->scancode == sf::Keyboard::Scancode::D) {
                     player_velocity.x = 0;
                 }
+            }
+            if (auto const *mouseMoved = event->getIf<sf::Event::MouseMoved>()) {
+                relativeMousePosition = sf::Vector2i(
+                        mouseMoved->position.x - player.getPosition().x,
+                        mouseMoved->position.y - player.getPosition().y
+                );
+                player.setRotation(std::atan2(relativeMousePosition.y, relativeMousePosition.x));
+
             }
             // close event
             if (event->is<sf::Event::Closed>())

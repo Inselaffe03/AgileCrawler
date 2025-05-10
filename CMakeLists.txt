@@ -18,4 +18,5 @@ add_executable(hello_world hello_world/main.cpp)
 target_link_libraries(hello_world PRIVATE SFML::Graphics)
 
 add_executable(agilecrawler src/main.cpp)
+target_link_libraries(agilecrawler PRIVATE SFML::Graphics)
 

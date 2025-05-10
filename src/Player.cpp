@@ -12,7 +12,6 @@ Player::Player() :
         position(0, 0),
         rotation(sf::radians(0)) {
     updatePosition();
-    updateRotation();
     updateColor();
 }
 
@@ -22,7 +21,6 @@ Player::Player(sf::Vector2f const &startingPosition, sf::Angle const &_angle) :
         position(startingPosition),
         rotation(_angle) {
     updatePosition();
-    updateRotation();
     updateColor();
 }
 
@@ -30,14 +28,12 @@ sf::Vector2f Player::getPosition() const {
     return position;
 }
 
-void Player::move(sf::Vector2f const &movement) {
+void Player::movePosition(sf::Vector2f const &movement) {
     position += movement;
-    updatePosition();
 }
 
 void Player::setPosition(const sf::Vector2f &_position) {
     position = _position;
-    updatePosition();
 }
 
 sf::Angle Player::getRotation() const {
@@ -71,9 +67,6 @@ void Player::updatePosition() {
     sf::Vector2f pos_2 = relative_vertex_2.rotatedBy(sf::Angle(rotation)) + position;
     triangle[2].position.x = pos_2.x;
     triangle[2].position.y = pos_2.y;
-}
-
-void Player::updateRotation() {
 }
 
 void Player::updateColor() {

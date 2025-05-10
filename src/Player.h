@@ -19,15 +19,11 @@ class Player {
 
     sf::Vector2f position;
     sf::Angle rotation;
-
-    void updatePosition();
-    void updateRotation();
-    void updateColor();
 public:
     Player();
     explicit Player(sf::Vector2f const &startingPosition, sf::Angle const &_angle);
     sf::Vector2f getPosition() const;
-    void move(sf::Vector2f const &movement);
+    void movePosition(sf::Vector2f const &movement);
     void setPosition(sf::Vector2f const &position);
 
     sf::Angle getRotation() const;
@@ -35,6 +31,9 @@ public:
     void setRotation(sf::Angle const &angle);
 
     float getSize() const;
+
+    void updatePosition();
+    void updateColor();
 
     void render(sf::RenderWindow &window) const;
 };

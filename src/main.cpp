@@ -4,8 +4,9 @@
 #include <cstdlib>
 #include "SFML/Window.hpp"
 #include <SFML/Graphics.hpp>
+#include "Player.h"
 
-#define PLAYER_SPEED 2
+#define PLAYER_SPEED 5
 #define FPS 60
 
 int main(int argc, char *argv[]) {
@@ -18,10 +19,9 @@ int main(int argc, char *argv[]) {
     sf::Color color_red = sf::Color(250, 30, 50);
 
     std::vector<std::unique_ptr<sf::Shape>> shapes{};
-    sf::CircleShape player(25.f);
-    player.setFillColor(color_green);
-    player.setPosition(sf::Vector2f(50, 50)); // Player position ist relativ zur oberen linken Ecke der Shape
-    sf::Vector2f player_velocity{0, 0};
+
+    Player player(sf::Vector2f(50.f, 50.f));
+    sf::Vector2f player_velocity(0, 0);
 
     // Game Loop
     while (window.isOpen()) {
@@ -70,20 +70,20 @@ int main(int argc, char *argv[]) {
         }
 
         // update loop
-        if (player.getPosition().x < 0 && player_velocity.x < 0) {
+        if (player.getPosition().x < (player.getSize() / 2) && player_velocity.x < 0) {
             player_velocity.x = 0;
         }
-        if (player.getPosition().x > (window.getSize().x - 2 * player.getRadius()) && player_velocity.x > 0) {
+        if (player.getPosition().x > (window.getSize().x - player.getSize() / 2) && player_velocity.x > 0) {
             player_velocity.x = 0;
         }
-        if (player.getPosition().y < 0 && player_velocity.y < 0) {
+        if (player.getPosition().y < (player.getSize() / 2) && player_velocity.y < 0) {
             player_velocity.y = 0;
         }
-        if (player.getPosition().y > (window.getSize().y - 2 * player.getRadius()) && player_velocity.y > 0) {
+        if (player.getPosition().y > (window.getSize().y - player.getSize() / 2) && player_velocity.y > 0) {
             player_velocity.y = 0;
         }
         // change player position
-        player.setPosition(player.getPosition() + player_velocity);
+        player.move(player_velocity);
 
         // draw
         // clear the window
@@ -93,7 +93,7 @@ int main(int argc, char *argv[]) {
         for (std::unique_ptr<sf::Shape> const &s: shapes) {
             window.draw(*s);
         }
-        window.draw(player);
+        player.render(window);
 
         // end the current frame
         window.display();

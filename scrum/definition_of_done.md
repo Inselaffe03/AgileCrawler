@@ -19,6 +19,7 @@
 - [ ] C++11 ff. Stil sinnvoll angewendet
 - [ ] keine Nutzung von rohen Zeigern
 - [ ] Cyclomatic-Complexity <= 10
+- [ ] Sinnvoll modularisiert 
 
 #### Generell
 

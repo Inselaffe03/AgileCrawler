@@ -10,6 +10,8 @@ int main(int argc, char *argv[]) {
     std::cout << "Hello! This the Hello World from Max" << std::endl;
     std::cout << "Hello World from Malte" << std::endl;
     std::cout << "Hello World from Patrik" << std::endl;
+    std::cout << "Hello World from Christian" << std::endl;
     std::cout << "Hello World from Lukas S" << std::endl;
+
     return 0;
 }

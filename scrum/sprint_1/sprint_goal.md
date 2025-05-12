@@ -1,4 +1,4 @@
-# Sprint-Ziel und Sprint-Backlog
+# Sprint-Ziel
 
 ### *Sprintziel:* Prototyp erstellen
 

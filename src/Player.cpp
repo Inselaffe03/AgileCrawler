@@ -58,15 +58,9 @@ void Player::render(sf::RenderWindow &window) const {
 void Player::updatePosition() {
     // set the triangles vertex position relative to the players position
     // resets the rotation of the player
-    sf::Vector2f pos_0 = relative_vertex_0.rotatedBy(sf::Angle(rotation)) + position;
-    triangle[0].position.x = pos_0.x;
-    triangle[0].position.y = pos_0.y;
-    sf::Vector2f pos_1 = relative_vertex_1.rotatedBy(sf::Angle(rotation)) + position;
-    triangle[1].position.x = pos_1.x;
-    triangle[1].position.y = pos_1.y;
-    sf::Vector2f pos_2 = relative_vertex_2.rotatedBy(sf::Angle(rotation)) + position;
-    triangle[2].position.x = pos_2.x;
-    triangle[2].position.y = pos_2.y;
+    triangle[0].position = relative_vertex_0.rotatedBy(sf::Angle(rotation)) + position;
+    triangle[1].position = relative_vertex_1.rotatedBy(sf::Angle(rotation)) + position;
+    triangle[2].position = relative_vertex_2.rotatedBy(sf::Angle(rotation)) + position;
 }
 
 void Player::updateColor() {

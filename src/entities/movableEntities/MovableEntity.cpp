@@ -1,12 +1,10 @@
 //
-// Created by patrik on 4/25/25.
+// Created by Justus on 13.05.2025.
 //
 
-#include <cassert>
-#include "MovingItem.h"
+#include "MovableEntity.h"
 
-MovingItem::MovingItem()
-{
+MovableEntity::MovableEntity() {
     m_bodyId = {};
     bm_isSpawned = false;
 
@@ -15,23 +13,16 @@ MovingItem::MovingItem()
     m_sprite.setTexture(m_texture);
     m_sprite.setScale(.5, .5);
     m_sprite.setOrigin(m_sprite.getLocalBounds().width / 2.f, m_sprite.getLocalBounds().height / 2.f);
-
-
 }
 
-MovingItem::~MovingItem()
-{
-    if (bm_isSpawned)
-    {
+MovableEntity::~MovableEntity() {
+    if (bm_isSpawned) {
         Despawn();
     }
 }
 
-
-void MovingItem::Spawn(b2WorldId worldId, b2Vec2 position, float scale)
-{
+void MovableEntity::Spawn(b2WorldId worldId, b2Vec2 position, float scale) {
     assert(bm_isSpawned == false);
-
     assert(B2_IS_NULL(m_bodyId));
 
     b2Polygon dynamicBox { b2MakeBox(1.0f, 1.0f) };
@@ -50,12 +41,14 @@ void MovingItem::Spawn(b2WorldId worldId, b2Vec2 position, float scale)
     bm_isSpawned = true;
 }
 
+void MovableEntity::Despawn() {
 
-void MovingItem::Despawn()
-{
-    assert(bm_isSpawned == true);
+}
 
-    b2DestroyBody(m_bodyId);
+void MovableEntity::update() {
 
-    bm_isSpawned = false;
+}
+
+void MovableEntity::render(sf::RenderWindow &window) {
+    window.draw(m_sprite);
 }

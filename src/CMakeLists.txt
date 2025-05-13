@@ -1,4 +1,11 @@
-add_executable(agilecrawler main.cpp MovingItem.cpp MovingItem.h)
+set( ENTITY_SOURCE
+    entities/movableEntities/MovableEntity.cpp
+    entities/movableEntities/MovableEntity.h
+)
+
+add_executable(agilecrawler main.cpp
+        ${ENTITY_SOURCE}
+)
 
 target_link_libraries(agilecrawler PRIVATE sfml-graphics)
 target_link_libraries(agilecrawler PRIVATE ImGui-SFML::ImGui-SFML)

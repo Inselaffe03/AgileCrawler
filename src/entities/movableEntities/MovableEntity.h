@@ -13,13 +13,17 @@
 
 
 class MovableEntity {
+    std::string texturePath;
+    int textureTopPos, textureLeftPos, textureWidth, textureHeigth;
+    sf::Texture m_texture;
+
 public:
     b2BodyId m_bodyId;
     bool bm_isSpawned;
-    sf::Texture m_texture;
     sf::Sprite m_sprite;
 
     MovableEntity();
+    MovableEntity(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth, int _textureHeigth);
     ~MovableEntity();
 
     void Spawn(b2WorldId worldId, b2Vec2 position, float scale);
@@ -34,7 +38,7 @@ public:
     void moveRotation();
 
     void update();
-    void render(sf::RenderWindow &window);
+    void render(sf::RenderWindow &window) const;
 
 };
 

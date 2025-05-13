@@ -1,102 +1,147 @@
+//main.cpp
+
+/*includes*/
+//c++
 #include <iostream>
-#include <vector>
-#include <memory>
-#include <cstdlib>
-#include "SFML/Window.hpp"
-#include <SFML/Graphics.hpp>
 
-#define PLAYER_SPEED 2
-#define FPS 60
+//imgui-SFML
+#include "imgui.h"
+#include "imgui-SFML.h"
 
-int main(int argc, char *argv[]) {
-    sf::RenderWindow window(sf::VideoMode({800, 600}), "AgileCrawler", sf::Style::Default, sf::State::Windowed);
-    window.setKeyRepeatEnabled(false); // Eine Taste halten führt nicht mehr zu mehreren KeyPressed Events
-    window.setFramerateLimit(FPS);
+//SFML
+#include <SFML/Graphics/RenderWindow.hpp>
+#include <SFML/System/Clock.hpp>
+#include <SFML/Window/Event.hpp>
+#include "SFML/Graphics/Sprite.hpp"
 
-    sf::Color color_pink = sf::Color(245, 40, 145);
-    sf::Color color_green = sf::Color(100, 250, 50);
-    sf::Color color_red = sf::Color(250, 30, 50);
+//box2d
+#include "box2d/box2d.h"
 
-    std::vector<std::unique_ptr<sf::Shape>> shapes{};
-    sf::CircleShape player(25.f);
-    player.setFillColor(color_green);
-    player.setPosition(sf::Vector2f(50, 50)); // Player position ist relativ zur oberen linken Ecke der Shape
-    sf::Vector2f player_velocity{0, 0};
+//custom
+#include "MovingItem.h"
 
-    // Game Loop
-    while (window.isOpen()) {
-        // check all the window's events that were triggered since the last iteration of the loop
-        while (const std::optional event = window.pollEvent()) {
-            if (auto const *keyPressed{event->getIf<sf::Event::KeyPressed>()}) {
-                if (keyPressed->scancode == sf::Keyboard::Scancode::W) {
-                    player_velocity.y = -PLAYER_SPEED;
-                }
-                if (keyPressed->scancode == sf::Keyboard::Scancode::A) {
-                    player_velocity.x = -PLAYER_SPEED;
-                }
-                if (keyPressed->scancode == sf::Keyboard::Scancode::S) {
-                    player_velocity.y = PLAYER_SPEED;
-                }
-                if (keyPressed->scancode == sf::Keyboard::Scancode::D) {
-                    player_velocity.x = PLAYER_SPEED;
-                }
-                if (keyPressed->scancode == sf::Keyboard::Scancode::Space) {
-                    // Spawn a random positioned Circle
-                    float x = rand() % window.getSize().x;
-                    float y = rand() % window.getSize().y;
-                    sf::CircleShape c(50.f);
-                    c.setFillColor(color_red);
-                    c.setPosition(sf::Vector2f(x, y));
-                    shapes.emplace_back(std::make_unique<sf::CircleShape>(c));
-                }
-            }
-            if (auto const *keyReleased = event->getIf<sf::Event::KeyReleased>()) {
-                if (keyReleased->scancode == sf::Keyboard::Scancode::W) {
-                    player_velocity.y = 0;
-                }
-                if (keyReleased->scancode == sf::Keyboard::Scancode::A) {
-                    player_velocity.x = 0;
-                }
-                if (keyReleased->scancode == sf::Keyboard::Scancode::S) {
-                    player_velocity.y = 0;
-                }
-                if (keyReleased->scancode == sf::Keyboard::Scancode::D) {
-                    player_velocity.x = 0;
-                }
-            }
-            // close event
-            if (event->is<sf::Event::Closed>())
+/*Globals (manzke copy)*/
+// Pixels per meter. Box2D uses metric units, so we need to define a conversion
+#define PPM 30.0f
+// SFML uses degrees for angles while Box2D uses radians
+#define DEG_PER_RAD 57.2957795f
+
+
+int main()
+{
+    int windowHeight = 480;
+    int windowWidth = 640;
+    
+    //defining a world
+    b2WorldDef worldDef = b2DefaultWorldDef();
+    worldDef.gravity = (b2Vec2) { 0.0f, 10.0f };
+    worldDef.enableSleep = false;
+
+    //creating the defined world
+    b2WorldId myWorldId { b2CreateWorld(&worldDef) };
+
+
+    // Convert window dimensions to Box2D coordinates
+    float width_box2d = windowWidth / PPM;
+    float height_box2d = windowHeight / PPM;
+
+    /* screen boundaries */
+    // Create static body for boundaries
+    b2BodyDef boundaryDef = b2DefaultBodyDef();
+    boundaryDef.position = (b2Vec2) { 0.0f, 0.0f }; // Position at origin
+    b2BodyId boundaryId = b2CreateBody(myWorldId, &boundaryDef);
+
+    // Define boundary shape properties
+    b2ShapeDef boundaryShapeDef = b2DefaultShapeDef();
+    boundaryShapeDef.material.friction = 0.3f;
+
+    // Create four edge shapes for the boundaries
+
+    // Bottom edge
+    b2Segment bottomEdge = { { 0, height_box2d }, { width_box2d, height_box2d } };
+    b2CreateSegmentShape(boundaryId, &boundaryShapeDef, &bottomEdge);
+
+    // Top edge
+    b2Segment topEdge = { { 0, 0 }, { width_box2d, 0 } };
+    b2CreateSegmentShape(boundaryId, &boundaryShapeDef, &topEdge);
+
+    // Left edge
+    b2Segment leftEdge = { { 0, 0 }, { 0, height_box2d } };
+    b2CreateSegmentShape(boundaryId, &boundaryShapeDef, &leftEdge);
+
+    // Right edge
+    b2Segment rightEdge = { { width_box2d, 0 }, { width_box2d, height_box2d } };
+    b2CreateSegmentShape(boundaryId, &boundaryShapeDef, &rightEdge);
+    
+   //Simulating the world
+    float timeStep = 1.0f / 60.0f;
+    int subStepCount = 4;
+
+    sf::RenderWindow window(sf::VideoMode(640, 480), "ImGui + SFML = <3");
+    window.setFramerateLimit(60);
+    ImGui::SFML::Init(window);
+
+    sf::Clock deltaClock;
+
+    //creating a MovingItem a la manzke
+    MovingItem item = MovingItem();
+    auto tmpVec = (b2Vec2) { height_box2d, width_box2d };
+    item.Spawn(myWorldId, tmpVec, 10);
+
+    while (window.isOpen())
+    {
+        sf::Event event;
+        while (window.pollEvent(event))
+        {
+            ImGui::SFML::ProcessEvent(event);
+
+            if (event.type == sf::Event::Closed)
+            {
                 window.close();
+            }
         }
 
-        // update loop
-        if (player.getPosition().x < 0 && player_velocity.x < 0) {
-            player_velocity.x = 0;
-        }
-        if (player.getPosition().x > (window.getSize().x - 2 * player.getRadius()) && player_velocity.x > 0) {
-            player_velocity.x = 0;
-        }
-        if (player.getPosition().y < 0 && player_velocity.y < 0) {
-            player_velocity.y = 0;
-        }
-        if (player.getPosition().y > (window.getSize().y - 2 * player.getRadius()) && player_velocity.y > 0) {
-            player_velocity.y = 0;
-        }
-        // change player position
-        player.setPosition(player.getPosition() + player_velocity);
+        ImGui::SFML::Update(window, deltaClock.restart());
 
-        // draw
-        // clear the window
-        window.clear(color_pink);
-        // draw everything here...
-
-        for (std::unique_ptr<sf::Shape> const &s: shapes) {
-            window.draw(*s);
+        ImGui::Begin("Hello, world!");
+        auto meowButton { ImGui::Button("Meow") };
+        static bool applyforce { false };
+        if (meowButton)
+        {
+            std::cout << "Meow\n";
+            if (applyforce)
+                applyforce = false;
+            else
+                applyforce = true;
         }
-        window.draw(player);
 
-        // end the current frame
+        ImGui::End();
+
+        window.clear();
+
+        if (applyforce)
+        {
+            b2Body_ApplyForceToCenter(item.m_bodyId, (b2Vec2) { 0.0f, -100.f }, false);
+            b2Body_ApplyAngularImpulse(item.m_bodyId, 10.f, false);
+            item.m_sprite.setRotation(b2Body_GetRotation(item.m_bodyId).c * DEG_PER_RAD);
+        }
+
+        item.m_sprite.setPosition(b2Body_GetPosition(item.m_bodyId).x * PPM, b2Body_GetPosition(item.m_bodyId).y * PPM);
+        window.draw(item.m_sprite);
+
+        //render imgui
+        ImGui::SFML::Render(window);
+        //display everything
         window.display();
+        //simulate physics
+        b2World_Step(myWorldId, timeStep, subStepCount);
     }
-    return 0;
+    //ending the program, destructing all objects
+
+    //destroying the created world
+    b2DestroyWorld(myWorldId);
+    std::cout << "item: " << item.bm_isSpawned << std::endl;
+    item.Despawn();
+
+    ImGui::SFML::Shutdown();
 }

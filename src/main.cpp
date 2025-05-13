@@ -18,6 +18,7 @@
 #include "box2d/box2d.h"
 
 //custom
+#include "InputHandler.h"
 #include "MovingItem.h"
 
 /*Globals (manzke copy)*/
@@ -99,27 +100,20 @@ int main()
             {
                 window.close();
             }
+            InputHandler::Instance()->updateReleases(event);
         }
 
         ImGui::SFML::Update(window, deltaClock.restart());
 
         ImGui::Begin("Hello, world!");
-        auto meowButton { ImGui::Button("Meow") };
-        static bool applyforce { false };
-        if (meowButton)
-        {
-            std::cout << "Meow\n";
-            if (applyforce)
-                applyforce = false;
-            else
-                applyforce = true;
-        }
+
+        InputHandler::Instance()->bindKey(0, sf::Keyboard::W);
 
         ImGui::End();
 
         window.clear();
 
-        if (applyforce)
+        if (InputHandler::Instance()->keyDown(0))
         {
             b2Body_ApplyForceToCenter(item.m_bodyId, (b2Vec2) { 0.0f, -100.f }, false);
             b2Body_ApplyAngularImpulse(item.m_bodyId, 10.f, false);
@@ -135,6 +129,8 @@ int main()
         window.display();
         //simulate physics
         b2World_Step(myWorldId, timeStep, subStepCount);
+
+        InputHandler::Instance()->update();
     }
     //ending the program, destructing all objects
 

@@ -23,21 +23,32 @@ public:
     sf::Sprite m_sprite;
 
     MovableEntity();
-    MovableEntity(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth, int _textureHeigth);
+
+    MovableEntity(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth,
+                  int _textureHeigth);
+
     ~MovableEntity();
 
-    void Spawn(b2WorldId worldId, b2Vec2 position, float scale);
+    void Spawn(b2WorldId worldId, sf::Vector2<float> position, float scale);
+
     void Despawn();
 
-    void getPosition();
-    void setPosition();
-    void movePosition();
+    sf::Vector2<float> getPosition() const;
+
+    void setPosition(sf::Vector2<float> absolutePosition);
+
+    void setPosition(float x, float y);
+
+    void movePosition(sf::Vector2<float> relativeMovement);
 
     void getRotation();
+
     void setRotation();
+
     void moveRotation();
 
     void update();
+
     void render(sf::RenderWindow &window) const;
 
 };

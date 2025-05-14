@@ -28,7 +28,7 @@ MovableEntity::~MovableEntity() {
     }
 }
 
-void MovableEntity::Spawn(b2WorldId worldId, b2Vec2 position, float scale) {
+void MovableEntity::Spawn(b2WorldId worldId, sf::Vector2<float> position, float scale) {
     assert(bm_isSpawned == false);
     assert(B2_IS_NULL(m_bodyId));
 
@@ -46,10 +46,29 @@ void MovableEntity::Spawn(b2WorldId worldId, b2Vec2 position, float scale) {
     b2CreatePolygonShape(m_bodyId, &shapeDef, &dynamicBox);
 
     bm_isSpawned = true;
+
+    setPosition(position);
 }
 
 void MovableEntity::Despawn() {
 
+}
+
+sf::Vector2<float> MovableEntity::getPosition() const {
+    b2Vec2 pos = b2Body_GetPosition(m_bodyId);
+    return {pos.x, pos.y};
+}
+
+void MovableEntity::setPosition(sf::Vector2<float> absolutePosition) {
+    m_sprite.setPosition(absolutePosition);
+}
+
+void MovableEntity::setPosition(float x, float y) {
+    setPosition(sf::Vector2<float>(x, y));
+}
+
+void MovableEntity::movePosition(sf::Vector2<float> relativeMovement) {
+    setPosition(getPosition() + relativeMovement);
 }
 
 void MovableEntity::update() {

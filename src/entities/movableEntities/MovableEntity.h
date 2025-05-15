@@ -24,35 +24,67 @@ public:
     bool bm_isSpawned;
     sf::Sprite m_sprite;
 
+    /// ctor
+    /// \param _texturePath path to the combined sprite
+    /// \param _textureTopPos top pixel position of the sprite to render
+    /// \param _textureLeftPos left pixel position of the sprite to render
+    /// \param _textureWidth width of the sprite to render
+    /// \param _textureHeigth heigth of the sprite to render
     MovableEntity(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth,
                   int _textureHeigth);
 
     ~MovableEntity();
 
+    /// Spawns the Entity in the world
+    /// \param worldId the id to the physics world
+    /// \param position the starting position of the entity
+    /// \param scale scaling
     void Spawn(b2WorldId worldId, b2Vec2 position, float scale);
 
+    /// destroys the object and its childs
     void Despawn();
 
+    /// get position of the physics body
+    /// \return position
     b2Vec2 getPosition() const;
 
+    /// get linear velocity of the physics body
+    /// \return linear velocity
     b2Vec2 getLinearVelocity() const;
 
+    /// set linear velocity of the pyhsics body
+    /// \param new linear velocity
     void setLinearVelocity(b2Vec2 velocity);
 
+    /// set linear velocity of the pyhsics body
+    /// \param x new x-axis linear velocity
+    /// \param y new y-axis linear velocity
     void setLinearVelocity(float x, float y);
 
+    /// get rotation of the physics body
+    /// \return rotation. Get Angle of b2Rot with b2Rot_GetAngle(...) as radians.
     b2Rot getRotation() const;
 
+    /// set rotation of the physics body
+    /// \param rotation new rotation, Convert radians to b2Rot with b2MakeRot(...).
     void setRotation(b2Rot rotation);
 
+    /// get angular velocity of the pyhsics body
+    /// \return angular velocity in radians per second
     float getAngularVelocity() const;
 
+    /// set angular velocity of the pyhsics body
+    /// \param a new angulat velocity in radians per second
     void setAngularVelocity(float a);
 
+    /// update physics. Call this before the render()
     void update();
 
+    /// render the object to the window
+    /// \param window the window, the object is drawn to
     void render(sf::RenderWindow &window);
 
+    /// ostream
     friend std::ostream &operator<<(std::ostream &os, MovableEntity const &d);
 };
 

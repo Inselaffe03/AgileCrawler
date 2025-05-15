@@ -19,7 +19,7 @@
 
 //custom
 #include "MovingItem.h"
-
+#include "Room.h"
 /*Globals (manzke copy)*/
 // Pixels per meter. Box2D uses metric units, so we need to define a conversion
 #define PPM 30.0f
@@ -88,6 +88,12 @@ int main()
     auto tmpVec = (b2Vec2) { height_box2d, width_box2d };
     item.Spawn(myWorldId, tmpVec, 10);
 
+    //creating a Room
+    Room room;
+    //calculate offset to center the room later
+    int offsetX = (windowWidth - room.room_width * room.tile_size )/ 2;
+    int offsetY = (windowHeight - room.room_height * room.tile_size )/ 2;
+
     while (window.isOpen())
     {
         sf::Event event;
@@ -118,6 +124,8 @@ int main()
         ImGui::End();
 
         window.clear();
+
+        room.render(window, offsetX, offsetY);
 
         if (applyforce)
         {

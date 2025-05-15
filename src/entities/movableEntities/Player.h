@@ -19,11 +19,11 @@ public:
 
     int getHp();
 
-    void setHp(int hp);
+    void setHp(int _hp);
 
-    int getMaxHp();
+    int getHpMax();
 
-    void setMaxHp(int maxHp);
+    void setHpMax(int _hpMax);
 };
 
 

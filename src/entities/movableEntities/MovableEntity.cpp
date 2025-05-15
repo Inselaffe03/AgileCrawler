@@ -89,9 +89,8 @@ void MovableEntity::update() {
     b2Body_ApplyAngularImpulse(m_bodyId, getRotation(), false);
 }
 
-void MovableEntity::render(sf::RenderWindow &window) const {
-    sf::Vector2<float> pos {b2Body_GetPosition(m_bodyId).x, b2Body_GetPosition(m_bodyId).y};
-    m_sprite.setPosition(pos);
+void MovableEntity::render(sf::RenderWindow &window) {
+    m_sprite.setPosition(getPosition().x, getPosition().y);
     window.draw(m_sprite);
 }
 

@@ -1,6 +1,8 @@
 set( ENTITY_SOURCE
-    entities/movableEntities/MovableEntity.cpp
-    entities/movableEntities/MovableEntity.h
+        entities/movableEntities/MovableEntity.h
+        entities/movableEntities/MovableEntity.cpp
+        entities/movableEntities/Player.h
+        entities/movableEntities/Player.cpp
 )
 
 add_executable(agilecrawler main.cpp

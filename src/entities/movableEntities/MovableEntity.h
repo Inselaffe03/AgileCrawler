@@ -47,7 +47,7 @@ public:
 
     void update();
 
-    void render(sf::RenderWindow &window) const;
+    void render(sf::RenderWindow &window);
 
     friend std::ostream &operator<<(std::ostream &os, MovableEntity const &d);
 };

@@ -93,13 +93,13 @@ void MovableEntity::update() {
 
 void MovableEntity::render(sf::RenderWindow &window) {
     m_sprite.setPosition(getPosition().x * PPM, getPosition().y * PPM);
-    m_sprite.setRotation(getRotation().c * DEG_PER_RAD);
+    m_sprite.setRotation(b2Rot_GetAngle(getRotation()) * DEG_PER_RAD);
     window.draw(m_sprite);
 }
 
 std::ostream &operator<<(std::ostream &os, const MovableEntity &d) {
     b2Vec2 pos = d.getPosition();
     b2Vec2 vel = d.getLinearVelocity();
-    os << "MovableEntity{ pos_x: " << pos.x << " pos_y: " << pos.y << " vel_x: " << vel.x << " vel_y: " << vel.y << " }";
+    os << "MovableEntity{ pos_x: " << pos.x << " pos_y: " << pos.y << " vel_x: " << vel.x << " vel_y: " << vel.y << " rotation: " << d.getRotation().c << " }";
     return os;
 }

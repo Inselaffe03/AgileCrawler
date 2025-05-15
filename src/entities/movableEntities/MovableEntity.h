@@ -16,13 +16,11 @@ class MovableEntity {
     std::string texturePath;
     int textureTopPos, textureLeftPos, textureWidth, textureHeigth;
     sf::Texture m_texture;
-
+    sf::Vector2<float> velocity;
 public:
     b2BodyId m_bodyId;
     bool bm_isSpawned;
     sf::Sprite m_sprite;
-
-    MovableEntity();
 
     MovableEntity(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth,
                   int _textureHeigth);
@@ -40,6 +38,16 @@ public:
     void setPosition(float x, float y);
 
     void movePosition(sf::Vector2<float> relativeMovement);
+
+    sf::Vector2<float> getVelocity();
+
+    void setVelocity(sf::Vector2<float> _velocity);
+
+    void setVelocity(float x, float y);
+
+    void setVelocity_x(float x);
+
+    void setVelocity_y(float y);
 
     void getRotation();
 

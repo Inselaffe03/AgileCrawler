@@ -71,8 +71,29 @@ void MovableEntity::movePosition(sf::Vector2<float> relativeMovement) {
     setPosition(getPosition() + relativeMovement);
 }
 
-void MovableEntity::update() {
+sf::Vector2<float> MovableEntity::getVelocity() {
+    return velocity;
+}
 
+void MovableEntity::setVelocity(sf::Vector2<float> _velocity) {
+    velocity = _velocity;
+}
+
+void MovableEntity::setVelocity(float x, float y) {
+    velocity.x = x;
+    velocity.y = y;
+}
+
+void MovableEntity::setVelocity_x(float x) {
+    velocity.x = x;
+}
+
+void MovableEntity::setVelocity_y(float y) {
+    velocity.y = y;
+}
+
+void MovableEntity::update() {
+    movePosition(velocity);
 }
 
 void MovableEntity::render(sf::RenderWindow &window) const {

@@ -70,8 +70,12 @@ void MovableEntity::setLinearVelocity(float x, float y) {
     setLinearVelocity((b2Vec2) {x, y});
 }
 
-float MovableEntity::getRotation() const {
-    return b2Body_GetRotation(m_bodyId).c;
+b2Rot MovableEntity::getRotation() const {
+    return b2Body_GetRotation(m_bodyId);
+}
+
+void MovableEntity::setRotation(b2Rot rotation) {
+    b2Body_SetTransform(m_bodyId, getPosition(), rotation);
 }
 
 float MovableEntity::getAngularVelocity() const {
@@ -84,11 +88,12 @@ void MovableEntity::setAngularVelocity(float a) {
 
 void MovableEntity::update() {
     b2Body_ApplyForceToCenter(m_bodyId, getLinearVelocity(), false);
-    b2Body_ApplyAngularImpulse(m_bodyId, getRotation(), false);
+    //b2Body_ApplyAngularImpulse(m_bodyId, getRotation(), false);
 }
 
 void MovableEntity::render(sf::RenderWindow &window) {
     m_sprite.setPosition(getPosition().x * PPM, getPosition().y * PPM);
+    m_sprite.setRotation(getRotation().c * DEG_PER_RAD);
     window.draw(m_sprite);
 }
 

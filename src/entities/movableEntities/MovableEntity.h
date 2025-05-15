@@ -41,7 +41,9 @@ public:
 
     void setLinearVelocity(float x, float y);
 
-    float getRotation() const;
+    b2Rot getRotation() const;
+
+    void setRotation(b2Rot rotation);
 
     float getAngularVelocity() const;
 

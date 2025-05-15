@@ -6,8 +6,6 @@
 #include "SFML/System/Vector2.hpp"
 #include "SFML/Graphics/RenderWindow.hpp"
 
-#define PPM 30.f
-
 MovableEntity::MovableEntity(
         std::string const _texturePath,
         int const _textureTopPos, int const _textureLeftPos,

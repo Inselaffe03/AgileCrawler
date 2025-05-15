@@ -90,7 +90,7 @@ void MovableEntity::update() {
 }
 
 void MovableEntity::render(sf::RenderWindow &window) {
-    m_sprite.setPosition(getPosition().x, getPosition().y);
+    m_sprite.setPosition(getPosition().x * PPM, getPosition().y * PPM);
     window.draw(m_sprite);
 }
 

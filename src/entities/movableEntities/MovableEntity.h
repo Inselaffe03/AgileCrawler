@@ -5,6 +5,7 @@
 #ifndef FH_PROJEKT_MOVABLEENTITY_H
 #define FH_PROJEKT_MOVABLEENTITY_H
 
+#include <iostream>
 #include <box2d/box2d.h>
 #include <SFML/Graphics/Texture.hpp>
 #include "SFML/Graphics/Sprite.hpp"
@@ -16,7 +17,6 @@ class MovableEntity {
     std::string texturePath;
     int textureTopPos, textureLeftPos, textureWidth, textureHeigth;
     sf::Texture m_texture;
-    sf::Vector2<float> velocity;
 public:
     b2BodyId m_bodyId;
     bool bm_isSpawned;
@@ -27,38 +27,29 @@ public:
 
     ~MovableEntity();
 
-    void Spawn(b2WorldId worldId, sf::Vector2<float> position, float scale);
+    void Spawn(b2WorldId worldId, b2Vec2 position, float scale);
 
     void Despawn();
 
-    sf::Vector2<float> getPosition() const;
+    b2Vec2 getPosition() const;
 
-    void setPosition(sf::Vector2<float> absolutePosition);
+    b2Vec2 getLinearVelocity() const;
 
-    void setPosition(float x, float y);
+    void setLinearVelocity(b2Vec2 velocity);
 
-    void movePosition(sf::Vector2<float> relativeMovement);
+    void setLinearVelocity(float x, float y);
 
-    sf::Vector2<float> getVelocity();
+    float getRotation() const;
 
-    void setVelocity(sf::Vector2<float> _velocity);
+    float getAngularVelocity() const;
 
-    void setVelocity(float x, float y);
-
-    void setVelocity_x(float x);
-
-    void setVelocity_y(float y);
-
-    void getRotation();
-
-    void setRotation();
-
-    void moveRotation();
+    void setAngularVelocity(float a);
 
     void update();
 
     void render(sf::RenderWindow &window) const;
 
+    friend std::ostream &operator<<(std::ostream &os, MovableEntity const &d);
 };
 
 #endif //FH_PROJEKT_MOVABLEENTITY_H

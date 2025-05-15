@@ -3,6 +3,10 @@
 //
 
 #include "MovableEntity.h"
+#include "SFML/System/Vector2.hpp"
+#include "SFML/Graphics/RenderWindow.hpp"
+
+#define PPM 30.f
 
 MovableEntity::MovableEntity(
         std::string const _texturePath,
@@ -28,7 +32,7 @@ MovableEntity::~MovableEntity() {
     }
 }
 
-void MovableEntity::Spawn(b2WorldId worldId, sf::Vector2<float> position, float scale) {
+void MovableEntity::Spawn(b2WorldId worldId, b2Vec2 position, float scale) {
     assert(bm_isSpawned == false);
     assert(B2_IS_NULL(m_bodyId));
 
@@ -41,61 +45,59 @@ void MovableEntity::Spawn(b2WorldId worldId, sf::Vector2<float> position, float 
     //create a dynamic body
     b2BodyDef bodyDef = b2DefaultBodyDef();
     bodyDef.type = b2_dynamicBody;
-    bodyDef.position = (b2Vec2) {rand() % 640 / 30.0f, rand() % 480 / 30.0f};
+    bodyDef.position = position;
     m_bodyId = b2CreateBody(worldId, &bodyDef);
     b2CreatePolygonShape(m_bodyId, &shapeDef, &dynamicBox);
 
     bm_isSpawned = true;
-
-    setPosition(position);
 }
 
 void MovableEntity::Despawn() {
 
 }
 
-sf::Vector2<float> MovableEntity::getPosition() const {
-    b2Vec2 pos = b2Body_GetPosition(m_bodyId);
-    return {pos.x, pos.y};
+b2Vec2 MovableEntity::getPosition() const {
+    return b2Body_GetPosition(m_bodyId);
 }
 
-void MovableEntity::setPosition(sf::Vector2<float> absolutePosition) {
-    m_sprite.setPosition(absolutePosition);
+b2Vec2 MovableEntity::getLinearVelocity() const {
+    return b2Body_GetLinearVelocity(m_bodyId);
 }
 
-void MovableEntity::setPosition(float x, float y) {
-    setPosition(sf::Vector2<float>(x, y));
+void MovableEntity::setLinearVelocity(b2Vec2 velocity) {
+    b2Body_SetLinearVelocity(m_bodyId, velocity);
 }
 
-void MovableEntity::movePosition(sf::Vector2<float> relativeMovement) {
-    setPosition(getPosition() + relativeMovement);
+void MovableEntity::setLinearVelocity(float x, float y) {
+    setLinearVelocity((b2Vec2) {x, y});
 }
 
-sf::Vector2<float> MovableEntity::getVelocity() {
-    return velocity;
+float MovableEntity::getRotation() const {
+    return b2Body_GetRotation(m_bodyId).c;
 }
 
-void MovableEntity::setVelocity(sf::Vector2<float> _velocity) {
-    velocity = _velocity;
+float MovableEntity::getAngularVelocity() const {
+    return b2Body_GetAngularVelocity(m_bodyId);
 }
 
-void MovableEntity::setVelocity(float x, float y) {
-    velocity.x = x;
-    velocity.y = y;
-}
-
-void MovableEntity::setVelocity_x(float x) {
-    velocity.x = x;
-}
-
-void MovableEntity::setVelocity_y(float y) {
-    velocity.y = y;
+void MovableEntity::setAngularVelocity(float a) {
+    b2Body_SetAngularVelocity(m_bodyId, a);
 }
 
 void MovableEntity::update() {
-    movePosition(velocity);
+    b2Body_ApplyForceToCenter(m_bodyId, getLinearVelocity(), false);
+    b2Body_ApplyAngularImpulse(m_bodyId, getRotation(), false);
 }
 
 void MovableEntity::render(sf::RenderWindow &window) const {
+    sf::Vector2<float> pos {b2Body_GetPosition(m_bodyId).x, b2Body_GetPosition(m_bodyId).y};
+    m_sprite.setPosition(pos);
     window.draw(m_sprite);
+}
+
+std::ostream &operator<<(std::ostream &os, const MovableEntity &d) {
+    b2Vec2 pos = d.getPosition();
+    b2Vec2 vel = d.getLinearVelocity();
+    os << "MovableEntity{ pos_x: " << pos.x << " pos_y: " << pos.y << " vel_x: " << vel.x << " vel_y: " << vel.y << " }";
+    return os;
 }

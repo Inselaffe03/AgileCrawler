@@ -3,6 +3,8 @@
 /*includes*/
 //c++
 #include <iostream>
+#include <cstdlib>
+
 
 //imgui-SFML
 #include "imgui.h"
@@ -18,13 +20,9 @@
 #include "box2d/box2d.h"
 
 //custom
-#include "MovingItem.h"
+#include "entities/movableEntities/MovableEntity.h"
+#include "Constants.h"
 
-/*Globals (manzke copy)*/
-// Pixels per meter. Box2D uses metric units, so we need to define a conversion
-#define PPM 30.0f
-// SFML uses degrees for angles while Box2D uses radians
-#define DEG_PER_RAD 57.2957795f
 
 
 int main()

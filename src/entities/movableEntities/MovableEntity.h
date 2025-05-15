@@ -12,6 +12,8 @@
 #include "SFML/Graphics/RenderWindow.hpp"
 #include <cassert>
 
+#include "../../Constants.h"
+
 
 class MovableEntity {
     std::string texturePath;

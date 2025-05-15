@@ -3,6 +3,7 @@ set( ENTITY_SOURCE
         entities/movableEntities/MovableEntity.cpp
         entities/movableEntities/Player.h
         entities/movableEntities/Player.cpp
+        Constants.h
 )
 
 add_executable(agilecrawler main.cpp

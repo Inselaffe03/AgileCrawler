@@ -6,8 +6,9 @@
 #include <array>
 
 namespace {
-    constexpr unsigned int BUTTON_COUNT = 4;
+    constexpr unsigned int BUTTON_COUNT = 5; // Now: New Game, Load Game, Settings, Credits, Exit
     const std::array<std::string, BUTTON_COUNT> buttonLabels = {
+        "New Game",
         "Load Game",
         "Settings",
         "Credits",

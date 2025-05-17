@@ -1,143 +1,143 @@
 // startmenu.cpp
-// Implements a simple SFML-based start menu with hover and click feedback
+// Implements an SFML-based start menu with hover, active, and click states.
 
 #include "startmenu.h"
 #include <SFML/Graphics.hpp>
 #include <array>
 
 namespace {
-    constexpr unsigned int BUTTON_COUNT = 5; // Now: New Game, Load Game, Settings, Credits, Exit
-    const std::array<std::string, BUTTON_COUNT> buttonLabels = {
+    constexpr std::size_t c_ButtonCount = 5; ///< Number of menu options.
+    const std::array<std::string, c_ButtonCount> c_ButtonLabels = {
         "New Game",
         "Load Game",
         "Settings",
         "Credits",
         "Exit"
     };
-    const sf::Color normalColor   = sf::Color(70, 70, 70);
-    const sf::Color hoverColor    = sf::Color(100, 100, 100);
-    const sf::Color activeColor   = sf::Color(150, 150, 150);
-    const float padding = 10.f;
+    const sf::Color c_NormalColor = {70, 70, 70, 255};    ///< Default button color.
+    const sf::Color c_HoverColor  = {100, 100, 100, 255}; ///< Mouse over color.
+    const sf::Color c_ActiveColor = {150, 150, 150, 255}; ///< Mouse pressed color.
+    constexpr float   c_Padding     = 10.f;                                   ///< Space between buttons.
 }
 
-StartMenu::StartMenu(sf::RenderWindow& window)
-: m_window(window)
-{
-    // Load font
-    if (!m_font.loadFromFile("assets/font/InterVariable.ttf")) {
-        // handle error
-    }
-
-    // Load background texture
-    if (!m_backgroundTexture.loadFromFile("assets/background.png")) {
-        // handle error
-    }
-    m_backgroundSprite.setTexture(m_backgroundTexture);
-
-    // Create buttons
-    float buttonWidth = 200.f;
-    float buttonHeight = 50.f;
-    float startY = (m_window.getSize().y - (buttonHeight * BUTTON_COUNT + padding * (BUTTON_COUNT - 1))) / 2.f;
-    float centerX = (m_window.getSize().x - buttonWidth) / 2.f;
-
-    for (unsigned int i = 0; i < BUTTON_COUNT; ++i) {
-        sf::RectangleShape btnShape;
-        btnShape.setSize({buttonWidth, buttonHeight});
-        btnShape.setFillColor(normalColor);
-        btnShape.setPosition(centerX, startY + i * (buttonHeight + padding));
-        m_buttons[i] = btnShape;
-
-        sf::Text btnText;
-        btnText.setFont(m_font);
-        btnText.setString(buttonLabels[i]);
-        btnText.setCharacterSize(24);
-        btnText.setFillColor(sf::Color::White);
-        // center text
-        auto bounds = btnText.getLocalBounds();
-        btnText.setPosition(
-            centerX + (buttonWidth - bounds.width) / 2.f - bounds.left,
-            startY + i * (buttonHeight + padding) + (buttonHeight - bounds.height) / 2.f - bounds.top
-        );
-        m_buttonTexts[i] = btnText;
-    }
+StartMenu::StartMenu(sf::RenderWindow& window) : m_window(window), m_activeIndex(-1), m_choice(-1), m_shouldExit(false) {
+    loadAssets();
+    setupButtons();
 }
 
 int StartMenu::run() {
-    // Loop until window is closed or a button triggers exit
     while (m_window.isOpen()) {
-        sf::Event event;
-        while (m_window.pollEvent(event)) {
-            if (event.type == sf::Event::Closed) {
-                return -1; // Window closed by user
-            }
-            handleEvent(event);
-        }
-
-        update();
-
-        // If a menu option was selected, return immediately
-        if (m_shouldExit) {
-            return m_choice;
-        }
-
-        m_window.clear();
-        // Draw background and menu buttons
-        m_window.draw(m_backgroundSprite);
-        render();
-        m_window.display();
+        processEvents();
+        updateStates();
+        if (m_shouldExit) return m_choice;
+        renderMenu();
     }
     return -1;
 }
 
-void StartMenu::handleEvent(const sf::Event& event) {
-    if (event.type == sf::Event::MouseButtonPressed &&
-        event.mouseButton.button == sf::Mouse::Left)
-    {
-        sf::Vector2f mousePos(sf::Mouse::getPosition(m_window));
-        for (unsigned int i = 0; i < BUTTON_COUNT; ++i) {
-            if (m_buttons[i].getGlobalBounds().contains(mousePos)) {
-                m_activeIndex = i;
+int StartMenu::getChoice() const noexcept {
+    return m_choice;
+}
+
+bool StartMenu::shouldExit() const noexcept {
+    return m_shouldExit;
+}
+
+void StartMenu::loadAssets() {
+    if (!m_font.loadFromFile("assets/font/InterVariable.ttf")) {
+        // TODO: handle font load failure
+    }
+    if (!m_backgroundTexture.loadFromFile("assets/background.png")) {
+        // TODO: handle texture load failure
+    }
+    m_backgroundSprite.setTexture(m_backgroundTexture);
+}
+
+void StartMenu::setupButtons() {
+    const float btnW = 200.f;
+    const float btnH = 50.f;
+    const float totalH = btnH * static_cast<float>(c_ButtonCount)
+                         + c_Padding * static_cast<float>(c_ButtonCount - 1);
+    const float startY = (static_cast<float>(m_window.getSize().y) - totalH) * 0.5f;
+    const float centerX = (static_cast<float>(m_window.getSize().x) - btnW) * 0.5f;
+
+    for (std::size_t i = 0; i < c_ButtonCount; ++i) {
+        m_buttons[i].setSize({btnW, btnH});
+        m_buttons[i].setFillColor(c_NormalColor);
+        m_buttons[i].setPosition(
+            centerX,
+            startY + static_cast<float>(i) * (btnH + c_Padding)
+        );
+
+        m_buttonTexts[i].setFont(m_font);
+        m_buttonTexts[i].setString(c_ButtonLabels[i]);
+        m_buttonTexts[i].setCharacterSize(24);
+        m_buttonTexts[i].setFillColor(sf::Color::White);
+
+        const auto bounds = m_buttonTexts[i].getLocalBounds();
+        m_buttonTexts[i].setPosition(
+            centerX + (btnW - bounds.width) * 0.5f - bounds.left,
+            startY
+            + static_cast<float>(i) * (btnH + c_Padding)
+            + (btnH - bounds.height) * 0.5f
+            - bounds.top
+        );
+    }
+}
+
+void StartMenu::processEvents() {
+    sf::Event evt{};
+    while (m_window.pollEvent(evt)) {
+        if (evt.type == sf::Event::Closed) {
+            m_window.close();
+            m_choice = -1;
+            m_shouldExit = true;
+            return;
+        }
+        if (evt.type == sf::Event::MouseButtonPressed && evt.mouseButton.button == sf::Mouse::Left) {
+            const sf::Vector2f mp = sf::Vector2f(
+                static_cast<float>(evt.mouseButton.x),
+                static_cast<float>(evt.mouseButton.y)
+            );
+            for (std::size_t i = 0; i < c_ButtonCount; ++i) {
+                if (m_buttons[i].getGlobalBounds().contains(mp)) {
+                    m_activeIndex = static_cast<int>(i);
+                    break;
+                }
             }
         }
     }
 }
 
-void StartMenu::update() {
-    sf::Vector2f mousePos(sf::Mouse::getPosition(m_window));
-    for (unsigned int i = 0; i < BUTTON_COUNT; ++i) {
-        // default state
-        m_buttons[i].setFillColor(normalColor);
-        // hover
-        if (m_buttons[i].getGlobalBounds().contains(mousePos)) {
-            m_buttons[i].setFillColor(hoverColor);
-            // press state
-            if (sf::Mouse::isButtonPressed(sf::Mouse::Left) && m_activeIndex == static_cast<int>(i)) {
-                m_buttons[i].setFillColor(activeColor);
+void StartMenu::updateStates() {
+    const sf::Vector2f mp = sf::Vector2f(
+        static_cast<float>(sf::Mouse::getPosition(m_window).x),
+        static_cast<float>(sf::Mouse::getPosition(m_window).y)
+    );
+    for (std::size_t i = 0; i < c_ButtonCount; ++i) {
+        m_buttons[i].setFillColor(c_NormalColor);
+        if (m_buttons[i].getGlobalBounds().contains(mp)) {
+            m_buttons[i].setFillColor(c_HoverColor);
+            if (m_activeIndex == static_cast<int>(i) && sf::Mouse::isButtonPressed(sf::Mouse::Left)) {
+                m_buttons[i].setFillColor(c_ActiveColor);
             }
         }
     }
-
-    // check for click release
-    if (sf::Mouse::isButtonPressed(sf::Mouse::Left) == false && m_activeIndex != -1) {
-        int choice = m_activeIndex;
+    if (!sf::Mouse::isButtonPressed(sf::Mouse::Left) && m_activeIndex >= 0) {
+        m_choice = m_activeIndex;
         m_activeIndex = -1;
-        // return or signal choice
-        m_choice = choice;
         m_shouldExit = true;
     }
 }
 
-void StartMenu::render() {
-    for (unsigned int i = 0; i < BUTTON_COUNT; ++i) {
+void StartMenu::renderMenu()
+{
+    m_window.clear();
+    m_window.draw(m_backgroundSprite);
+    for (std::size_t i = 0; i < c_ButtonCount; ++i) {
         m_window.draw(m_buttons[i]);
         m_window.draw(m_buttonTexts[i]);
     }
+    m_window.display();
 }
 
-int StartMenu::getChoice() const {
-    return m_choice;
-}
-
-bool StartMenu::shouldExit() const {
-    return m_shouldExit;
-}

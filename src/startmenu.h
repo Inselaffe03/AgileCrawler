@@ -1,63 +1,63 @@
-//
-// Created by User on 17.05.2025.
-//
-
+// startmenu.h
 #ifndef STARTMENU_H
 #define STARTMENU_H
 
-#include <SFML/Graphics.hpp>
+#include <SFML/Graphics/RenderWindow.hpp>
+#include <SFML/Graphics/Font.hpp>
+#include <SFML/Graphics/Texture.hpp>
+#include <SFML/Graphics/Sprite.hpp>
+#include <SFML/Graphics/RectangleShape.hpp>
+#include <SFML/Graphics/Text.hpp>
 #include <array>
 
 /**
- * @brief A simple start menu with four buttons:
- *        Load Game, Settings, Credits, Exit.
- *
- * Highlights on hover and click, and returns the index
- * of the chosen button when run() exits.
+ * @class StartMenu
+ * @brief Displays an interactive start menu with multiple options.
  */
 class StartMenu {
 public:
-    /// Number of buttons in the menu
-    static constexpr std::size_t BUTTON_COUNT = 4;
-
     /**
-     * @param window  Reference to the SFML window where the menu will be drawn
+     * @brief Constructs a StartMenu using the given window.
+     * @param window SFML render window reference.
      */
     explicit StartMenu(sf::RenderWindow& window);
 
     /**
-     * @brief Runs the menu loop until the user makes a choice or closes the window.
-     * @return Index of the button pressed (0 = Load Game, …, 3 = Exit), or -1 if window closed.
+     * @brief Runs the menu loop until a selection occurs or window closes.
+     * @return Index of chosen option, or -1 if closed.
      */
     int run();
 
-    /// @return The index of the button last selected
-    int getChoice() const;
+    /**
+     * @brief Retrieves the last choice made.
+     * @return Button index selected.
+     */
+    int getChoice() const noexcept;
 
-    /// @return True if the menu loop has ended due to a button click
-    bool shouldExit() const;
+    /**
+     * @brief Indicates if the menu has a choice and should exit.
+     * @return True when a button was selected or window closed.
+     */
+    bool shouldExit() const noexcept;
 
 private:
-    /// Process SFML events (mouse clicks, window close)
-    void handleEvent(const sf::Event& event);
+    sf::RenderWindow&              m_window;            ///< Reference to render window
+    sf::Font                       m_font;              ///< Font for button texts
+    sf::Texture                    m_backgroundTexture; ///< Background image texture
+    sf::Sprite                     m_backgroundSprite;  ///< Background sprite
+    std::array<sf::RectangleShape, 5> m_buttons;        ///< Button shapes
+    std::array<sf::Text, 5>           m_buttonTexts;    ///< Button text labels
 
-    /// Update hover / pressed states and detect click‐release
-    void update();
+    int  m_activeIndex;   ///< Index of button currently pressed
+    int  m_choice;        ///< Final chosen button index
+    bool m_shouldExit;    ///< Flag to exit menu
 
-    /// Draw background + all buttons and their labels
-    void render();
-
-    sf::RenderWindow&                   m_window;           ///< Target window
-    sf::Font                            m_font;             ///< Font for button labels
-    sf::Texture                         m_backgroundTexture;///< Background image texture
-    sf::Sprite                          m_backgroundSprite; ///< Background sprite
-
-    std::array<sf::RectangleShape, BUTTON_COUNT> m_buttons;     ///< Button rectangles
-    std::array<sf::Text,           BUTTON_COUNT> m_buttonTexts; ///< Button labels
-
-    int  m_activeIndex  = -1; ///< Index of button currently pressed
-    int  m_choice       = -1; ///< Index of button chosen on release
-    bool m_shouldExit   = false; ///< Flag to break out of run()
+    // Modular helper methods
+    void loadAssets();      ///< Load font and background image
+    void setupButtons();    ///< Initialize button shapes and labels
+    void processEvents();   ///< Poll and handle SFML events
+    void updateStates();    ///< Update hover and click state
+    void renderMenu();      ///< Draw menu to window
 };
 
 #endif // STARTMENU_H

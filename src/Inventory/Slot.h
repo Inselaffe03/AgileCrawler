@@ -1,9 +1,10 @@
 #ifndef SLOT_H
 #define SLOT_H
 
-class exampleItem //Just for testing, remove when real items are implemented
-{
-
+class exampleItem {//Just for testing, remove when real items are implemented
+public:
+    int id{0}; //ID of the item
+    int maxStackSize{64}; //Max stack size of the item
 };
 
 

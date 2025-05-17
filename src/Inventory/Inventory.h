@@ -1,4 +1,3 @@
-// Inventory.h
 #ifndef INVENTORY_H
 #define INVENTORY_H
 #include <vector>
@@ -9,6 +8,7 @@ public:
     Inventory() = delete;
     Inventory(int size, int rowLength);
     Slot& getSlot(int index);
+    void moveSlot(int fromIndex, int toIndex);
 private:
     int size;
     int rowLength;

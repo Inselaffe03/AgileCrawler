@@ -7,6 +7,7 @@ class Inventory {
 public:
     Inventory() = delete;
     Inventory(int size, int rowLength);
+    void drawSlots(sf::RenderWindow &window);
     Slot& getSlot(int index);
     void moveSlot(int fromIndex, int toIndex);
 private:

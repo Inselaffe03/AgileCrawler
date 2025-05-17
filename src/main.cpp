@@ -1,147 +1,178 @@
-//main.cpp
+// main.cpp
 
-/*includes*/
-//c++
+// C++ standard library
 #include <iostream>
 
-//imgui-SFML
+// ImGui-SFML integration
 #include "imgui.h"
 #include "imgui-SFML.h"
 
-//SFML
+// SFML for rendering and window management
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/System/Clock.hpp>
 #include <SFML/Window/Event.hpp>
-#include "SFML/Graphics/Sprite.hpp"
+#include <SFML/Graphics/Sprite.hpp>
 
-//box2d
+// Box2D physics engine
 #include "box2d/box2d.h"
 
-//custom
+// Custom game components
 #include "MovingItem.h"
+#include "startmenu.h"
 
-/*Globals (manzke copy)*/
-// Pixels per meter. Box2D uses metric units, so we need to define a conversion
-#define PPM 30.0f
-// SFML uses degrees for angles while Box2D uses radians
-#define DEG_PER_RAD 57.2957795f
-
+// Conversion factors
+static constexpr float c_Ppm            = 30.0f;   // pixels per meter
+static constexpr float c_DegPerRad      = 57.2957795f; // degrees per radian
 
 int main()
 {
-    int windowHeight = 480;
-    int windowWidth = 640;
-    
-    //defining a world
+    // Window dimensions
+    const int c_WindowWidth  = 640;
+    const int c_WindowHeight = 480;
+
+    // Create SFML window and initialize ImGui-SFML
+    sf::RenderWindow m_Window(
+        sf::VideoMode(c_WindowWidth, c_WindowHeight),
+        "AgileCrawler"
+    );
+    m_Window.setFramerateLimit(60);
+    ImGui::SFML::Init(m_Window);
+
+    // Show the start menu and retrieve user choice
+    StartMenu m_StartMenu(m_Window);
+    int m_Choice = m_StartMenu.run();
+
+    // If they didn’t pick “Load Game”, close the window and quit
+    if (m_Choice != 0)
+    {
+        m_Window.close();               // <-- actually close the SFML window
+        ImGui::SFML::Shutdown();        // clean up ImGui
+        return 0;                       // exit main()
+    }
+
+    // Initialize Box2D world with gravity
     b2WorldDef worldDef = b2DefaultWorldDef();
-    worldDef.gravity = (b2Vec2) { 0.0f, 10.0f };
+    worldDef.gravity     = b2Vec2{0.0f, 10.0f};
     worldDef.enableSleep = false;
+    b2WorldId m_WorldId  = b2CreateWorld(&worldDef);
 
-    //creating the defined world
-    b2WorldId myWorldId { b2CreateWorld(&worldDef) };
+    // Convert window size to Box2D world coordinates
+    float m_WidthBox2D  = static_cast<float>(c_WindowWidth)  / c_Ppm;
+    float m_HeightBox2D = static_cast<float>(c_WindowHeight) / c_Ppm;
 
-
-    // Convert window dimensions to Box2D coordinates
-    float width_box2d = windowWidth / PPM;
-    float height_box2d = windowHeight / PPM;
-
-    /* screen boundaries */
-    // Create static body for boundaries
+    // Create static boundaries around the screen
     b2BodyDef boundaryDef = b2DefaultBodyDef();
-    boundaryDef.position = (b2Vec2) { 0.0f, 0.0f }; // Position at origin
-    b2BodyId boundaryId = b2CreateBody(myWorldId, &boundaryDef);
+    boundaryDef.position   = b2Vec2{0.0f, 0.0f};
+    b2BodyId boundaryId    = b2CreateBody(m_WorldId, &boundaryDef);
 
-    // Define boundary shape properties
     b2ShapeDef boundaryShapeDef = b2DefaultShapeDef();
     boundaryShapeDef.material.friction = 0.3f;
 
-    // Create four edge shapes for the boundaries
+    // Define the four screen edges
+    b2Segment edges[4] = {
+        {{0, m_HeightBox2D}, {m_WidthBox2D, m_HeightBox2D}}, // bottom edge
+        {{0, 0},             {m_WidthBox2D, 0}},            // top edge
+        {{0, 0},             {0, m_HeightBox2D}},           // left edge
+        {{m_WidthBox2D, 0},  {m_WidthBox2D, m_HeightBox2D}} // right edge
+    };
 
-    // Bottom edge
-    b2Segment bottomEdge = { { 0, height_box2d }, { width_box2d, height_box2d } };
-    b2CreateSegmentShape(boundaryId, &boundaryShapeDef, &bottomEdge);
-
-    // Top edge
-    b2Segment topEdge = { { 0, 0 }, { width_box2d, 0 } };
-    b2CreateSegmentShape(boundaryId, &boundaryShapeDef, &topEdge);
-
-    // Left edge
-    b2Segment leftEdge = { { 0, 0 }, { 0, height_box2d } };
-    b2CreateSegmentShape(boundaryId, &boundaryShapeDef, &leftEdge);
-
-    // Right edge
-    b2Segment rightEdge = { { width_box2d, 0 }, { width_box2d, height_box2d } };
-    b2CreateSegmentShape(boundaryId, &boundaryShapeDef, &rightEdge);
-    
-   //Simulating the world
-    float timeStep = 1.0f / 60.0f;
-    int subStepCount = 4;
-
-    sf::RenderWindow window(sf::VideoMode(640, 480), "ImGui + SFML = <3");
-    window.setFramerateLimit(60);
-    ImGui::SFML::Init(window);
-
-    sf::Clock deltaClock;
-
-    //creating a MovingItem a la manzke
-    MovingItem item = MovingItem();
-    auto tmpVec = (b2Vec2) { height_box2d, width_box2d };
-    item.Spawn(myWorldId, tmpVec, 10);
-
-    while (window.isOpen())
+    // Attach edges to the boundary body
+    for (const auto& edge : edges)
     {
-        sf::Event event;
-        while (window.pollEvent(event))
-        {
-            ImGui::SFML::ProcessEvent(event);
+        b2CreateSegmentShape(boundaryId, &boundaryShapeDef, &edge);
+    }
 
-            if (event.type == sf::Event::Closed)
+    // Physics simulation parameters
+    const float c_TimeStep    = 1.0f / 60.0f;
+    const int   c_SubStepCount = 4;
+
+    // Clock for tracking frame time
+    sf::Clock m_DeltaClock;
+
+    // Spawn a moving item in the world
+    MovingItem m_Item;
+    m_Item.Spawn(
+        m_WorldId,
+        b2Vec2{m_HeightBox2D, m_WidthBox2D},
+        10
+    );
+
+    bool b_ApplyForce = false; // toggle to apply force each frame
+
+    // Main game loop
+    while (m_Window.isOpen())
+    {
+        sf::Event m_Event;
+        while (m_Window.pollEvent(m_Event))
+        {
+            ImGui::SFML::ProcessEvent(m_Event);
+
+            // Handle window close event
+            if (m_Event.type == sf::Event::Closed)
             {
-                window.close();
+                m_Window.close();
             }
         }
 
-        ImGui::SFML::Update(window, deltaClock.restart());
+        // Update ImGui frame
+        ImGui::SFML::Update(m_Window, m_DeltaClock.restart());
 
+        // Simple ImGui panel to toggle force
         ImGui::Begin("Hello, world!");
-        auto meowButton { ImGui::Button("Meow") };
-        static bool applyforce { false };
-        if (meowButton)
+        if (ImGui::Button("Meow"))
         {
             std::cout << "Meow\n";
-            if (applyforce)
-                applyforce = false;
-            else
-                applyforce = true;
+            b_ApplyForce = !b_ApplyForce;
         }
-
         ImGui::End();
 
-        window.clear();
+        // Clear window before rendering
+        m_Window.clear();
 
-        if (applyforce)
+        // Apply force to the item if toggled
+        if (b_ApplyForce)
         {
-            b2Body_ApplyForceToCenter(item.m_bodyId, (b2Vec2) { 0.0f, -100.f }, false);
-            b2Body_ApplyAngularImpulse(item.m_bodyId, 10.f, false);
-            item.m_sprite.setRotation(b2Body_GetRotation(item.m_bodyId).c * DEG_PER_RAD);
+            b2Body_ApplyForceToCenter(
+                m_Item.m_bodyId,
+                b2Vec2{0.0f, -100.0f},
+                false
+            );
+            b2Body_ApplyAngularImpulse(
+                m_Item.m_bodyId,
+                10.0f,
+                false
+            );
+
+            // Rotate sprite according to physics
+            m_Item.m_sprite.setRotation(
+                b2Body_GetRotation(m_Item.m_bodyId).c * c_DegPerRad
+            );
         }
 
-        item.m_sprite.setPosition(b2Body_GetPosition(item.m_bodyId).x * PPM, b2Body_GetPosition(item.m_bodyId).y * PPM);
-        window.draw(item.m_sprite);
+        // Update sprite position from physics world
+        b2Vec2 m_Position = b2Body_GetPosition(m_Item.m_bodyId);
+        m_Item.m_sprite.setPosition(
+            m_Position.x * c_Ppm,
+            m_Position.y * c_Ppm
+        );
+        m_Window.draw(m_Item.m_sprite);
 
-        //render imgui
-        ImGui::SFML::Render(window);
-        //display everything
-        window.display();
-        //simulate physics
-        b2World_Step(myWorldId, timeStep, subStepCount);
+        // Render ImGui elements on top
+        ImGui::SFML::Render(m_Window);
+
+        // Display rendered frame
+        m_Window.display();
+
+        // Step physics simulation
+        b2World_Step(m_WorldId, c_TimeStep, c_SubStepCount);
     }
-    //ending the program, destructing all objects
 
-    //destroying the created world
-    b2DestroyWorld(myWorldId);
-    std::cout << "item: " << item.bm_isSpawned << std::endl;
-    item.Despawn();
+    // Clean up Box2D world and objects
+    b2DestroyWorld(m_WorldId);
+    m_Item.Despawn();
 
+    // Shutdown ImGui-SFML
     ImGui::SFML::Shutdown();
+
+    return 0;
 }

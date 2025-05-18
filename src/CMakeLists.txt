@@ -3,7 +3,11 @@ add_executable(agilecrawler
         MovingItem.cpp
         MovingItem.h
         startmenu.cpp
-        startmenu.h)
+        startmenu.h
+        Settings/SettingsMenu.cpp
+        Settings/SettingsMenu.h
+        Settings/Settings.cpp
+        Settings/Settings.h)
 
 target_link_libraries(agilecrawler PRIVATE sfml-graphics)
 target_link_libraries(agilecrawler PRIVATE ImGui-SFML::ImGui-SFML)

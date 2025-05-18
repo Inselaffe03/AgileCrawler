@@ -16,6 +16,7 @@
 // Custom game components
 #include "MovingItem.h"
 #include "startmenu.h"
+#include "Settings/SettingsMenu.h"
 
 // Conversion factors
 static constexpr float c_Ppm       = 30.0f;         ///< pixels per meter
@@ -67,40 +68,10 @@ int main()
             }
 
             case AppState::Settings: {
-                // Empty settings screen with back button
-                bool b_Back = false;
-                sf::Clock m_SettingsClock;
+                SettingsMenu m_SettingsMenu(m_Window);
+                const int m_Choice = m_SettingsMenu.run();
 
-                while (m_Window.isOpen() && !b_Back) {
-                    sf::Event m_Event{};
-                    while (m_Window.pollEvent(m_Event)){
-                        ImGui::SFML::ProcessEvent(m_Event);
-                        if (m_Event.type == sf::Event::Closed) {
-                            m_State = AppState::Exit;
-                            m_Window.close();
-                            b_Back = true;
-                        }
-                    }
-
-                    ImGui::SFML::Update(m_Window, m_SettingsClock.restart());
-
-                    // Render Settings UI
-                    ImGui::Begin("Settings",
-                                 nullptr,
-                                 ImGuiWindowFlags_NoTitleBar |
-                                 ImGuiWindowFlags_NoResize    |
-                                 ImGuiWindowFlags_AlwaysAutoResize);
-                    if (ImGui::Button("<< Back"))
-                        b_Back = true;
-                    ImGui::End();
-
-                    m_Window.clear();
-                    ImGui::SFML::Render(m_Window);
-                    m_Window.display();
-                }
-                // Return to menu if not exiting
-                if (m_State != AppState::Exit)
-                    m_State = AppState::Menu;
+                m_State = m_Choice == -1 ? AppState::Exit : AppState::Menu;
                 break;
             }
 

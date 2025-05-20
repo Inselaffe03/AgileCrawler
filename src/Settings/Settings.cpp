@@ -5,7 +5,8 @@
 
 #include "SFML/Window/Keyboard.hpp"
 
-Settings& Settings::get() {
+Settings& Settings::get()
+{
     static Settings instance;
     return instance;
 }
@@ -37,16 +38,21 @@ void Settings::loadDefaultKeys()
 }
 
 
-void Settings::load() {
+void Settings::load()
+{
     std::ifstream file(c_filePath);
-    if (!file) return;
+    if (!file)
+        return;
 
     std::string line;
-    while (std::getline(file, line)) {
+    while (std::getline(file, line))
+    {
         std::istringstream iss(line);
         std::string key, eq, value;
-        if (!(iss >> key >> eq >> value)) continue;
-        if (eq != "=") continue;
+        if (!(iss >> key >> eq >> value))
+            continue;
+        if (eq != "=")
+            continue;
 
         if (key == "volAll") volAll = std::stof(value);
         else if (key == "volMusic") volMusic = std::stof(value);
@@ -62,7 +68,8 @@ void Settings::load() {
     }
 }
 
-void Settings::save() const {
+void Settings::save() const
+{
     std::ofstream file(c_filePath);
 
     file << "volAll = " << volAll << "\n";

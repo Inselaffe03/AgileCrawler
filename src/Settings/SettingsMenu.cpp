@@ -2,7 +2,6 @@
 
 #include <imgui-SFML.h>
 #include <imgui.h>
-#include <iostream>
 #include "SFML/Window/Event.hpp"
 
 #include "Settings.h"
@@ -10,12 +9,12 @@
 SettingsMenu::SettingsMenu(sf::RenderWindow& window) : m_window(window), m_shouldExit(false), m_choice(0), m_waitingForKey(-1), settings(Settings::get())
 {
     m_keybinds = {
-        {"Walk Forwards", &settings.moveForwardKey, 0},
-        {"Strafe Left", &settings.moveLeftKey, 1},
-        {"Walk Backwards", &settings.moveBackwardKey, 2},
-        {"Strafe Right", &settings.moveRightKey, 3},
-        {"Jump", &settings.jumpKey, 4},
-        {"Open Inventory", &settings.inventoryKey, 5},
+    { "Walk Forwards", &settings.moveForwardKey, 0 },
+    { "Strafe Left", &settings.moveLeftKey, 1 },
+    { "Walk Backwards", &settings.moveBackwardKey, 2 },
+    { "Strafe Right", &settings.moveRightKey, 3 },
+    { "Jump", &settings.jumpKey, 4 },
+    { "Open Inventory", &settings.inventoryKey, 5 },
     };
 }
 
@@ -99,43 +98,53 @@ int SettingsMenu::run()
 
 void SettingsMenu::processEvents()
 {
-    sf::Event evt{};
-    while (m_window.pollEvent(evt)) {
-        if (evt.type == sf::Event::KeyPressed || evt.type == sf::Event::KeyReleased) {
-            if (evt.key.code >= 0 && evt.key.code < sf::Keyboard::KeyCount) {
+    sf::Event evt {};
+    while (m_window.pollEvent(evt))
+    {
+        if (evt.type == sf::Event::KeyPressed || evt.type == sf::Event::KeyReleased)
+        {
+            if (evt.key.code >= 0 && evt.key.code < sf::Keyboard::KeyCount)
+            {
                 ImGui::SFML::ProcessEvent(evt);
             }
-        } else {
+        }
+        else
+        {
             ImGui::SFML::ProcessEvent(evt);
         }
 
-        if (evt.type == sf::Event::Closed) {
+        if (evt.type == sf::Event::Closed)
+        {
             m_window.close();
             m_choice = -1;
             m_shouldExit = true;
             return;
         }
 
-        if (m_waitingForKey != -1) {
-            if (evt.type == sf::Event::KeyPressed) {
-                if (!isKeyAlreadyAssigned(evt.key.code, m_waitingForKey) && keyToString(evt.key.code) != "Unknown") {
-                    for (const auto& keybind : m_keybinds) {
-                        if (keybind.id == m_waitingForKey) {
-                            *keybind.keyCode = evt.key.code;
-                            m_waitingForKey = -1;
-                            break;
-                        }
+        if (m_waitingForKey != -1 && evt.type == sf::Event::KeyPressed)
+        {
+            if (!isKeyAlreadyAssigned(evt.key.code, m_waitingForKey) && keyToString(evt.key.code) != "Unknown")
+            {
+                for (const auto& keybind: m_keybinds)
+                {
+                    if (keybind.id == m_waitingForKey)
+                    {
+                        *keybind.keyCode = evt.key.code;
+                        m_waitingForKey = -1;
+                        break;
                     }
                 }
             }
         }
-
     }
 }
 
-bool SettingsMenu::isKeyAlreadyAssigned(const int keyCode, const int excludeId) const {
-    for (const auto& kb : m_keybinds) {
-        if (kb.id != excludeId && *kb.keyCode == keyCode) {
+bool SettingsMenu::isKeyAlreadyAssigned(const int keyCode, const int excludeId) const
+{
+    for (const auto& kb: m_keybinds)
+    {
+        if (kb.id != excludeId && *kb.keyCode == keyCode)
+        {
             return true;
         }
     }
@@ -155,7 +164,7 @@ void SettingsMenu::renderMenu()
 
     ImGui::Begin("Settings", nullptr, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse);
 
-    const char* difficulties[] { "Easy", "Medium", "Hard" };
+    const char *difficulties[] { "Easy", "Medium", "Hard" };
     ImGui::Combo("Difficulty", &settings.difficulty, difficulties, IM_ARRAYSIZE(difficulties));
 
     if (ImGui::CollapsingHeader("Audio", ImGuiTreeNodeFlags_DefaultOpen))
@@ -174,7 +183,7 @@ void SettingsMenu::renderMenu()
             ImGui::TableSetupColumn("Keybind", ImGuiTableColumnFlags_WidthFixed, 120.0f);
             ImGui::TableHeadersRow();
 
-            auto drawKeyRow = [&](const char* label, int& keyCode, const int id)
+            auto drawKeyRow = [&](const char *label, int& keyCode, const int id)
             {
                 ImGui::TableNextRow();
                 ImGui::TableSetColumnIndex(0);
@@ -184,8 +193,8 @@ void SettingsMenu::renderMenu()
                 ImGui::SetCursorPosX(ImGui::GetCursorPosX() - 10.0f);
 
                 const std::string buttonLabel = (m_waitingForKey == id)
-                    ? "[PRESS ANY KEY...]"
-                    : keyToString(static_cast<sf::Keyboard::Key>(keyCode));
+                                                    ? "[PRESS ANY KEY...]"
+                                                    : keyToString(static_cast<sf::Keyboard::Key>(keyCode));
 
                 if (ImGui::Button(buttonLabel.c_str(), ImVec2(100.0f, 0)))
                 {
@@ -193,7 +202,7 @@ void SettingsMenu::renderMenu()
                 }
             };
 
-            for (const auto& keybind : m_keybinds)
+            for (const auto& keybind: m_keybinds)
             {
                 drawKeyRow(keybind.label, *keybind.keyCode, keybind.id);
             }

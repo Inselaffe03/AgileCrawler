@@ -4,6 +4,8 @@ set(ENTITY_SOURCE
         entities/movableEntities/Enemies/Enemy.cpp
         entities/movableEntities/Enemies/meleeEnemy.cpp
         Constants.h
+        entities/staticEntities/StaticEntity.cpp
+        entities/staticEntities/Experience.cpp
 )
 add_executable(agilecrawler main.cpp
         ${ENTITY_SOURCE}

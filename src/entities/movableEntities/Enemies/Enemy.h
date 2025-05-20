@@ -8,6 +8,8 @@
 #include <string>
 #include "../MovableEntity.h"
 #include "../Player.h"
+#include <SFML/Graphics/RenderWindow.hpp>
+#include "../../staticEntities/Experience.h"
 
 class Enemy : public MovableEntity
 {
@@ -34,9 +36,9 @@ public:
         return m_maxHp;
     }
 
-    b2Vec2 findPlayerPos(const Player player) const;
+    b2Vec2 findPlayerPos(const Player& player) const;
     void updateRot(const b2Vec2& playerPos);
-    void drop();
+    void drop(sf::RenderWindow& window, std::vector<Experience>& experiences);
     virtual void doAttack() = 0;
 
 protected:

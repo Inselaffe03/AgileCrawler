@@ -254,6 +254,7 @@ int main() {
                     // render loop
                     m_Window.clear();
                     m_Window.draw(backgroundSprite);
+                    m_Window.draw(foregroundSprite);
                     player.render(m_Window);
 
                     //render imgui

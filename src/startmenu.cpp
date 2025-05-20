@@ -44,10 +44,10 @@ bool StartMenu::shouldExit() const noexcept {
 }
 
 void StartMenu::loadAssets() {
-    if (!m_font.loadFromFile("assets/font/InterVariable.ttf")) {
+    if (!m_font.loadFromFile("../../assets/font/InterVariable.ttf")) {
         // TODO: handle font load failure
     }
-    if (!m_backgroundTexture.loadFromFile("assets/background.png")) {
+    if (!m_backgroundTexture.loadFromFile("../../assets/background.png")) {
         // TODO: handle texture load failure
     }
     m_backgroundSprite.setTexture(m_backgroundTexture);

@@ -100,7 +100,13 @@ void SettingsMenu::processEvents()
 {
     sf::Event evt{};
     while (m_window.pollEvent(evt)) {
-        ImGui::SFML::ProcessEvent(evt);
+        if (evt.type == sf::Event::KeyPressed || evt.type == sf::Event::KeyReleased) {
+            if (evt.key.code >= 0 && evt.key.code < sf::Keyboard::KeyCount) {
+                ImGui::SFML::ProcessEvent(evt);
+            }
+        } else {
+            ImGui::SFML::ProcessEvent(evt);
+        }
 
         if (evt.type == sf::Event::Closed) {
             m_window.close();
@@ -111,7 +117,7 @@ void SettingsMenu::processEvents()
 
         if (m_waitingForKey != -1) {
             if (evt.type == sf::Event::KeyPressed) {
-                if (!isKeyAlreadyAssigned(evt.key.code, m_waitingForKey)) {
+                if (!isKeyAlreadyAssigned(evt.key.code, m_waitingForKey) && keyToString(evt.key.code) != "Unknown") {
                     for (const auto& keybind : m_keybinds) {
                         if (keybind.id == m_waitingForKey) {
                             *keybind.keyCode = evt.key.code;

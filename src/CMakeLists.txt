@@ -9,6 +9,12 @@ set( ENTITY_SOURCE
 set ( STARTMENU_SOURCE
         startmenu.cpp
         startmenu.h
+        Settings/SettingsMenu.cpp
+        Settings/SettingsMenu.h
+        Settings/Settings.cpp
+        Settings/Settings.h
+        InputHandler.cpp
+        InputHandler.h
 )
 
 add_executable(agilecrawler main.cpp

@@ -10,6 +10,7 @@ public:
     Inventory(int size, int rowLength);
     void drawSlots(sf::RenderWindow &window);
     Slot& getSlot(int index);
+    void moveSlot(int fromIndex, int toIndex);
 protected:
     int size;
     int rowLength;

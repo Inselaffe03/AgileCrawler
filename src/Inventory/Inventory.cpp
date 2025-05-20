@@ -1,6 +1,6 @@
 #include "Inventory.h"
 #include <iostream>
-
+#include "Slot.h"
 
 //Constructor for Inventory. Initializes the size and rowLength of the inventory.
 Inventory::Inventory(const int size, const int rowLength): size(size), rowLength(rowLength), slots(size)
@@ -8,15 +8,36 @@ Inventory::Inventory(const int size, const int rowLength): size(size), rowLength
 }
 
 //Accessing a specific slot
-Slot& Inventory::getSlot(const int index)
-{
+Slot& Inventory::getSlot(const int index){
     return slots[index];
 }
 
-//Move Slot function...
-
-//Swap Slots function...
-
+void Inventory::moveSlot(const int fromIndex, const int toIndex){
+    if (fromIndex < 0 || fromIndex >= size || toIndex < 0 || toIndex >= size) {
+        std::cerr << "Invalid Item Index" << std::endl;
+        return;
+    }
+    if (fromIndex == toIndex) {
+        return;
+    }
+    Slot& currentSlot{this->getSlot(fromIndex)}; //Get the current slot
+    Slot& targetSlot{this->getSlot(toIndex)};
+    if (targetSlot.getItem().id == currentSlot.getItem().id) { //Checking if both items are the same type and stack them if possible
+        if (currentSlot.getItem().maxStackSize >= targetSlot.getAmount() + currentSlot.getAmount()) {
+            const int newAmount = targetSlot.getAmount() + currentSlot.getAmount();
+            targetSlot.setAmount(newAmount);
+            currentSlot.setAmount(0); //Set the current slot to empty
+            return;
+        }
+        //If max. Stacklimit is exceeded
+        const int remainingAmount = (targetSlot.getAmount() + currentSlot.getAmount()) - currentSlot.getItem().maxStackSize;
+        targetSlot.setAmount(currentSlot.getItem().maxStackSize);
+        currentSlot.setAmount(remainingAmount);
+        return;
+    }
+    // Swap the items in the slots if they are different or one is empty
+    std::swap(currentSlot, targetSlot);
+}
 
 //Open with B.
 //Create a displayable Menu

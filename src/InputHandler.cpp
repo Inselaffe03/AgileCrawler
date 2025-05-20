@@ -190,6 +190,10 @@ sf::Vector2i InputHandler::getMousePosition() {
     return sf::Mouse::getPosition();
 }
 
+sf::Vector2i InputHandler::getMousePosition(const sf::Window &window) {
+    return sf::Mouse::getPosition(window);
+}
+
 float InputHandler::getScrollDelta() const{
     return scrollDelta;
 }

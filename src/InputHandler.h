@@ -12,6 +12,7 @@
 #include <SFML/Window/Event.hpp>
 #include <SFML/Window/Mouse.hpp>
 #include <SFML/System/Vector2.hpp>
+#include <SFML/Window.hpp>
 
 class InputHandler {
 private:
@@ -118,6 +119,7 @@ public:
 ///
 /// @return mouse position
     sf::Vector2i getMousePosition();
+    sf::Vector2i getMousePosition(const sf::Window &window);
 
 // Update
 ///

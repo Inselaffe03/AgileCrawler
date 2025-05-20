@@ -22,6 +22,7 @@
 #include "entities/movableEntities/MovableEntity.h"
 #include "entities/movableEntities/Player.h"
 #include "Constants.h"
+#include "entities/movableEntities/Enemies/meleeEnemy.h"
 
 
 int main() {
@@ -87,6 +88,9 @@ int main() {
     Player player = Player();
     player.Spawn(myWorldId, {rand() % 640 / 30.0f, rand() % 480 / 30.0f}, 10);
 
+    meleeEnemy meleeEnemy {"../../assets/testsprite_player.png", 0,0,82,34};
+    meleeEnemy.Spawn(myWorldId, {rand() % 640 / 30.0f, rand() % 480 / 30.0f}, 10);
+
     sf::Vector2i mousePosition;
 
     while (window.isOpen()) {
@@ -129,15 +133,17 @@ int main() {
 
         // Update loop
         player.update();
+        meleeEnemy.update(player);
         // update player rotation
         b2Vec2 relativePos {mousePosition.x - player.getPosition().x * PPM, mousePosition.y - player.getPosition().y * PPM};
         float rotation = atan2(relativePos.y, relativePos.x);
         player.setRotation(b2MakeRot(rotation + PI / 2));
 
+        meleeEnemy.updateRot(player.getPosition());
         // render loop
         window.clear();
         player.render(window);
-
+        meleeEnemy.render(window);
         //render imgui
         ImGui::SFML::Render(window);
         //display everything
@@ -151,6 +157,6 @@ int main() {
     b2DestroyWorld(myWorldId);
     std::cout << "player: " << player.bm_isSpawned << std::endl;
     player.Despawn();
-
+    meleeEnemy.Despawn();
     ImGui::SFML::Shutdown();
 }

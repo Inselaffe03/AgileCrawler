@@ -1,11 +1,10 @@
-set( ENTITY_SOURCE
-        entities/movableEntities/MovableEntity.h
+set(ENTITY_SOURCE
         entities/movableEntities/MovableEntity.cpp
-        entities/movableEntities/Player.h
         entities/movableEntities/Player.cpp
+        entities/movableEntities/Enemies/Enemy.cpp
+        entities/movableEntities/Enemies/meleeEnemy.cpp
         Constants.h
 )
-
 add_executable(agilecrawler main.cpp
         ${ENTITY_SOURCE}
 )

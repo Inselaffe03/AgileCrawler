@@ -1,6 +1,12 @@
-// main.cpp
+//main.cpp
 
-// ImGui-SFML integration
+/*includes*/
+//c++
+#include <iostream>
+#include <cstdlib>
+
+
+//imgui-SFML integration
 #include "imgui.h"
 #include "imgui-SFML.h"
 
@@ -13,13 +19,11 @@
 // Box2D physics engine
 #include "box2d/box2d.h"
 
-// Custom game components
-#include "MovingItem.h"
+//custom
+#include "entities/movableEntities/MovableEntity.h"
+#include "entities/movableEntities/Player.h"
+#include "Constants.h"
 #include "startmenu.h"
-
-// Conversion factors
-static constexpr float c_Ppm       = 30.0f;         ///< pixels per meter
-static constexpr float c_DegPerRad = 57.2957795f;   ///< degrees per radian
 
 /// Application states for main loop
 enum class AppState { Menu, Settings, Credits, Game, Exit };
@@ -28,8 +32,7 @@ enum class AppState { Menu, Settings, Credits, Game, Exit };
  * @brief Entry point of the AgileCrawler application.
  * @return Exit status code (0 for success).
  */
-int main()
-{
+int main() {
     // Window dimensions
     const int c_WindowWidth  = 640;
     const int c_WindowHeight = 480;
@@ -73,7 +76,7 @@ int main()
 
                 while (m_Window.isOpen() && !b_Back) {
                     sf::Event m_Event{};
-                    while (m_Window.pollEvent(m_Event)){
+                    while (m_Window.pollEvent(m_Event)) {
                         ImGui::SFML::ProcessEvent(m_Event);
                         if (m_Event.type == sf::Event::Closed) {
                             m_State = AppState::Exit;
@@ -88,7 +91,7 @@ int main()
                     ImGui::Begin("Settings",
                                  nullptr,
                                  ImGuiWindowFlags_NoTitleBar |
-                                 ImGuiWindowFlags_NoResize    |
+                                 ImGuiWindowFlags_NoResize |
                                  ImGuiWindowFlags_AlwaysAutoResize);
                     if (ImGui::Button("<< Back"))
                         b_Back = true;
@@ -126,7 +129,7 @@ int main()
                     ImGui::Begin("Credits",
                                  nullptr,
                                  ImGuiWindowFlags_NoTitleBar |
-                                 ImGuiWindowFlags_NoResize    |
+                                 ImGuiWindowFlags_NoResize |
                                  ImGuiWindowFlags_AlwaysAutoResize);
                     if (ImGui::Button("<< Back"))
                         b_Back = true;
@@ -145,12 +148,12 @@ int main()
             case AppState::Game: {
                 // Initialize Box2D world
                 b2WorldDef worldDef = b2DefaultWorldDef();
-                worldDef.gravity     = b2Vec2{0.0f, 10.0f};
+                worldDef.gravity = b2Vec2{0.0f, 10.0f};
                 worldDef.enableSleep = false;
-                b2WorldId m_WorldId  = b2CreateWorld(&worldDef);
+                b2WorldId m_WorldId{b2CreateWorld(&worldDef)};
 
                 // Calculate physics scaling
-                const float m_WidthBox2D  = c_WindowWidth  / c_Ppm;
+                const float m_WidthBox2D = c_WindowWidth / c_Ppm;
                 const float m_HeightBox2D = c_WindowHeight / c_Ppm;
 
                 // Setup screen boundaries
@@ -162,66 +165,96 @@ int main()
                     b2ShapeDef shapeDef = b2DefaultShapeDef();
                     shapeDef.material.friction = 0.3f;
 
-                    std::array<b2Segment,4> edges = {{
-                        b2Segment{{0, m_HeightBox2D}, {m_WidthBox2D, m_HeightBox2D}},
-                        b2Segment{{0, 0},             {m_WidthBox2D, 0}},
-                        b2Segment{{0, 0},             {0, m_HeightBox2D}},
-                        b2Segment{{m_WidthBox2D, 0},  {m_WidthBox2D, m_HeightBox2D}}
-                    }};
-                    for (auto& e : edges) {
+                    std::array<b2Segment, 4> edges = {{
+                                                              b2Segment{{0,            m_HeightBox2D},
+                                                                        {m_WidthBox2D, m_HeightBox2D}},
+                                                              b2Segment{{0,            0},
+                                                                        {m_WidthBox2D, 0}},
+                                                              b2Segment{{0, 0},
+                                                                        {0, m_HeightBox2D}},
+                                                              b2Segment{{m_WidthBox2D, 0},
+                                                                        {m_WidthBox2D, m_HeightBox2D}}
+                                                      }};
+                    for (auto &e: edges) {
                         b2CreateSegmentShape(boundaryId, &shapeDef, &e);
                     }
                 };
                 createBoundaries();
 
-                // Spawn moving item
-                MovingItem m_Item;
-                m_Item.Spawn(m_WorldId, b2Vec2{m_HeightBox2D, m_WidthBox2D}, 10);
+                float timeStep = 1.0f / 60.0f;
+                int subStepCount = 4;
 
-                bool b_ApplyForce = false;
                 sf::Clock m_GameClock;
 
-                // Game loop
-                while (m_Window.isOpen() && m_State == AppState::Game) {
-                    sf::Event m_Event{};
-                    while (m_Window.pollEvent(m_Event)) {
-                        ImGui::SFML::ProcessEvent(m_Event);
-                        if (m_Event.type == sf::Event::Closed) {
-                            m_State = AppState::Exit;
-                            m_Window.close();
+                //creating a MovingItem a la manzke
+                Player player = Player();
+                player.Spawn(m_WorldId, {rand() % 640 / 30.0f, rand() % 480 / 30.0f}, 10);
+
+                sf::Vector2i mousePosition;
+
+                while (m_Window.isOpen()) {
+                    sf::Event event;
+                    while (m_Window.pollEvent(event)) {
+                        if (event.type == sf::Event::KeyPressed) {
+                            if (event.key.code == sf::Keyboard::W) {
+                                player.setLinearVelocity(player.getLinearVelocity().x, -PLAYER_SPEED);
+                            }
+                            if (event.key.code == sf::Keyboard::A) {
+                                player.setLinearVelocity(-PLAYER_SPEED, player.getLinearVelocity().y);
+                            }
+                            if (event.key.code == sf::Keyboard::S) {
+                                player.setLinearVelocity(player.getLinearVelocity().x, PLAYER_SPEED);
+                            }
+                            if (event.key.code == sf::Keyboard::D) {
+                                player.setLinearVelocity(PLAYER_SPEED, player.getLinearVelocity().y);
+                            }
                         }
+                        if (event.type == sf::Event::KeyReleased) {
+                            if (event.key.code == sf::Keyboard::W || event.key.code == sf::Keyboard::S) {
+                                player.setLinearVelocity(player.getLinearVelocity().x, 0);
+                            }
+                            if (event.key.code == sf::Keyboard::A || event.key.code == sf::Keyboard::D) {
+                                player.setLinearVelocity(0, player.getLinearVelocity().y);
+                            }
+                        }
+                        if (event.type == sf::Event::MouseMoved) {
+                            mousePosition = sf::Mouse::getPosition(window);
+                        }
+                        // close event
+                        if (event.type == sf::Event::Closed)
+                            m_Window.close();
                     }
 
                     ImGui::SFML::Update(m_Window, m_GameClock.restart());
 
-                    // Toggle force via ImGui
                     ImGui::Begin("Hello, world!");
-                    if (ImGui::Button("Meow"))
-                        b_ApplyForce = !b_ApplyForce;
                     ImGui::End();
 
+                    // Update loop
+                    player.update();
+                    // update player rotation
+                    b2Vec2 relativePos{mousePosition.x - player.getPosition().x * PPM,
+                                       mousePosition.y - player.getPosition().y * PPM};
+                    float rotation = atan2(relativePos.y, relativePos.x);
+                    player.setRotation(b2MakeRot(rotation + PI / 2));
+
+                    // render loop
                     m_Window.clear();
-                    if (b_ApplyForce) {
-                        b2Body_ApplyForceToCenter(m_Item.m_bodyId, {0, -100.f}, false);
-                        b2Body_ApplyAngularImpulse(m_Item.m_bodyId, 10.f, false);
-                        m_Item.m_sprite.setRotation(b2Body_GetRotation(m_Item.m_bodyId).c * c_DegPerRad);
-                    }
+                    player.render(m_Window);
 
-                    // Sync sprite position
-                    auto pos = b2Body_GetPosition(m_Item.m_bodyId);
-                    m_Item.m_sprite.setPosition(pos.x * c_Ppm, pos.y * c_Ppm);
-                    m_Window.draw(m_Item.m_sprite);
-
+                    //render imgui
                     ImGui::SFML::Render(m_Window);
+                    //display everything
                     m_Window.display();
-
-                    // Advance physics
-                    b2World_Step(m_WorldId, 1.0f/60.0f, 4);
+                    //simulate physics
+                    b2World_Step(m_WorldId, timeStep, subStepCount);
                 }
 
-                // Clean up physics
+                //ending the program, destructing all objects
+                //destroying the created world
                 b2DestroyWorld(m_WorldId);
-                m_Item.Despawn();
+                std::cout << "player: " << player.bm_isSpawned << std::endl;
+                player.Despawn();
 
                 // Return to menu if still open
                 if (m_Window.isOpen())
@@ -231,7 +264,6 @@ int main()
             default:
                 break;
         }
-    }
 
     // Shutdown ImGui-SFML
     ImGui::SFML::Shutdown();

@@ -10,7 +10,7 @@ MovingItem::MovingItem()
     m_bodyId = {};
     bm_isSpawned = false;
 
-    m_texture.loadFromFile("assets/moving-items.png", sf::IntRect(32, 32, 100, 100));
+    m_texture.loadFromFile("../../assets/moving-items.png", sf::IntRect(32, 32, 100, 100));
     m_texture.setSmooth(true);
     m_sprite.setTexture(m_texture);
     m_sprite.setScale(.5, .5);

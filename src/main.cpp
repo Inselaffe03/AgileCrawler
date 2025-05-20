@@ -14,29 +14,27 @@
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/System/Clock.hpp>
 #include <SFML/Window/Event.hpp>
-#include "SFML/Graphics/Sprite.hpp"
 
 //box2d
 #include "box2d/box2d.h"
 
 //custom
 #include "entities/movableEntities/MovableEntity.h"
+#include "entities/movableEntities/Player.h"
 #include "Constants.h"
 
 
-
-int main()
-{
+int main() {
     int windowHeight = 480;
     int windowWidth = 640;
-    
+
     //defining a world
     b2WorldDef worldDef = b2DefaultWorldDef();
-    worldDef.gravity = (b2Vec2) { 0.0f, 10.0f };
     worldDef.enableSleep = false;
+    worldDef.gravity = {0, 0};
 
     //creating the defined world
-    b2WorldId myWorldId { b2CreateWorld(&worldDef) };
+    b2WorldId myWorldId{b2CreateWorld(&worldDef)};
 
 
     // Convert window dimensions to Box2D coordinates
@@ -46,86 +44,99 @@ int main()
     /* screen boundaries */
     // Create static body for boundaries
     b2BodyDef boundaryDef = b2DefaultBodyDef();
-    boundaryDef.position = (b2Vec2) { 0.0f, 0.0f }; // Position at origin
+    boundaryDef.position = (b2Vec2) {0.0f, 0.0f}; // Position at origin
     b2BodyId boundaryId = b2CreateBody(myWorldId, &boundaryDef);
 
     // Define boundary shape properties
     b2ShapeDef boundaryShapeDef = b2DefaultShapeDef();
-    boundaryShapeDef.material.friction = 0.3f;
 
     // Create four edge shapes for the boundaries
 
     // Bottom edge
-    b2Segment bottomEdge = { { 0, height_box2d }, { width_box2d, height_box2d } };
+    b2Segment bottomEdge = {{0,           height_box2d},
+                            {width_box2d, height_box2d}};
     b2CreateSegmentShape(boundaryId, &boundaryShapeDef, &bottomEdge);
 
     // Top edge
-    b2Segment topEdge = { { 0, 0 }, { width_box2d, 0 } };
+    b2Segment topEdge = {{0,           0},
+                         {width_box2d, 0}};
     b2CreateSegmentShape(boundaryId, &boundaryShapeDef, &topEdge);
 
     // Left edge
-    b2Segment leftEdge = { { 0, 0 }, { 0, height_box2d } };
+    b2Segment leftEdge = {{0, 0},
+                          {0, height_box2d}};
     b2CreateSegmentShape(boundaryId, &boundaryShapeDef, &leftEdge);
 
     // Right edge
-    b2Segment rightEdge = { { width_box2d, 0 }, { width_box2d, height_box2d } };
+    b2Segment rightEdge = {{width_box2d, 0},
+                           {width_box2d, height_box2d}};
     b2CreateSegmentShape(boundaryId, &boundaryShapeDef, &rightEdge);
-    
-   //Simulating the world
+
+    //Simulating the world
     float timeStep = 1.0f / 60.0f;
     int subStepCount = 4;
 
-    sf::RenderWindow window(sf::VideoMode(640, 480), "ImGui + SFML = <3");
+    sf::RenderWindow window(sf::VideoMode(windowWidth, windowHeight), "AgileCrawler");
+    window.setKeyRepeatEnabled(false);
     window.setFramerateLimit(60);
     ImGui::SFML::Init(window);
 
     sf::Clock deltaClock;
 
     //creating a MovingItem a la manzke
-    MovingItem item = MovingItem();
-    auto tmpVec = (b2Vec2) { height_box2d, width_box2d };
-    item.Spawn(myWorldId, tmpVec, 10);
+    Player player = Player();
+    player.Spawn(myWorldId, {rand() % 640 / 30.0f, rand() % 480 / 30.0f}, 10);
 
-    while (window.isOpen())
-    {
+    sf::Vector2i mousePosition;
+
+    while (window.isOpen()) {
         sf::Event event;
-        while (window.pollEvent(event))
-        {
-            ImGui::SFML::ProcessEvent(event);
-
-            if (event.type == sf::Event::Closed)
-            {
-                window.close();
+        while (window.pollEvent(event)) {
+            if (event.type == sf::Event::KeyPressed) {
+                if (event.key.code == sf::Keyboard::W) {
+                    player.setLinearVelocity(player.getLinearVelocity().x, -PLAYER_SPEED);
+                }
+                if (event.key.code == sf::Keyboard::A) {
+                    player.setLinearVelocity(-PLAYER_SPEED, player.getLinearVelocity().y);
+                }
+                if (event.key.code == sf::Keyboard::S) {
+                    player.setLinearVelocity(player.getLinearVelocity().x, PLAYER_SPEED);
+                }
+                if (event.key.code == sf::Keyboard::D) {
+                    player.setLinearVelocity(PLAYER_SPEED, player.getLinearVelocity().y);
+                }
             }
+            if (event.type == sf::Event::KeyReleased) {
+                if (event.key.code == sf::Keyboard::W || event.key.code == sf::Keyboard::S) {
+                    player.setLinearVelocity(player.getLinearVelocity().x, 0);
+                }
+                if (event.key.code == sf::Keyboard::A || event.key.code == sf::Keyboard::D) {
+                    player.setLinearVelocity(0, player.getLinearVelocity().y);
+                }
+            }
+            if (event.type == sf::Event::MouseMoved) {
+                mousePosition = sf::Mouse::getPosition(window);
+            }
+            // close event
+            if (event.type == sf::Event::Closed)
+                window.close();
         }
 
         ImGui::SFML::Update(window, deltaClock.restart());
 
         ImGui::Begin("Hello, world!");
-        auto meowButton { ImGui::Button("Meow") };
-        static bool applyforce { false };
-        if (meowButton)
-        {
-            std::cout << "Meow\n";
-            if (applyforce)
-                applyforce = false;
-            else
-                applyforce = true;
-        }
-
         ImGui::End();
 
+        // Update loop
+        player.update();
+        // update player rotation
+        b2Vec2 relativePos {mousePosition.x - player.getPosition().x * PPM, mousePosition.y - player.getPosition().y * PPM};
+        float rotation = atan2(relativePos.y, relativePos.x);
+        player.setRotation(b2MakeRot(rotation + PI / 2));
+
+        // render loop
         window.clear();
-
-        if (applyforce)
-        {
-            b2Body_ApplyForceToCenter(item.m_bodyId, (b2Vec2) { 0.0f, -100.f }, false);
-            b2Body_ApplyAngularImpulse(item.m_bodyId, 10.f, false);
-            item.m_sprite.setRotation(b2Body_GetRotation(item.m_bodyId).c * DEG_PER_RAD);
-        }
-
-        item.m_sprite.setPosition(b2Body_GetPosition(item.m_bodyId).x * PPM, b2Body_GetPosition(item.m_bodyId).y * PPM);
-        window.draw(item.m_sprite);
+        player.render(window);
 
         //render imgui
         ImGui::SFML::Render(window);
@@ -134,12 +145,12 @@ int main()
         //simulate physics
         b2World_Step(myWorldId, timeStep, subStepCount);
     }
-    //ending the program, destructing all objects
 
+    //ending the program, destructing all objects
     //destroying the created world
     b2DestroyWorld(myWorldId);
-    std::cout << "item: " << item.bm_isSpawned << std::endl;
-    item.Despawn();
+    std::cout << "player: " << player.bm_isSpawned << std::endl;
+    player.Despawn();
 
     ImGui::SFML::Shutdown();
 }

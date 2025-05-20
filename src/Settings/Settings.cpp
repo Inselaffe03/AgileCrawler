@@ -65,6 +65,7 @@ void Settings::load()
         else if (key == "moveBackwardKey") moveBackwardKey = std::stoi(value);
         else if (key == "moveRightKey") moveRightKey = std::stoi(value);
         else if (key == "jumpKey") jumpKey = std::stoi(value);
+        else if (key == "inventoryKey") inventoryKey = std::stoi(value);
     }
 }
 
@@ -83,4 +84,5 @@ void Settings::save() const
     file << "moveBackwardKey = " << moveBackwardKey << "\n";
     file << "moveRightKey = " << moveRightKey << "\n";
     file << "jumpKey = " << jumpKey << "\n";
+    file << "inventoryKey = " << inventoryKey << "\n";
 }

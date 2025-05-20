@@ -14,7 +14,6 @@
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/System/Clock.hpp>
 #include <SFML/Window/Event.hpp>
-#include <SFML/Graphics/Sprite.hpp>
 
 // Box2D physics engine
 #include "box2d/box2d.h"
@@ -25,7 +24,9 @@
 #include "startmenu.h"
 
 /// Application states for main loop
-enum class AppState { Menu, Settings, Credits, Game, Exit };
+enum class AppState {
+    Menu, Settings, Credits, Game, Exit
+};
 
 /**
  * @brief Entry point of the AgileCrawler application.
@@ -34,8 +35,8 @@ enum class AppState { Menu, Settings, Credits, Game, Exit };
 int main() {
     // Create SFML window and initialize ImGui-SFML
     sf::RenderWindow m_Window(
-        sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
-        "AgileCrawler"
+            sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
+            "AgileCrawler"
     );
     m_Window.setFramerateLimit(FPS);
     ImGui::SFML::Init(m_Window);
@@ -160,30 +161,30 @@ int main() {
                     b2ShapeDef shapeDef = b2DefaultShapeDef();
                     shapeDef.material.friction = 0.3f;
 
-                    std::array<b2Segment, 4> edges = {{
-                                                              b2Segment{{0,            m_HeightBox2D},
-                                                                        {m_WidthBox2D, m_HeightBox2D}},
-                                                              b2Segment{{0,            0},
-                                                                        {m_WidthBox2D, 0}},
-                                                              b2Segment{{0, 0},
-                                                                        {0, m_HeightBox2D}},
-                                                              b2Segment{{m_WidthBox2D, 0},
-                                                                        {m_WidthBox2D, m_HeightBox2D}}
-                                                      }};
+                    std::array<b2Segment, 4> edges = {
+                            b2Segment{{0,            m_HeightBox2D},
+                                      {m_WidthBox2D, m_HeightBox2D}},
+                            b2Segment{{0,            0},
+                                      {m_WidthBox2D, 0}},
+                            b2Segment{{0, 0},
+                                      {0, m_HeightBox2D}},
+                            b2Segment{{m_WidthBox2D, 0},
+                                      {m_WidthBox2D, m_HeightBox2D}}
+                    };
                     for (auto &e: edges) {
                         b2CreateSegmentShape(boundaryId, &shapeDef, &e);
                     }
                 };
                 createBoundaries();
 
-                float timeStep = 1.0f / 60.0f;
+                float timeStep = 1.0f / FPS;
                 int subStepCount = 4;
 
                 sf::Clock m_GameClock;
 
                 //creating a MovingItem a la manzke
                 Player player = Player();
-                player.Spawn(m_WorldId, {rand() % 640 / 30.0f, rand() % 480 / 30.0f}, 10);
+                player.Spawn(m_WorldId, {rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM}, 10);
 
                 sf::Vector2i mousePosition;
 
@@ -230,8 +231,8 @@ int main() {
                     // Update loop
                     player.update();
                     // update player rotation
-                    b2Vec2 relativePos{mousePosition.x - player.getPosition().x * PPM,
-                                       mousePosition.y - player.getPosition().y * PPM};
+                    b2Vec2 relativePos{static_cast<float>(mousePosition.x) - player.getPosition().x * PPM,
+                                       static_cast<float>(mousePosition.y) - player.getPosition().y * PPM};
                     float rotation = atan2(relativePos.y, relativePos.x);
                     player.setRotation(b2MakeRot(rotation + PI / 2));
 

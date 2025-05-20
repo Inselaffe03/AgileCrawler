@@ -108,6 +108,7 @@ int main()
         ImGui::Begin("Hello, world!");
 
         InputHandler::Instance()->bindKey(0, sf::Keyboard::W);
+        //InputHandler::Instance()->bindKey(0, 0); <-
 
         ImGui::End();
 

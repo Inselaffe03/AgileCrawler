@@ -80,6 +80,11 @@ void InputHandler::bindKey(int code, sf::Keyboard::Key key) {
         InputHandler::m_keyboardBinds.insert(std::make_pair(code, key));
 }
 
+void InputHandler::bindKey(const int code, int keyCode)
+{
+    bindKey(code, static_cast<sf::Keyboard::Key>(keyCode));
+}
+
 
 void InputHandler::updateReleases(sf::Event e) {
     switch (e.type) {

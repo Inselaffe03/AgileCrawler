@@ -45,7 +45,7 @@ private:
 
     std::map<int, Mouse> m_mouseBinds;
     std::map<int, Key> m_keyboardBinds;
-
+    float scrollDelta = 0.f;
 ///
 /// @param code mapping to a key
 /// @return the Key struct of the mapp
@@ -127,6 +127,14 @@ public:
 /// updates the releases and presses of key's and MouseButtons
 /// @param e the sfml event
     void updateReleases(sf::Event e);
+///
+/// @returns the current scroll delta as float
+    float getScrollDelta() const;
+
+
+/// resets the scroll delta
+///
+    void resetScroll(); // Zum Zurücksetzen nach Verarbeitung
 
 };
 

@@ -82,29 +82,43 @@ void InputHandler::bindKey(int code, sf::Keyboard::Key key) {
 
 
 void InputHandler::updateReleases(sf::Event e) {
-    if (e.type == sf::Event::KeyReleased) {
-        for (auto pair: InputHandler::m_keyboardBinds) {
-            if (pair.second.key == e.key.code)
-                getKey(pair.first).curState = 0;
-        }
-    }
-    if (e.type == sf::Event::KeyPressed) {
-        for (auto pair: InputHandler::m_keyboardBinds) {
-            if (pair.second.key == e.key.code)
-                getKey(pair.first).curState = 1;
-        }
-    }
-    if (e.type == sf::Event::MouseButtonPressed) {
-        for (auto &pair: m_mouseBinds) {
-            if (pair.second.button == e.mouseButton.button)
-                getMouse(pair.first).curState = 1;
-        }
-    }
-    if (e.type == sf::Event::MouseButtonReleased) {
-        for (auto &pair: m_mouseBinds) {
-            if (pair.second.button == e.mouseButton.button)
-                getMouse(pair.first).curState = 0;
-        }
+    switch (e.type) {
+        case sf::Event::KeyReleased:
+            for (auto pair : InputHandler::m_keyboardBinds) {
+                if (pair.second.key == e.key.code)
+                    getKey(pair.first).curState = 0;
+            }
+            break;
+
+        case sf::Event::KeyPressed:
+            for (auto pair : InputHandler::m_keyboardBinds) {
+                if (pair.second.key == e.key.code)
+                    getKey(pair.first).curState = 1;
+            }
+            break;
+
+        case sf::Event::MouseButtonPressed:
+            for (auto &pair : m_mouseBinds) {
+                if (pair.second.button == e.mouseButton.button)
+                    getMouse(pair.first).curState = 1;
+            }
+            break;
+
+        case sf::Event::MouseButtonReleased:
+            for (auto &pair : m_mouseBinds) {
+                if (pair.second.button == e.mouseButton.button)
+                    getMouse(pair.first).curState = 0;
+            }
+            break;
+
+        case sf::Event::MouseWheelScrolled:
+            if (e.mouseWheelScroll.wheel == sf::Mouse::VerticalWheel) {
+                scrollDelta += e.mouseWheelScroll.delta;
+            }
+            break;
+        default:
+            // Handle other events or ignore
+            break;
     }
 }
 
@@ -176,6 +190,14 @@ sf::Vector2i InputHandler::getMousePosition() {
     return sf::Mouse::getPosition();
 }
 
+float InputHandler::getScrollDelta() const{
+    return scrollDelta;
+}
+
+void InputHandler::resetScroll() {
+    scrollDelta = 0.f;
+}
+
 
 void InputHandler::update() {
     for (auto key: InputHandler::m_keyboardBinds) {
@@ -184,4 +206,5 @@ void InputHandler::update() {
     for (auto &mouse: m_mouseBinds) {
         getMouse(mouse.first).prevState = mouse.second.curState;
     }
+
 }

@@ -1,7 +1,3 @@
-//main.cpp
-
-/*includes*/
-//c++
 #include <iostream>
 #include <cstdlib>
 
@@ -17,6 +13,7 @@
 #include <SFML/Graphics/Sprite.hpp>
 
 // Box2D physics engine
+#include "SFML/Graphics/Sprite.hpp"
 #include "box2d/box2d.h"
 
 //custom
@@ -39,6 +36,24 @@ int main() {
     );
     m_Window.setFramerateLimit(FPS);
     ImGui::SFML::Init(m_Window);
+
+    // Assets Loading for Background
+
+    sf::Texture backgroundTexture;
+    sf::Texture foreroundTexture;
+
+    if (!backgroundTexture.loadFromFile("../../assets/Background.jpg")) {
+        std::cerr << "Fehler beim Laden des Hintergrundbildes!" << std::endl;
+    }
+    if (!foreroundTexture.loadFromFile("../../assets/Wall_Background.png")) {
+        std::cerr << "Fehler beim Laden des Vordergrundbildes!" << std::endl;
+    }
+
+    sf::Sprite backgroundSprite;
+    sf::Sprite foregroundSprite;
+    backgroundSprite.setTexture(backgroundTexture);
+    foregroundSprite.setTexture(foreroundTexture);
+
 
     AppState m_State = AppState::Menu;
 
@@ -237,6 +252,7 @@ int main() {
 
                     // render loop
                     m_Window.clear();
+                    m_Window.draw(backgroundSprite);
                     player.render(m_Window);
 
                     //render imgui

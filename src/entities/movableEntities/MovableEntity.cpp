@@ -9,7 +9,8 @@
 MovableEntity::MovableEntity(
         std::string _texturePath,
         int const _textureTopPos, int const _textureLeftPos,
-        int _textureWidth, int _textureHeigth
+        int _textureWidth, int _textureHeigth,
+        float textureScaleX, float textureScaleY
 ) :
         texturePath(std::move(_texturePath)),
         textureTopPos(_textureTopPos), textureLeftPos(_textureLeftPos),
@@ -20,7 +21,7 @@ MovableEntity::MovableEntity(
     m_texture.loadFromFile(texturePath, sf::IntRect(textureTopPos, textureLeftPos, textureWidth, textureHeigth));
     m_texture.setSmooth(true);
     m_sprite.setTexture(m_texture);
-    m_sprite.setScale(.5, .5);
+    m_sprite.setScale(textureScaleX, textureScaleY);
     m_sprite.setOrigin(m_sprite.getLocalBounds().width / 2.f, m_sprite.getLocalBounds().height / 2.f);
 }
 

@@ -33,7 +33,7 @@ public:
     /// \param _textureWidth width of the sprite to render
     /// \param _textureHeigth heigth of the sprite to render
     MovableEntity(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth,
-                  int _textureHeigth);
+                  int _textureHeigth, float textureScaleX, float textureScaleY);
 
     ~MovableEntity();
 

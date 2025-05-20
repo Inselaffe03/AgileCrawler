@@ -249,7 +249,7 @@ int main() {
                     b2Vec2 relativePos{static_cast<float>(mousePosition.x) - player.getPosition().x * PPM,
                                        static_cast<float>(mousePosition.y) - player.getPosition().y * PPM};
                     float rotation = atan2(relativePos.y, relativePos.x);
-                    player.setRotation(b2MakeRot(rotation + PI / 2));
+                    player.setRotation(b2MakeRot(rotation - PI / 2));
 
                     // render loop
                     m_Window.clear();

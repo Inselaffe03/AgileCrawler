@@ -18,6 +18,6 @@
 
 // Math stuff
 #define DEG_PER_RAD 57.2957795f // Angle: degrees per radians
-#define PI 3.14159
+#define PI 3.14159f
 
 #endif //FH_PROJEKT_CONSTANTS_H

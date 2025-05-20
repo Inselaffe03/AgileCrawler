@@ -18,6 +18,7 @@
 #include "entities/movableEntities/Player.h"
 #include "Constants.h"
 #include "startmenu.h"
+#include "Settings/SettingsMenu.h"
 
 /// Application states for main loop
 enum class AppState {

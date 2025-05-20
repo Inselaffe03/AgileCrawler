@@ -2,9 +2,14 @@
 #include <iostream>
 #include "Slot.h"
 
-//Constructor for Inventory. Initializes the size and rowLength of the inventory.
-Inventory::Inventory(const int size, const int rowLength): size(size), rowLength(rowLength), slots(size)
+
+Inventory::Inventory(const int size, const int rowLength) : size(size), rowLength(rowLength)
 {
+    slots.reserve(size); // Reserve space for the slots
+    for (int i = 0; i < size; ++i)
+    {
+        slots.emplace_back(*this);
+    }
 }
 
 //Accessing a specific slot
@@ -36,17 +41,17 @@ void Inventory::moveSlot(const int fromIndex, const int toIndex){
         return;
     }
     // Swap the items in the slots if they are different or one is empty
-    std::swap(currentSlot, targetSlot);
+    const exampleItem tempItem = targetSlot.getItem();
+    const int tempAmount = targetSlot.getAmount();
+    targetSlot.setItem(currentSlot.getItem());
+    targetSlot.setAmount(currentSlot.getAmount());
+    currentSlot.setItem(tempItem);
+    currentSlot.setAmount(tempAmount);
+
 }
 
-//Open with B.
-//Create a displayable Menu
-//Move items with drag & Drop
-//1 Slot = ein Item
-//2x5 Row
-//Stackable Items
 
-void Inventory::drawSlots(sf::RenderWindow &window)
+void Inventory::drawSlots(sf::RenderWindow &window, sf::Event &event)
 {
     float slotSize = 30;
     float xOffset { 0 }; //Offset for next slot
@@ -70,6 +75,18 @@ void Inventory::drawSlots(sf::RenderWindow &window)
         if ((i + 1) % rowLength == 0)
         {
             yOffset += 30;
+            xOffset = 0;
+        }
+    }
+    xOffset = 0;
+    yOffset = 0;
+    for (int i { 0 }; i < size; i++)
+    {
+        slots[i].drawItem(xStart + xOffset, yStart + yOffset, 30, window, event);
+        xOffset += 31;
+        if ((i + 1) % rowLength == 0)
+        {
+            yOffset += 31;
             xOffset = 0;
         }
     }

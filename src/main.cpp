@@ -141,8 +141,7 @@ int main()
         window.draw(item.m_sprite);
 
         if (inventoryVisible) {
-            inventory.drawSlots(window);
-            inventory.drawGoldCounter(window);
+            inventory.drawSlots(window, event);
         }
 
         //render imgui

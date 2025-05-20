@@ -5,7 +5,7 @@
 
 // - Hotbar
 // - Gold Counter
-void PlayerInventory::drawSlots(sf::RenderWindow &window)
+void PlayerInventory::drawSlots(sf::RenderWindow &window, sf::Event &event)
 {
     float slotSize = 30;
     float xOffset { 0 }; //Offset for next slot
@@ -29,6 +29,19 @@ void PlayerInventory::drawSlots(sf::RenderWindow &window)
         if ((i + 1) % rowLength == 0)
         {
             yOffset += 30;
+            xOffset = 0;
+        }
+    }
+
+    xOffset = 0;
+    yOffset = 0;
+    for (int i { 0 }; i < size; i++)
+    {
+        slots[i].drawItem(xStart + xOffset, yStart + yOffset, 30, window, event);
+        xOffset += 31;
+        if ((i + 1) % rowLength == 0)
+        {
+            yOffset += 31;
             xOffset = 0;
         }
     }

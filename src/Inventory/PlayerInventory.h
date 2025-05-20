@@ -7,7 +7,7 @@
 class PlayerInventory : public Inventory {
 public:
     using Inventory::Inventory;
-    void drawSlots(sf::RenderWindow &window);
+    void drawSlots(sf::RenderWindow &window, sf::Event &event);
     void addGold(int amount);
     int getGold() const;
 private:

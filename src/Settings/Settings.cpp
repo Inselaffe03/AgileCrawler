@@ -33,6 +33,7 @@ void Settings::loadDefaultKeys()
     moveBackwardKey = static_cast<int>(sf::Keyboard::S);
     moveRightKey = static_cast<int>(sf::Keyboard::D);
     jumpKey = static_cast<int>(sf::Keyboard::Space);
+    inventoryKey = static_cast<int>(sf::Keyboard::E);
 }
 
 

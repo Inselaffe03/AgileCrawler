@@ -17,6 +17,7 @@ public:
     int moveBackwardKey{};
     int moveRightKey{};
     int jumpKey{};
+    int inventoryKey{};
 
     void loadDefaults();
     void loadDefaultKeys();

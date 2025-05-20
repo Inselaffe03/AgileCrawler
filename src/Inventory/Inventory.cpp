@@ -25,20 +25,30 @@ Slot& Inventory::getSlot(const int index)
 //2x5 Row
 //Stackable Items
 
-void Inventory::drawSlots(sf::RenderWindow& window)
+void Inventory::drawSlots(sf::RenderWindow &window)
 {
+    float slotSize = 30;
     float xOffset { 0 }; //Offset for next slot
     float yOffset { 0 }; //Offset for next row
-    float xStart { 50 }; //Start coordinate for x-axis
-    float yStart { 50 }; //Start coordinate for y-axis
+    float xStart { 250 }; //Start coordinate for x-axis
+    float yStart { 200 }; //Start coordinate for y-axis
+
+    sf::RectangleShape inventoryBorder;
+    inventoryBorder.setSize(sf::Vector2f(rowLength * slotSize + 20, size / rowLength * slotSize + 20));
+    inventoryBorder.setPosition(xStart - 10, yStart - 10);
+    inventoryBorder.setFillColor(sf::Color::White);
+    inventoryBorder.setOutlineThickness(2.f);
+    inventoryBorder.setOutlineColor(sf::Color::White);
+
+    window.draw(inventoryBorder);
 
     for (int i { 0 }; i < size; i++)
     {
-        slots[i].drawSlot(yStart + xOffset, yStart + yOffset, 30, window);
-        xOffset += 31;
+        slots[i].drawSlot(xStart + xOffset, yStart + yOffset, 30, window);
+        xOffset += 30;
         if ((i + 1) % rowLength == 0)
         {
-            yOffset += 31;
+            yOffset += 30;
             xOffset = 0;
         }
     }

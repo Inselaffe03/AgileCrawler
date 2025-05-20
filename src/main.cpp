@@ -19,6 +19,8 @@
 
 //custom
 #include "MovingItem.h"
+#include "Inventory/Inventory.h"
+#include "Inventory/PlayerInventory.h"
 
 /*Globals (manzke copy)*/
 // Pixels per meter. Box2D uses metric units, so we need to define a conversion
@@ -88,6 +90,10 @@ int main()
     auto tmpVec = (b2Vec2) { height_box2d, width_box2d };
     item.Spawn(myWorldId, tmpVec, 10);
 
+    //creating an Inventory
+    PlayerInventory inventory(10, 5);
+    bool inventoryVisible = false;
+
     while (window.isOpen())
     {
         sf::Event event;
@@ -98,6 +104,11 @@ int main()
             if (event.type == sf::Event::Closed)
             {
                 window.close();
+            }
+
+            if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::I)
+            {
+                inventoryVisible = !inventoryVisible;
             }
         }
 
@@ -128,6 +139,11 @@ int main()
 
         item.m_sprite.setPosition(b2Body_GetPosition(item.m_bodyId).x * PPM, b2Body_GetPosition(item.m_bodyId).y * PPM);
         window.draw(item.m_sprite);
+
+        if (inventoryVisible) {
+            inventory.drawSlots(window);
+            inventory.drawGoldCounter(window);
+        }
 
         //render imgui
         ImGui::SFML::Render(window);

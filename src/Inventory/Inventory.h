@@ -10,7 +10,7 @@ public:
     Inventory(int size, int rowLength);
     void drawSlots(sf::RenderWindow &window);
     Slot& getSlot(int index);
-private:
+protected:
     int size;
     int rowLength;
     std::vector<Slot> slots;

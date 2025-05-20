@@ -88,11 +88,13 @@ int main()
     auto tmpVec = (b2Vec2) { height_box2d, width_box2d };
     item.Spawn(myWorldId, tmpVec, 10);
 
-    //creating a Room
-    Room room;
+    //creating a room
+    Room room(myWorldId);
     //calculate offset to center the room later
-    int offsetX = (windowWidth - room.room_width * room.tile_size )/ 2;
-    int offsetY = (windowHeight - room.room_height * room.tile_size )/ 2;
+    int offsetX {(windowWidth - room.room_width * room.tile_size )/ 2};
+    int offsetY {(windowHeight - room.room_height * room.tile_size )/ 2};
+    //load the rooms collision with position based on the offset
+    room.load(offsetX, offsetY);
 
     while (window.isOpen())
     {
@@ -121,11 +123,33 @@ int main()
                 applyforce = true;
         }
 
+        if (ImGui::Button("Load Room"))
+        {
+            if (!room.getIsRoomLoaded())
+            {
+                room.load(offsetX, offsetY);
+                room.setIsRoomLoaded(true);
+            }
+        }
+
+        // Optional: Button to unload room
+        if (ImGui::Button("Unload Room"))
+        {
+            if (room.getIsRoomLoaded())
+            {
+                room.unload();
+                room.setIsRoomLoaded(false);
+            }
+        }
+
         ImGui::End();
 
         window.clear();
 
-        room.render(window, offsetX, offsetY);
+        if (room.getIsRoomLoaded()) {
+            //Render the room with the offset to center it on screen
+            room.render(window, offsetX, offsetY);
+        }
 
         if (applyforce)
         {
@@ -147,9 +171,12 @@ int main()
     //ending the program, destructing all objects
 
     //destroying the created world
-    b2DestroyWorld(myWorldId);
     std::cout << "item: " << item.bm_isSpawned << std::endl;
     item.Despawn();
+    if (room.getIsRoomLoaded()) {
+        room.unload();
+    }
+    b2DestroyWorld(myWorldId);
 
     ImGui::SFML::Shutdown();
 }

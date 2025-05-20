@@ -20,7 +20,6 @@
 #include "box2d/box2d.h"
 
 //custom
-#include "entities/movableEntities/MovableEntity.h"
 #include "entities/movableEntities/Player.h"
 #include "Constants.h"
 #include "startmenu.h"
@@ -33,16 +32,12 @@ enum class AppState { Menu, Settings, Credits, Game, Exit };
  * @return Exit status code (0 for success).
  */
 int main() {
-    // Window dimensions
-    const int c_WindowWidth  = 640;
-    const int c_WindowHeight = 480;
-
     // Create SFML window and initialize ImGui-SFML
     sf::RenderWindow m_Window(
-        sf::VideoMode(c_WindowWidth, c_WindowHeight),
+        sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
         "AgileCrawler"
     );
-    m_Window.setFramerateLimit(60);
+    m_Window.setFramerateLimit(FPS);
     ImGui::SFML::Init(m_Window);
 
     AppState m_State = AppState::Menu;
@@ -148,13 +143,13 @@ int main() {
             case AppState::Game: {
                 // Initialize Box2D world
                 b2WorldDef worldDef = b2DefaultWorldDef();
-                worldDef.gravity = b2Vec2{0.0f, 10.0f};
+                worldDef.gravity = b2Vec2{0, 0};
                 worldDef.enableSleep = false;
                 b2WorldId m_WorldId{b2CreateWorld(&worldDef)};
 
                 // Calculate physics scaling
-                const float m_WidthBox2D = c_WindowWidth / c_Ppm;
-                const float m_HeightBox2D = c_WindowHeight / c_Ppm;
+                const float m_WidthBox2D = WINDOW_WIDTH / PPM;
+                const float m_HeightBox2D = WINDOW_HEIGHT / PPM;
 
                 // Setup screen boundaries
                 auto createBoundaries = [&]() {
@@ -218,11 +213,13 @@ int main() {
                             }
                         }
                         if (event.type == sf::Event::MouseMoved) {
-                            mousePosition = sf::Mouse::getPosition(window);
+                            mousePosition = sf::Mouse::getPosition(m_Window);
                         }
                         // close event
-                        if (event.type == sf::Event::Closed)
+                        if (event.type == sf::Event::Closed) {
+                            m_State = AppState::Exit;
                             m_Window.close();
+                        }
                     }
 
                     ImGui::SFML::Update(m_Window, m_GameClock.restart());
@@ -264,6 +261,7 @@ int main() {
             default:
                 break;
         }
+    }
 
     // Shutdown ImGui-SFML
     ImGui::SFML::Shutdown();

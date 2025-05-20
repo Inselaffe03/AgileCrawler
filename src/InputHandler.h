@@ -57,7 +57,9 @@ private:
 /// @param k mapping to a key
 /// @return true if the mapping to a key is used
     bool isBound(int k);
-
+///
+/// @param k mapping to a button
+/// @return true if the mapping to a MouseButton is used
     bool isMouseBound(int k);
 
 public:
@@ -74,12 +76,12 @@ public:
 
 ///
 /// @param code mapping to the key
-/// @return true if button is up
+/// @return true if key is up
     bool keyUp(int code);
 
 ///
 /// @param code mapping to the key
-/// @return true if button is pressed
+/// @return true if key is pressed
     bool keyPress(int code);
 
 ///
@@ -92,17 +94,29 @@ public:
 /// @param key the actual key
     void bindKey(int code, sf::Keyboard::Key key);
 
-    // Mouse
+// Mouse
+///
+/// @param code new mapping to the key
+/// @param key the actual key
     void bindMouse(int code, sf::Mouse::Button button);
-
+///
+/// @param code mapping to the key
+/// @return true if mouse button is held down
     bool mouseDown(int code);
-
+///
+/// @param code mapping to the key
+/// @return true if mouse button is up
     bool mouseUp(int code);
-
+///
+/// @param code mapping to the key
+/// @return true if mouse button is pressed
     bool mousePress(int code);
-
+///
+/// @param code mapping to the key
+/// @return true if mouse button is released
     bool mouseRelease(int code);
-
+///
+/// @return mouse position
     sf::Vector2i getMousePosition();
 
 // Update

@@ -3,19 +3,19 @@
 //
 
 #include "MovableEntity.h"
-#include "SFML/System/Vector2.hpp"
-#include "SFML/Graphics/RenderWindow.hpp"
+
+#include <utility>
 
 MovableEntity::MovableEntity(
-        std::string const _texturePath,
+        std::string _texturePath,
         int const _textureTopPos, int const _textureLeftPos,
         int _textureWidth, int _textureHeigth
 ) :
-        texturePath(_texturePath),
+        texturePath(std::move(_texturePath)),
         textureTopPos(_textureTopPos), textureLeftPos(_textureLeftPos),
-        textureWidth(_textureWidth), textureHeigth(_textureHeigth) {
-    m_bodyId = {};
-    bm_isSpawned = false;
+        textureWidth(_textureWidth), textureHeigth(_textureHeigth),
+        m_bodyId({}),
+        bm_isSpawned(false) {
 
     m_texture.loadFromFile(texturePath, sf::IntRect(textureTopPos, textureLeftPos, textureWidth, textureHeigth));
     m_texture.setSmooth(true);
@@ -31,7 +31,7 @@ MovableEntity::~MovableEntity() {
 }
 
 void MovableEntity::Spawn(b2WorldId worldId, b2Vec2 position, float scale) {
-    assert(bm_isSpawned == false);
+    assert(false == bm_isSpawned);
     assert(B2_IS_NULL(m_bodyId));
 
     b2Polygon dynamicBox{b2MakeBox(1.0f, 1.0f)};
@@ -41,7 +41,7 @@ void MovableEntity::Spawn(b2WorldId worldId, b2Vec2 position, float scale) {
     shapeDef.material.friction = 0.2f;
 
     //create a dynamic body
-    b2BodyDef bodyDef = b2DefaultBodyDef();
+    b2BodyDef bodyDef {b2DefaultBodyDef()};
     bodyDef.type = b2_dynamicBody;
     bodyDef.position = position;
     m_bodyId = b2CreateBody(worldId, &bodyDef);
@@ -62,11 +62,11 @@ b2Vec2 MovableEntity::getLinearVelocity() const {
     return b2Body_GetLinearVelocity(m_bodyId);
 }
 
-void MovableEntity::setLinearVelocity(b2Vec2 velocity) {
+void MovableEntity::setLinearVelocity(b2Vec2 velocity) const {
     b2Body_SetLinearVelocity(m_bodyId, velocity);
 }
 
-void MovableEntity::setLinearVelocity(float x, float y) {
+void MovableEntity::setLinearVelocity(float x, float y) const {
     setLinearVelocity((b2Vec2) {x, y});
 }
 
@@ -74,7 +74,7 @@ b2Rot MovableEntity::getRotation() const {
     return b2Body_GetRotation(m_bodyId);
 }
 
-void MovableEntity::setRotation(b2Rot rotation) {
+void MovableEntity::setRotation(b2Rot rotation) const {
     b2Body_SetTransform(m_bodyId, getPosition(), rotation);
 }
 
@@ -82,11 +82,11 @@ float MovableEntity::getAngularVelocity() const {
     return b2Body_GetAngularVelocity(m_bodyId);
 }
 
-void MovableEntity::setAngularVelocity(float a) {
+void MovableEntity::setAngularVelocity(float a) const {
     b2Body_SetAngularVelocity(m_bodyId, a);
 }
 
-void MovableEntity::update() {
+void MovableEntity::update() const {
     b2Body_ApplyForceToCenter(m_bodyId, getLinearVelocity(), false);
     //b2Body_ApplyAngularImpulse(m_bodyId, getRotation(), false);
 }
@@ -98,8 +98,6 @@ void MovableEntity::render(sf::RenderWindow &window) {
 }
 
 std::ostream &operator<<(std::ostream &os, const MovableEntity &d) {
-    b2Vec2 pos = d.getPosition();
-    b2Vec2 vel = d.getLinearVelocity();
-    os << "MovableEntity{ pos_x: " << pos.x << " pos_y: " << pos.y << " vel_x: " << vel.x << " vel_y: " << vel.y << " rotation: " << d.getRotation().c << " }";
+    os << "MovableEntity{ pos_x: " << d.getPosition().x << " pos_y: " << d.getPosition().y << " vel_x: " << d.getLinearVelocity().x << " vel_y: " << d.getLinearVelocity().y << " rotation: " << d.getRotation().c << " }";
     return os;
 }

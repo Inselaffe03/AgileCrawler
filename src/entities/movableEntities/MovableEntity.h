@@ -10,7 +10,9 @@
 #include <SFML/Graphics/Texture.hpp>
 #include "SFML/Graphics/Sprite.hpp"
 #include "SFML/Graphics/RenderWindow.hpp"
+#include "SFML/Graphics/RenderWindow.hpp"
 #include <cassert>
+
 
 #include "../../Constants.h"
 
@@ -54,12 +56,12 @@ public:
 
     /// set linear velocity of the pyhsics body
     /// \param new linear velocity
-    void setLinearVelocity(b2Vec2 velocity);
+    void setLinearVelocity(b2Vec2 velocity) const;
 
     /// set linear velocity of the pyhsics body
     /// \param x new x-axis linear velocity
     /// \param y new y-axis linear velocity
-    void setLinearVelocity(float x, float y);
+    void setLinearVelocity(float x, float y) const;
 
     /// get rotation of the physics body
     /// \return rotation. Get Angle of b2Rot with b2Rot_GetAngle(...) as radians.
@@ -67,7 +69,7 @@ public:
 
     /// set rotation of the physics body
     /// \param rotation new rotation, Convert radians to b2Rot with b2MakeRot(...).
-    void setRotation(b2Rot rotation);
+    void setRotation(b2Rot rotation) const;
 
     /// get angular velocity of the pyhsics body
     /// \return angular velocity in radians per second
@@ -75,10 +77,10 @@ public:
 
     /// set angular velocity of the pyhsics body
     /// \param a new angulat velocity in radians per second
-    void setAngularVelocity(float a);
+    void setAngularVelocity(float a) const;
 
     /// update physics. Call this before the render()
-    void update();
+    void update() const;
 
     /// render the object to the window
     /// \param window the window, the object is drawn to

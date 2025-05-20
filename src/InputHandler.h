@@ -4,6 +4,7 @@
 
 #ifndef INPUTHANDLER_H
 #define INPUTHANDLER_H
+
 #include <map>
 #include <memory>
 
@@ -13,21 +14,22 @@
 #include <SFML/System/Vector2.hpp>
 
 class InputHandler {
-  private:
+private:
     static std::unique_ptr<InputHandler> ms_Instance;
+
     InputHandler();
 
-    struct Key{
-      int curState;
-      int prevState;
+    struct Key {
+        int curState;
+        int prevState;
 
-      sf::Keyboard::Key key;
-      Key(sf::Keyboard::Key k)
-      {
-        this->curState = 0;
-        this->prevState = 0;
-        this->key = k;
-      }
+        sf::Keyboard::Key key;
+
+        Key(sf::Keyboard::Key k) {
+            this->curState = 0;
+            this->prevState = 0;
+            this->key = k;
+        }
     };
 
     struct Mouse {
@@ -41,41 +43,78 @@ class InputHandler {
         //Mouse() : curState(0), prevState(0), button(sf::Mouse::Button::Left) {}
     };
 
-  std::map<int, Mouse> m_mouseBinds;
-  std::map<int, Key> m_keyboardBinds;
+    std::map<int, Mouse> m_mouseBinds;
+    std::map<int, Key> m_keyboardBinds;
 
-  Key& getKey(int code);
-  Mouse& getMouse(int code);
+///
+/// @param code mapping to a key
+/// @return the Key struct of the mapp
+    Key &getKey(int code);
 
-  bool isBound(int k);
-  bool isMouseBound(int k);
-  public:
-  static InputHandler* Instance();
-  // Keyboard
-  bool keyDown(int code);
+    Mouse &getMouse(int code);
 
-  bool keyUp(int code);
+///
+/// @param k mapping to a key
+/// @return true if the mapping to a key is used
+    bool isBound(int k);
 
-  bool keyPress(int code);
+    bool isMouseBound(int k);
 
-  bool keyRelease(int code);
+public:
+///
+/// @return the actual instance adress
+    static InputHandler *Instance();
 
-  void bindKey(int code, sf::Keyboard::Key key);
+// Keyboard
 
-  // Mouse
-  void bindMouse(int code, sf::Mouse::Button button);
-  bool mouseDown(int code);
-  bool mouseUp(int code);
-  bool mousePress(int code);
-  bool mouseRelease(int code);
-  sf::Vector2i getMousePosition();
+///
+/// @param code mapping to the key
+/// @return true if key is held down
+    bool keyDown(int code);
 
-  // Update
-  void update();
-  void updateReleases(sf::Event e);
+///
+/// @param code mapping to the key
+/// @return true if button is up
+    bool keyUp(int code);
+
+///
+/// @param code mapping to the key
+/// @return true if button is pressed
+    bool keyPress(int code);
+
+///
+/// @param code mapping to the key
+/// @return true if key is released
+    bool keyRelease(int code);
+
+///
+/// @param code new mapping to the key
+/// @param key the actual key
+    void bindKey(int code, sf::Keyboard::Key key);
+
+    // Mouse
+    void bindMouse(int code, sf::Mouse::Button button);
+
+    bool mouseDown(int code);
+
+    bool mouseUp(int code);
+
+    bool mousePress(int code);
+
+    bool mouseRelease(int code);
+
+    sf::Vector2i getMousePosition();
+
+// Update
+///
+///updates inputs, place at the end of the gameloop to make key reusable
+    void update();
+
+/// updates the releases and presses of key's and MouseButtons
+/// @param e the sfml event
+    void updateReleases(sf::Event e);
 
 };
-
 
 
 #endif //INPUTHANDLER_H

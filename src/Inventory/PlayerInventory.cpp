@@ -5,7 +5,7 @@
 
 // - Hotbar
 // - Gold Counter
-void PlayerInventory::drawSlots(sf::RenderWindow &window, sf::Event &event)
+void PlayerInventory::drawSlots(sf::RenderWindow& window, sf::Event& event)
 {
     float slotSize = 30;
     float xOffset { 0 }; //Offset for next slot
@@ -65,5 +65,3 @@ int PlayerInventory::getGold() const
 {
     return gold;
 }
-
-

@@ -33,7 +33,7 @@ int main()
 {
     int windowHeight = 480;
     int windowWidth = 640;
-    
+
     //defining a world
     b2WorldDef worldDef = b2DefaultWorldDef();
     worldDef.gravity = (b2Vec2) { 0.0f, 10.0f };
@@ -74,8 +74,8 @@ int main()
     // Right edge
     b2Segment rightEdge = { { width_box2d, 0 }, { width_box2d, height_box2d } };
     b2CreateSegmentShape(boundaryId, &boundaryShapeDef, &rightEdge);
-    
-   //Simulating the world
+
+    //Simulating the world
     float timeStep = 1.0f / 60.0f;
     int subStepCount = 4;
 
@@ -93,6 +93,15 @@ int main()
     //creating an Inventory
     PlayerInventory inventory(10, 5);
     bool inventoryVisible = false;
+
+    //Test Data
+    inventory.getSlot(0).setItem(exampleItem(1));
+    inventory.getSlot(0).setAmount(1);
+    inventory.getSlot(1).setItem(exampleItem(2));
+    inventory.getSlot(1).setAmount(2);
+    inventory.getSlot(2).setItem(exampleItem(1));
+    inventory.getSlot(2).setAmount(3);
+
 
     while (window.isOpen())
     {
@@ -140,7 +149,8 @@ int main()
         item.m_sprite.setPosition(b2Body_GetPosition(item.m_bodyId).x * PPM, b2Body_GetPosition(item.m_bodyId).y * PPM);
         window.draw(item.m_sprite);
 
-        if (inventoryVisible) {
+        if (inventoryVisible)
+        {
             inventory.drawSlots(window, event);
         }
 

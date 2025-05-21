@@ -4,14 +4,19 @@
 #include "SFML/Graphics/Font.hpp"
 #include "SFML/Graphics/Text.hpp"
 
-class PlayerInventory : public Inventory {
+class PlayerInventory : public Inventory
+{
 public:
     using Inventory::Inventory;
-    void drawSlots(sf::RenderWindow &window, sf::Event &event);
+
+    void drawSlots(sf::RenderWindow& window, sf::Event& event);
+
     void addGold(int amount);
+
     int getGold() const;
+
 private:
-    int gold {100};
+    int gold { 100 };
     sf::Font font;
     sf::Text label;
 };

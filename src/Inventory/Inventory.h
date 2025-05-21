@@ -4,15 +4,26 @@
 #include <vector>
 #include "Slot.h"
 
-class Inventory {
+class Inventory
+{
 public:
     Inventory() = delete;
+
     Inventory(int size, int rowLength);
-    void drawSlots(sf::RenderWindow &window, sf::Event &event);
+
+    void drawSlots(sf::RenderWindow& window, sf::Event& event);
+
+    int getSlotIndex(const Slot& slot) const;
+
     Slot& getSlot(int index);
+
     void moveSlot(int fromIndex, int toIndex);
+
+    bool isAnySlotDragging() const;
+
+    const int size;
+
 protected:
-    int size;
     int rowLength;
     std::vector<Slot> slots;
 };

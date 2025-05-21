@@ -80,6 +80,40 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
                     };
                 }
             }
+            else
+            {
+                // Hoover-Effect after one second of hoovering over the item
+                static sf::Clock hoverClock;
+                static bool hovering { false };
+                static const Slot *lastHoveredSlot { nullptr };
+
+                if (lastHoveredSlot != this)
+                {
+                    hoverClock.restart();
+                    hovering = true;
+                    lastHoveredSlot = this;
+                }
+
+                if (hoverClock.getElapsedTime().asSeconds() > 3.0f)
+                {
+                    //Drawing Item Info
+                    sf::RectangleShape hoverRect(sf::Vector2f(40, 20));
+                    hoverRect.setFillColor(sf::Color(220, 220, 220, 220));
+                    hoverRect.setOutlineThickness(1.f);
+                    hoverRect.setOutlineColor(sf::Color::Black);
+                    hoverRect.setPosition(x, y - 20);
+                    window.draw(hoverRect);
+
+                    font.loadFromFile("../../assets/fonts/arial.ttf");
+                    label.setFont(font);
+                    label.setString("Name / ID: " + std::to_string(item.id) + "\nAmount: " + std::to_string(amount));
+                    label.setCharacterSize(8);
+                    label.setFillColor(sf::Color::Black);
+                    label.setPosition(x, y - 20);
+
+                    window.draw(label);
+                }
+            }
         }
 
         if (isDragging)

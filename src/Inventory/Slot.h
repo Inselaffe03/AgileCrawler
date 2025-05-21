@@ -3,6 +3,7 @@
 #include "SFML/Graphics/CircleShape.hpp"
 #include "SFML/Graphics/RectangleShape.hpp"
 #include "SFML/Graphics/RenderWindow.hpp"
+#include "SFML/Graphics/Text.hpp"
 
 class Inventory; //Forward declaration to make the compiler happy
 
@@ -42,6 +43,8 @@ private:
     sf::RectangleShape inventorySlot; //Slot to be drawn
     exampleItem item; //Item currently in the slot
     int amount { 0 }; //Amount of the item if stackable. 0 = Slot is empty.
+    sf::Font font; //Font for the label
+    sf::Text label; //Used to display item information on hoover
 };
 
 #endif

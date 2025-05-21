@@ -11,6 +11,7 @@ class meleeEnemy : public Enemy
 {
 public:
     using Enemy::Enemy;
+    ~meleeEnemy() override;
 
     void update(const Player& player);
 

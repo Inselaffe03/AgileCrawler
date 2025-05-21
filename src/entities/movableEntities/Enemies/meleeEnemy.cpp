@@ -6,8 +6,6 @@
 
 void meleeEnemy::doAttack()
 {
-    std::cout << "Melee attack!" << std::endl;
-
     //auto target { findPlayerPos( /*EINE INSTANZ vom player*/) };
     //moving towards the player
     //if inReach(target) swing sword
@@ -19,7 +17,6 @@ void meleeEnemy::move(const b2Vec2& target)
     if (inReach(target))
     {
         setLinearVelocity(0.0f, 0.0f);
-        std::cout << "inReach" << std::endl;
         return;
     }
 
@@ -51,5 +48,13 @@ void meleeEnemy::update(const Player& player)
     if (inReach(target))
     {
         doAttack();
+    }
+}
+
+meleeEnemy::~meleeEnemy()
+{
+    if (bm_isSpawned)
+    {
+        Despawn();
     }
 }

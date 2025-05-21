@@ -19,11 +19,20 @@ void Enemy::updateRot(const b2Vec2& playerPos)
     setRotation(b2MakeRot(rotation + PI / 2));
 }
 
-void Enemy::drop(sf::RenderWindow& window, std::vector<Experience>& experiences)
+void Enemy::drop(std::vector<Experience>& experiences)
 {
     if (m_currentHp <= 0)
     {
-        Experience exp(m_experience, "../../assets/experience_drop.png", 0, 0, 32, 32);
-        experiences.push_back(exp);
+        Experience &&exp{m_experience, "../../assets/experience_drop.png", 0, 0, 32, 32};
+        experiences.push_back(std::move(exp));
+        std::cout << "Enemy::drop: Dropped " << m_experience << " experience!" << std::endl;
+    }
+}
+
+Enemy::~Enemy()
+{
+    if (bm_isSpawned)
+    {
+        Despawn();
     }
 }

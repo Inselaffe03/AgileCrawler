@@ -99,7 +99,7 @@ int main()
     Player player = Player();
     player.Spawn(myWorldId, { rand() % 640 / 30.0f, rand() % 480 / 30.0f }, 10);
 
-    meleeEnemy meleeEnemy { "../../assets/testsprite_player.png", 0, 0, 82, 34 };
+    meleeEnemy meleeEnemy { "../../assets/testsprite_player.png", 0, 0, 82, 34, 10, 10, 100, 100 };
     meleeEnemy.Spawn(myWorldId, { rand() % 640 / 30.0f, rand() % 480 / 30.0f }, 10);
 
     sf::Vector2i mousePosition;
@@ -109,6 +109,8 @@ int main()
         sf::Event event;
         while (window.pollEvent(event))
         {
+            ImGui::SFML::ProcessEvent(event); //!! wichtig, damit die imgui nutzung möglich ist!!!
+
             if (event.type == sf::Event::KeyPressed)
             {
                 if (event.key.code == sf::Keyboard::W)
@@ -126,10 +128,6 @@ int main()
                 if (event.key.code == sf::Keyboard::D)
                 {
                     player.setLinearVelocity(PLAYER_SPEED, player.getLinearVelocity().y);
-                }
-                if (event.key.code == sf::Keyboard::Q)
-                {
-                    meleeEnemy.setCurrentHp(0);
                 }
             }
             if (event.type == sf::Event::KeyReleased)
@@ -154,15 +152,25 @@ int main()
 
         ImGui::SFML::Update(window, deltaClock.restart());
 
-        ImGui::Begin("Hello, world!");
+        ImGui::Begin("Hello, world!", nullptr, ImGuiWindowFlags_None);
+        if (ImGui::Button("Attack Enemy")) {
+            // When button is clicked, damage the enemy
+            meleeEnemy.setCurrentHp(meleeEnemy.getCurrentHp() - 10);
+            std::cout << "Enemy HP: " << meleeEnemy.getCurrentHp() << std::endl;
+        }
+        // Display enemy health
+        ImGui::Text("Enemy Health: %d/%d", meleeEnemy.getCurrentHp(), meleeEnemy.getMaxHp());
         ImGui::End();
 
         if (meleeEnemy.getCurrentHp() <= 0)
         {
-            meleeEnemy.drop(window, experiences);
-            meleeEnemy.Despawn();
-            meleeEnemy.setCurrentHp(-1);
+            if (meleeEnemy.bm_isSpawned)
+            {
+                meleeEnemy.Despawn();
+                meleeEnemy.drop(experiences);
+            }
         }
+
         for (auto& exp: experiences)
         {
             if (!exp.bm_isSpawned)
@@ -170,6 +178,7 @@ int main()
                 exp.Spawn(myWorldId, { rand() % 640 / 30.0f, rand() % 480 / 30.0f }, 10);
             }
         }
+
         // Update loop
         player.update();
         // update player rotation
@@ -178,16 +187,21 @@ int main()
         };
         float rotation = atan2(relativePos.y, relativePos.x);
         player.setRotation(b2MakeRot(rotation + PI / 2));
-        if (meleeEnemy.getCurrentHp() >= 0)
+
+        if (meleeEnemy.getCurrentHp() > 0)
         {
             meleeEnemy.update(player);
             meleeEnemy.updateRot(player.getPosition());
         }
+
         // render loop
         window.clear();
+
         player.render(window);
-        if (meleeEnemy.getCurrentHp() >= 0)
+
+        if (meleeEnemy.getCurrentHp() > 0)
             meleeEnemy.render(window);
+
         for (auto& exp: experiences)
         {
             exp.render(window);

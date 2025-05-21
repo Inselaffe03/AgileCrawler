@@ -15,6 +15,7 @@ public:
         : m_xpAmount(amount), StaticEntity(texturePath, textureTopPos, textureLeftPos, textureWidth, textureHeigth)
     {
     };
+    ~Experience() = default;
 
     void getExp(Player& player);
 

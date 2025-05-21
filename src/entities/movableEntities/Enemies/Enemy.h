@@ -14,7 +14,15 @@
 class Enemy : public MovableEntity
 {
 public:
-    using MovableEntity::MovableEntity;
+    Enemy() = delete;
+
+    Enemy(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth,
+          int _textureHeigth, int damage, int experience, int maxHp = 100, int currentHp = 100)
+        : MovableEntity(_texturePath, _textureTopPos, _textureLeftPos, _textureWidth, _textureHeigth),
+          m_damage { damage }, m_experience { experience }, m_currentHp { currentHp }, m_maxHp { maxHp }
+    {
+    }
+    virtual ~Enemy();
 
     void setCurrentHp(int hp)
     {
@@ -37,13 +45,16 @@ public:
     }
 
     b2Vec2 findPlayerPos(const Player& player) const;
+
     void updateRot(const b2Vec2& playerPos);
-    void drop(sf::RenderWindow& window, std::vector<Experience>& experiences);
+
+    void drop(std::vector<Experience>& experiences);
+
     virtual void doAttack() = 0;
 
 protected:
-    int m_currentHp { 100 };
-    int m_maxHp { 100 };
+    int m_currentHp;
+    int m_maxHp;
     int m_damage;
     int m_experience;
 };

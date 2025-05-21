@@ -28,7 +28,7 @@ public:
     StaticEntity(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth,
                   int _textureHeigth);
 
-    ~StaticEntity();
+    virtual ~StaticEntity();
 
     /// Spawns the Entity in the world
     /// \param worldId the id to the physics world

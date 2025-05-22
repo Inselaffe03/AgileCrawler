@@ -11,7 +11,7 @@
 
 // Timing
 #define FPS 60
-#define PLAYER_SPEED 3
+#define PLAYER_SPEED 5
 
 // Box2D
 #define PPM 30.0f // Pixels per meter. Box2D uses metric units, so we need to define a conversion

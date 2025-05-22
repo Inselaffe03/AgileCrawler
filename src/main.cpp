@@ -19,6 +19,7 @@
 #include "Constants.h"
 #include "startmenu.h"
 #include "Settings/SettingsMenu.h"
+#include "InputHandler.h"
 
 /// Application states for main loop
 enum class AppState {
@@ -167,6 +168,12 @@ int main() {
 
                 sf::Clock m_GameClock;
 
+                // Key binds
+                InputHandler::Instance()->bindKey(Settings::get().moveForwardKey, Settings::get().moveForwardKey);
+                InputHandler::Instance()->bindKey(Settings::get().moveRightKey, Settings::get().moveRightKey);
+                InputHandler::Instance()->bindKey(Settings::get().moveLeftKey, Settings::get().moveLeftKey);
+                InputHandler::Instance()->bindKey(Settings::get().moveBackwardKey, Settings::get().moveBackwardKey);
+
                 //creating a MovingItem a la manzke
                 Player player = Player();
                 player.Spawn(m_WorldId, {rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM}, 10);
@@ -176,39 +183,34 @@ int main() {
                 while (m_Window.isOpen()) {
                     sf::Event event;
                     while (m_Window.pollEvent(event)) {
-                        if (event.type == sf::Event::KeyPressed) {
-                            if (event.key.code == sf::Keyboard::W) {
-                                player.setLinearVelocity(player.getLinearVelocity().x, -PLAYER_SPEED);
-                            }
-                            if (event.key.code == sf::Keyboard::A) {
-                                player.setLinearVelocity(-PLAYER_SPEED, player.getLinearVelocity().y);
-                            }
-                            if (event.key.code == sf::Keyboard::S) {
-                                player.setLinearVelocity(player.getLinearVelocity().x, PLAYER_SPEED);
-                            }
-                            if (event.key.code == sf::Keyboard::D) {
-                                player.setLinearVelocity(PLAYER_SPEED, player.getLinearVelocity().y);
-                            }
-                        }
-                        if (event.type == sf::Event::KeyReleased) {
-                            if (event.key.code == sf::Keyboard::W || event.key.code == sf::Keyboard::S) {
-                                player.setLinearVelocity(player.getLinearVelocity().x, 0);
-                            }
-                            if (event.key.code == sf::Keyboard::A || event.key.code == sf::Keyboard::D) {
-                                player.setLinearVelocity(0, player.getLinearVelocity().y);
-                            }
-                        }
-                        if (event.type == sf::Event::MouseMoved) {
-                            mousePosition = sf::Mouse::getPosition(m_Window);
-                        }
+                        InputHandler::Instance()->updateReleases(event);
+
                         // close event
                         if (event.type == sf::Event::Closed) {
                             m_State = AppState::Exit;
                             m_Window.close();
                         }
                     }
-
                     ImGui::SFML::Update(m_Window, m_GameClock.restart());
+
+                    // Up-Down Movement
+                    if (InputHandler::Instance()->keyDown(Settings::get().moveForwardKey)) {
+                        player.setLinearVelocity({player.getLinearVelocity().x, -PLAYER_SPEED});
+                    } else if (InputHandler::Instance()->keyDown(Settings::get().moveBackwardKey)) {
+                        player.setLinearVelocity({player.getLinearVelocity().x, PLAYER_SPEED});
+                    } else {
+                        player.setLinearVelocity({player.getLinearVelocity().x, 0});
+                    }
+                    // Left-Right Movement
+                    if (InputHandler::Instance()->keyDown(Settings::get().moveRightKey)) {
+                        player.setLinearVelocity({PLAYER_SPEED, player.getLinearVelocity().y});
+                    } else if (InputHandler::Instance()->keyDown(Settings::get().moveLeftKey)) {
+                        player.setLinearVelocity({-PLAYER_SPEED, player.getLinearVelocity().y});
+                    } else {
+                        player.setLinearVelocity({0, player.getLinearVelocity().y});
+                    }
+                    // Rotation
+                    mousePosition = InputHandler::Instance()->getMousePosition(m_Window);
 
                     ImGui::Begin("Hello, world!");
                     ImGui::End();
@@ -220,6 +222,8 @@ int main() {
                                        static_cast<float>(mousePosition.y) - player.getPosition().y * PPM};
                     float rotation = atan2(relativePos.y, relativePos.x);
                     player.setRotation(b2MakeRot(rotation - PI / 2));
+
+                    InputHandler::Instance()->update();
 
                     // render loop
                     m_Window.clear();

@@ -20,4 +20,9 @@
 #define DEG_PER_RAD 57.2957795f // Angle: degrees per radians
 #define PI 3.14159f
 
+// Room scales
+#define ROOM_HEIGHT 21
+#define ROOM_WIDTH 31
+#define TILE_SIZE 32
+
 #endif //FH_PROJEKT_CONSTANTS_H

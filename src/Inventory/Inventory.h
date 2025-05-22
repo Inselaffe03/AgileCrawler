@@ -17,7 +17,8 @@ public:
 
     Slot& getSlot(int index);
 
-    void moveSlot(int fromIndex, int toIndex);
+    //Static to allow different inventories to move items between each other
+    static void moveSlot(const Inventory& fromInventory, int fromIndex, const Inventory& toInventory, int toIndex);
 
     bool isAnySlotDragging() const;
 

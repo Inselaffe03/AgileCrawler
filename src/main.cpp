@@ -31,8 +31,8 @@
 
 int main()
 {
-    int windowHeight = 480;
-    int windowWidth = 640;
+    int windowHeight = 1000;
+    int windowWidth = 1000;
 
     //defining a world
     b2WorldDef worldDef = b2DefaultWorldDef();

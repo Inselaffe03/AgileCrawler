@@ -84,13 +84,11 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
             {
                 // Hoover-Effect after one second of hoovering over the item
                 static sf::Clock hoverClock;
-                static bool hovering { false };
                 static const Slot *lastHoveredSlot { nullptr };
 
                 if (lastHoveredSlot != this)
                 {
                     hoverClock.restart();
-                    hovering = true;
                     lastHoveredSlot = this;
                 }
 
@@ -134,7 +132,9 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
                         static_cast<float>(mousePos.x), static_cast<float>(mousePos.y)))
                     {
                         const int targetSlot = inventory.getSlotIndex(inventory.getSlot(i));
-                        inventory.moveSlot(startSlot, targetSlot);
+
+                        //Adjust: Need to check which inventory belongs to which slot --> Sprint 2
+                        Inventory::moveSlot(inventory, startSlot, inventory, targetSlot);
                         break;
                     }
                 }

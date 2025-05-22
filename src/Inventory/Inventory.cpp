@@ -19,41 +19,49 @@ Slot& Inventory::getSlot(const int index)
 }
 
 //Swap, Move or stack items in the inventory
-void Inventory::moveSlot(const int fromIndex, const int toIndex)
+void Inventory::moveSlot(const Inventory& fromInventory, const int fromIndex, const Inventory& toInventory,
+                         const int toIndex)
 {
-    if (fromIndex < 0 || fromIndex >= size || toIndex < 0 || toIndex >= size)
+    // Checking for errors
+    if (fromIndex < 0 || fromIndex >= fromInventory.size || toIndex < 0 || toIndex >= toInventory.size)
     {
         std::cerr << "Invalid Item Index" << std::endl;
         return;
     }
-    if (fromIndex == toIndex)
+    if (&fromInventory == &toInventory && fromIndex == toIndex)
     {
         return;
     }
-    Slot& currentSlot { this->getSlot(fromIndex) }; //Get the current slot (Start)
-    Slot& targetSlot { this->getSlot(toIndex) }; //Target slot (End)
-    if (targetSlot.getItem().id == currentSlot.getItem().id)
+
+    Slot& currentSlot = const_cast<Inventory&>(fromInventory).getSlot(fromIndex); //Get the current slot (Start)
+    Slot& targetSlot = const_cast<Inventory&>(toInventory).getSlot(toIndex); //Target slot (End)
+
+    if (targetSlot.getItem().id == currentSlot.getItem().id && targetSlot.getItem().id != 0)
     { //Checking if both items are the same type and stack them if possible
-        if (currentSlot.getItem().maxStackSize >= targetSlot.getAmount() + currentSlot.getAmount())
+        const int maxStack = currentSlot.getItem().maxStackSize;
+        const int totalAmount = targetSlot.getAmount() + currentSlot.getAmount();
+        if (totalAmount <= maxStack)
         {
-            const int newAmount = targetSlot.getAmount() + currentSlot.getAmount();
-            targetSlot.setAmount(newAmount);
-            currentSlot.setAmount(0); //Set the current slot to empty
-            currentSlot.setItem(exampleItem {}); //Set the current slot to empty
+            targetSlot.setAmount(totalAmount);
+            currentSlot.setAmount(0);
+            currentSlot.setItem(exampleItem {});
             return;
         }
-        //If max. Stack-Limit is exceeded
-        const int remainingAmount = (targetSlot.getAmount() + currentSlot.getAmount()) - currentSlot.getItem().
-                                    maxStackSize;
-        targetSlot.setAmount(currentSlot.getItem().maxStackSize);
-        currentSlot.setAmount(remainingAmount);
+        // If the stack limit is surpassed
+        targetSlot.setAmount(maxStack);
+        currentSlot.setAmount(totalAmount - maxStack);
         return;
     }
-    auto const tempSlot = targetSlot;
+
+    // Swap items if they are different or one is empty
+    const exampleItem tempItem = targetSlot.getItem();
+    const int tempAmount = targetSlot.getAmount();
+
     targetSlot.setItem(currentSlot.getItem());
     targetSlot.setAmount(currentSlot.getAmount());
-    currentSlot.setItem(tempSlot.getItem());
-    currentSlot.setAmount(tempSlot.getAmount());
+
+    currentSlot.setItem(tempItem);
+    currentSlot.setAmount(tempAmount);
 }
 
 //Manage dragging and dropping of items --> only one allowed at a time

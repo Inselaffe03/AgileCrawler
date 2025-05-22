@@ -18,7 +18,7 @@ public:
 
     Enemy(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth,
           int _textureHeigth, int damage, int experience, int maxHp = 100, int currentHp = 100)
-        : MovableEntity(_texturePath, _textureTopPos, _textureLeftPos, _textureWidth, _textureHeigth),
+        : MovableEntity(_texturePath, _textureTopPos, _textureLeftPos, _textureWidth, _textureHeigth, 2, 2),
           m_damage { damage }, m_experience { experience }, m_currentHp { currentHp }, m_maxHp { maxHp }
     {
     }
@@ -56,7 +56,7 @@ protected:
     int m_currentHp;
     int m_maxHp;
     int m_damage;
-    int m_experience { 10 };
+    int m_experience;
 };
 
 

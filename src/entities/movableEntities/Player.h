@@ -14,8 +14,9 @@
 class Player : public MovableEntity {
     int hp;
     int hpMax;
+    int m_xpAmount;
 public:
-    Player();
+    Player(int _hp, int _hpMax, int _xp);
 
     int getHp();
 
@@ -24,6 +25,7 @@ public:
     int getHpMax();
 
     void setHpMax(int _hpMax);
+    void addExp(int _exp);
 };
 
 

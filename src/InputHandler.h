@@ -45,7 +45,7 @@ private:
     };
 
     std::map<int, Mouse> m_mouseBinds;
-    std::map<int, Key> m_keyboardBinds;
+    std::vector<Key> m_keyboardBinds;
     float scrollDelta = 0.f;
 ///
 /// @param code mapping to a key
@@ -57,7 +57,7 @@ private:
 ///
 /// @param k mapping to a key
 /// @return true if the mapping to a key is used
-    bool isBound(int k);
+    bool isBound(int k) const;
 ///
 /// @param k mapping to a button
 /// @return true if the mapping to a MouseButton is used

@@ -203,7 +203,7 @@ int main()
                 Player player = Player(100, 100, 0);
                 player.Spawn(m_WorldId, { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM });
 
-                meleeEnemy meleeEnemy { "../../assets/testsprite_player.png", 0, 0, 82, 34, .8f, 10, 100, 100 };
+                meleeEnemy meleeEnemy { "../../assets/testsprite_player.png", 0, 0, 82, 34, 1.5f, 10, 100, 100 };
                 meleeEnemy.Spawn(m_WorldId, { rand() % 640 / 30.0f, rand() % 480 / 30.0f });
 
 

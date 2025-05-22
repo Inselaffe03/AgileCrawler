@@ -22,7 +22,8 @@ MovableEntity::MovableEntity(
     m_texture.loadFromFile(texturePath, sf::IntRect(textureTopPos, textureLeftPos, textureWidth, textureHeigth));
     m_texture.setSmooth(true);
     m_sprite.setTexture(m_texture);
-    m_sprite.setScale(scale, scale);
+    float maxWidth = textureWidth > textureHeigth ? textureWidth : textureHeigth;
+    m_sprite.setScale(scale * (60 / maxWidth), scale * (60 / maxWidth));
     m_sprite.setOrigin(m_sprite.getLocalBounds().width / 2.f, m_sprite.getLocalBounds().height / 2.f);
 }
 

@@ -1,7 +1,7 @@
 #include "Player.h"
 
 Player::Player(int _hp, int _hpMax, int _xp) :
-        MovableEntity("../../assets/Char_Barb_Sprite.png", 0, 0, 32, 32, 2),
+        MovableEntity("../../assets/Char_Barb_Sprite.png", 0, 0, 128, 128, 1.5f),
         hp(_hp), hpMax(_hpMax), m_xpAmount(_xp) {
 
 }

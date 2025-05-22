@@ -1,5 +1,8 @@
 // main.cpp
 
+/*includes*/
+//c++
+#include <iostream>
 
 //imgui-SFML integration
 #include "imgui.h"
@@ -12,6 +15,8 @@
 
 // Box2D physics engine
 #include "SFML/Graphics/Sprite.hpp"
+
+//box2d
 #include "box2d/box2d.h"
 
 //custom
@@ -21,6 +26,7 @@
 #include "Settings/SettingsMenu.h"
 #include "InputHandler.h"
 #include "entities/movableEntities/Enemies/meleeEnemy.h"
+#include "Room.h"
 
 /// Application states for main loop
 enum class AppState
@@ -206,6 +212,32 @@ int main()
                 meleeEnemy meleeEnemy { "../../assets/testsprite_player.png", 0, 0, 82, 34, 10, 10, 100, 100 };
                 meleeEnemy.Spawn(m_WorldId, { rand() % 640 / 30.0f, rand() % 480 / 30.0f }, 10);
 
+    //creating the default room
+    Room room(m_WorldId);
+    //calculate offset to center the room later
+    int offsetX {(WINDOW_WIDTH - room.room_width * room.tile_size )/ 2};
+    int offsetY {(WINDOW_HEIGHT - room.room_height * room.tile_size )/ 2};
+    //load the rooms collision with position based on the offset
+    room.load(offsetX, offsetY);
+
+    //creating custom room
+    int layout[11][15] = {
+        {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
+        {1,3,3,0,0,0,0,0,0,0,0,0,3,0,1},
+        {1,3,0,0,4,0,0,0,0,0,4,0,0,3,1},
+        {1,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+        {1,0,0,0,0,0,3,3,3,0,0,0,0,0,1},
+        {1,0,4,0,0,3,0,0,0,3,0,0,4,0,2},
+        {1,0,0,0,0,0,3,3,3,0,0,0,0,0,1},
+        {1,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+        {1,3,0,0,0,0,0,0,0,0,0,0,0,3,1},
+        {1,0,3,0,0,0,0,8,0,0,0,0,3,3,1},
+        {1,1,1,1,1,1,1,2,1,1,1,1,1,1,1}
+    };
+    Room customRoom {m_WorldId, layout};
+
+    //
+    Room currentRoom {customRoom};
 
                 sf::Vector2i mousePosition;
 
@@ -264,6 +296,25 @@ int main()
                         meleeEnemy.setCurrentHp(meleeEnemy.getCurrentHp() - 10);
                         std::cout << "Enemy HP: " << meleeEnemy.getCurrentHp() << std::endl;
                     }
+
+                    if (ImGui::Button("Load Room"))
+                    {
+                        if (!currentRoom.getIsRoomLoaded())
+                        {
+                            currentRoom.load(offsetX, offsetY);
+                            currentRoom.setIsRoomLoaded(true);
+                        }
+                    }
+
+                    if (ImGui::Button("Unload Room"))
+                    {
+                        if (currentRoom.getIsRoomLoaded())
+                        {
+                            currentRoom.unload();
+                            currentRoom.setIsRoomLoaded(false);
+                        }
+                    }
+
                     // Display enemy health
                     ImGui::Text("Enemy Health: %d/%d", meleeEnemy.getCurrentHp(), meleeEnemy.getMaxHp());
                     ImGui::End();
@@ -288,6 +339,10 @@ int main()
                             exp.Spawn(m_WorldId, tmp, 10);
                         }
                     }
+        if (currentRoom.getIsRoomLoaded()) {
+            //Render the room with the offset to center it on screen
+            currentRoom.render(m_Window, offsetX, offsetY);
+        }
 
                     // Update loop
                     player.update();
@@ -330,6 +385,9 @@ int main()
 
                 //ending the program, destructing all objects
                 //destroying the created world
+                if (currentRoom.getIsRoomLoaded()) {
+                    currentRoom.unload();
+                }
                 b2DestroyWorld(m_WorldId);
                 std::cout << "player: " << player.bm_isSpawned << std::endl;
                 player.Despawn();
@@ -346,5 +404,4 @@ int main()
 
     // Shutdown ImGui-SFML
     ImGui::SFML::Shutdown();
-    return 0;
 }

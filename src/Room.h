@@ -10,7 +10,7 @@
 #include "box2d/box2d.h"
 
 /*Globals*/
-#define PPM 30.0f
+#include "Constants.h"
 
 #ifndef ROOM_H
 #define ROOM_H

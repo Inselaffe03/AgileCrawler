@@ -68,7 +68,6 @@ int main()
     backgroundSprite.setTexture(backgroundTexture);
     foregroundSprite.setTexture(foreroundTexture);
 
-
     AppState m_State = AppState::Menu;
 
     // Main state machine loop
@@ -155,6 +154,33 @@ int main()
                 worldDef.enableSleep = false;
                 b2WorldId m_WorldId { b2CreateWorld(&worldDef) };
 
+                //creating the default room
+                Room room(m_WorldId);
+                //calculate offset to center the room later
+                int offsetX {(WINDOW_WIDTH - room.room_width * room.tile_size )/ 2};
+                int offsetY {(WINDOW_HEIGHT - room.room_height * room.tile_size )/ 2};
+                //load the rooms collision with position based on the offset
+                room.load(offsetX, offsetY);
+
+                //creating custom room
+                int layout[11][15] = {
+                    {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
+                    {1,3,3,0,0,0,0,0,0,0,0,0,3,0,1},
+                    {1,3,0,0,4,0,0,0,0,0,4,0,0,3,1},
+                    {1,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+                    {1,0,0,0,0,0,3,3,3,0,0,0,0,0,1},
+                    {1,0,4,0,0,3,0,0,0,3,0,0,4,0,2},
+                    {1,0,0,0,0,0,3,3,3,0,0,0,0,0,1},
+                    {1,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+                    {1,3,0,0,0,0,0,0,0,0,0,0,0,3,1},
+                    {1,0,3,0,0,0,0,8,0,0,0,0,3,3,1},
+                    {1,1,1,1,1,1,1,2,1,1,1,1,1,1,1}
+                };
+                Room customRoom {m_WorldId, layout};
+
+                //
+                Room currentRoom {customRoom};
+
                 // Calculate physics scaling
                 const float m_WidthBox2D = WINDOW_WIDTH / PPM;
                 const float m_HeightBox2D = WINDOW_HEIGHT / PPM;
@@ -211,33 +237,6 @@ int main()
 
                 meleeEnemy meleeEnemy { "../../assets/testsprite_player.png", 0, 0, 82, 34, 10, 10, 100, 100 };
                 meleeEnemy.Spawn(m_WorldId, { rand() % 640 / 30.0f, rand() % 480 / 30.0f }, 10);
-
-    //creating the default room
-    Room room(m_WorldId);
-    //calculate offset to center the room later
-    int offsetX {(WINDOW_WIDTH - room.room_width * room.tile_size )/ 2};
-    int offsetY {(WINDOW_HEIGHT - room.room_height * room.tile_size )/ 2};
-    //load the rooms collision with position based on the offset
-    room.load(offsetX, offsetY);
-
-    //creating custom room
-    int layout[11][15] = {
-        {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
-        {1,3,3,0,0,0,0,0,0,0,0,0,3,0,1},
-        {1,3,0,0,4,0,0,0,0,0,4,0,0,3,1},
-        {1,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-        {1,0,0,0,0,0,3,3,3,0,0,0,0,0,1},
-        {1,0,4,0,0,3,0,0,0,3,0,0,4,0,2},
-        {1,0,0,0,0,0,3,3,3,0,0,0,0,0,1},
-        {1,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-        {1,3,0,0,0,0,0,0,0,0,0,0,0,3,1},
-        {1,0,3,0,0,0,0,8,0,0,0,0,3,3,1},
-        {1,1,1,1,1,1,1,2,1,1,1,1,1,1,1}
-    };
-    Room customRoom {m_WorldId, layout};
-
-    //
-    Room currentRoom {customRoom};
 
                 sf::Vector2i mousePosition;
 
@@ -339,10 +338,6 @@ int main()
                             exp.Spawn(m_WorldId, tmp, 10);
                         }
                     }
-        if (currentRoom.getIsRoomLoaded()) {
-            //Render the room with the offset to center it on screen
-            currentRoom.render(m_Window, offsetX, offsetY);
-        }
 
                     // Update loop
                     player.update();
@@ -364,8 +359,10 @@ int main()
 
                     // render loop
                     m_Window.clear();
-                    m_Window.draw(backgroundSprite);
-                    m_Window.draw(foregroundSprite);
+                    if (currentRoom.getIsRoomLoaded()) {
+                        //Render the room with the offset to center it on screen
+                        currentRoom.render(m_Window, offsetX, offsetY);
+                    }
                     player.render(m_Window);
 
                     if (meleeEnemy.getCurrentHp() > 0)

@@ -20,6 +20,7 @@
 //custom
 #include "MovingItem.h"
 #include "Room.h"
+
 /*Globals (manzke copy)*/
 // Pixels per meter. Box2D uses metric units, so we need to define a conversion
 #define PPM 30.0f
@@ -88,13 +89,32 @@ int main()
     auto tmpVec = (b2Vec2) { height_box2d, width_box2d };
     item.Spawn(myWorldId, tmpVec, 10);
 
-    //creating a room
+    //creating the default room
     Room room(myWorldId);
     //calculate offset to center the room later
     int offsetX {(windowWidth - room.room_width * room.tile_size )/ 2};
     int offsetY {(windowHeight - room.room_height * room.tile_size )/ 2};
     //load the rooms collision with position based on the offset
     room.load(offsetX, offsetY);
+
+    //creating custom room
+    int layout[11][15] = {
+        {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
+        {1,3,3,0,0,0,0,0,0,0,0,0,3,0,1},
+        {1,3,0,0,4,0,0,0,0,0,4,0,0,3,1},
+        {1,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+        {1,0,0,0,0,0,3,3,3,0,0,0,0,0,1},
+        {1,0,4,0,0,3,0,0,0,3,0,0,4,0,2},
+        {1,0,0,0,0,0,3,3,3,0,0,0,0,0,1},
+        {1,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+        {1,3,0,0,0,0,0,0,0,0,0,0,0,3,1},
+        {1,0,3,0,0,0,0,8,0,0,0,0,3,3,1},
+        {1,1,1,1,1,1,1,2,1,1,1,1,1,1,1}
+    };
+    Room customRoom {myWorldId, layout};
+
+    //
+    Room currentRoom {customRoom};
 
     while (window.isOpen())
     {
@@ -125,20 +145,19 @@ int main()
 
         if (ImGui::Button("Load Room"))
         {
-            if (!room.getIsRoomLoaded())
+            if (!currentRoom.getIsRoomLoaded())
             {
-                room.load(offsetX, offsetY);
-                room.setIsRoomLoaded(true);
+                currentRoom.load(offsetX, offsetY);
+                currentRoom.setIsRoomLoaded(true);
             }
         }
 
-        // Optional: Button to unload room
         if (ImGui::Button("Unload Room"))
         {
-            if (room.getIsRoomLoaded())
+            if (currentRoom.getIsRoomLoaded())
             {
-                room.unload();
-                room.setIsRoomLoaded(false);
+                currentRoom.unload();
+                currentRoom.setIsRoomLoaded(false);
             }
         }
 
@@ -146,9 +165,9 @@ int main()
 
         window.clear();
 
-        if (room.getIsRoomLoaded()) {
+        if (currentRoom.getIsRoomLoaded()) {
             //Render the room with the offset to center it on screen
-            room.render(window, offsetX, offsetY);
+            currentRoom.render(window, offsetX, offsetY);
         }
 
         if (applyforce)
@@ -173,8 +192,8 @@ int main()
     //destroying the created world
     std::cout << "item: " << item.bm_isSpawned << std::endl;
     item.Despawn();
-    if (room.getIsRoomLoaded()) {
-        room.unload();
+    if (currentRoom.getIsRoomLoaded()) {
+        currentRoom.unload();
     }
     b2DestroyWorld(myWorldId);
 

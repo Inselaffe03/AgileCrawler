@@ -1,23 +1,38 @@
-//
-// Created by chris on 15/05/2025.
-//
+//Room.cpp
 
-#include "Room.h"
+/*includes*/
+//c++
 #include <stdexcept>
 #include <vector>
-#include "box2d/box2d.h"
+
+//SFML
 #include "SFML/Graphics/RectangleShape.hpp"
 
+//custom
+#include "Room.h"
+
 Room::Room(b2WorldId myWorldId) : room_layout {
+  /* Meaning of different numbers:
+   * 0 = floor
+   * 1 = wall
+   * 2 = door
+   * 3 = rock
+   * Still load the floor tile but could be used for spawn locations later:
+   * 4 = enemy spawn
+   * 5 = chest spawn
+   * 6 = trader spawn
+   * 7 = trainer spawn
+   * 8 = player spawn
+   */
     {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
     {1,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
     {1,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-    {1,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-    {1,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-    {1,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-    {1,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-    {1,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-    {1,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+    {1,0,0,0,0,0,3,0,0,0,0,4,0,0,1},
+    {1,0,0,0,0,0,0,3,0,0,0,0,0,0,1},
+    {2,8,0,0,0,0,0,3,0,0,0,0,4,0,2},
+    {1,0,0,0,0,0,0,3,0,0,0,0,0,0,1},
+    {1,0,0,0,0,0,3,0,0,0,0,0,0,0,1},
+    {1,0,0,0,0,0,0,0,0,0,0,4,0,0,1},
     {1,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
     {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}
   }, worldId {myWorldId}
@@ -31,9 +46,37 @@ Room::Room(b2WorldId myWorldId) : room_layout {
   if(!door_texture.loadFromFile("../../assets/temporary-door.png"))
     throw std::runtime_error("Failed to load temporary-door.png");
 
+  if(!rock_texture.loadFromFile("../../assets/temporary-rock.png"))
+    throw std::runtime_error("Failed to load temporary-rock.png");
+
   wall_sprite.setTexture(wall_texture);
   floor_sprite.setTexture(floor_texture);
   door_sprite.setTexture(door_texture);
+  rock_sprite.setTexture(rock_texture);
+}
+
+Room::Room(b2WorldId myWorldId, int layout[11][15]) : worldId {myWorldId} {
+  for (int y {0}; y < room_height; y++) {
+    for (int x {0}; x < room_width; x++) {
+      room_layout[y][x] = layout[y][x];
+    }
+  }
+  if(!wall_texture.loadFromFile("../../assets/temporary-wall.png"))
+    throw std::runtime_error("Failed to load temporary-wall.png");
+
+  if(!floor_texture.loadFromFile("../../assets/temporary-floor.png"))
+    throw std::runtime_error("Failed to load temporary-floor.png");
+
+  if(!door_texture.loadFromFile("../../assets/temporary-door.png"))
+    throw std::runtime_error("Failed to load temporary-door.png");
+
+  if(!rock_texture.loadFromFile("../../assets/temporary-rock.png"))
+    throw std::runtime_error("Failed to load temporary-rock.png");
+
+  wall_sprite.setTexture(wall_texture);
+  floor_sprite.setTexture(floor_texture);
+  door_sprite.setTexture(door_texture);
+  rock_sprite.setTexture(rock_texture);
 }
 
 Room::~Room() {
@@ -58,6 +101,16 @@ void Room::render(sf::RenderWindow &window, int offsetX, int offsetY) {
         }
       } else if (room_layout[y][x] == 2) {
         spriteToDraw = &door_sprite;
+      } else if (room_layout[y][x] == 3) {
+        spriteToDraw = &rock_sprite;
+        if(showCollisionBox) {
+          debugBox.setSize(sf::Vector2f(tile_size, tile_size));
+          debugBox.setPosition(x * tile_size + offsetX, y * tile_size + offsetY);
+          debugBox.setFillColor(sf::Color::Transparent);
+          debugBox.setOutlineThickness(1.f);
+          debugBox.setOutlineColor(sf::Color::Red);
+          window.draw(debugBox);
+        }
       } else {
         spriteToDraw = &floor_sprite;
       }
@@ -74,7 +127,7 @@ void Room::load(int offsetX, int offsetY) {
 
   for (int y {0}; y < room_height; y++) {
     for (int x {0}; x < room_width; x++) {
-      if (room_layout[y][x] == 1) {
+      if (room_layout[y][x] == 1 || room_layout[y][x] == 3) {
         b2BodyDef bodyDef {b2DefaultBodyDef()};
         bodyDef.type = b2_staticBody;
 
@@ -84,11 +137,12 @@ void Room::load(int offsetX, int offsetY) {
 
         b2BodyId bodyId {b2CreateBody(worldId, &bodyDef)};
 
+        float scaling {tile_size / 2.0f / PPM};
         b2Polygon boxShape;
-        boxShape.vertices[0] = (b2Vec2){ -tile_size / 2.0f / PPM, -tile_size / 2.0f / PPM };
-        boxShape.vertices[1] = (b2Vec2){  tile_size / 2.0f / PPM, -tile_size / 2.0f / PPM };
-        boxShape.vertices[2] = (b2Vec2){  tile_size / 2.0f / PPM,  tile_size / 2.0f / PPM };
-        boxShape.vertices[3] = (b2Vec2){ -tile_size / 2.0f / PPM,  tile_size / 2.0f / PPM };
+        boxShape.vertices[0] = (b2Vec2){-scaling, -scaling};
+        boxShape.vertices[1] = (b2Vec2){scaling, -scaling};
+        boxShape.vertices[2] = (b2Vec2){scaling, scaling };
+        boxShape.vertices[3] = (b2Vec2){ -scaling,  scaling };
         boxShape.count = 4;
         boxShape.radius = 0.01f;
 

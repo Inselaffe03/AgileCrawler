@@ -27,6 +27,7 @@
 #include "InputHandler.h"
 #include "entities/movableEntities/Enemies/meleeEnemy.h"
 #include "Room.h"
+#include "Inventory/PlayerInventory.h"
 
 /// Application states for main loop
 enum class AppState
@@ -248,6 +249,19 @@ int main()
                 meleeEnemy meleeEnemy { "../../assets/testsprite_player.png", 0, 0, 82, 34, 1.5f, 10, 100, 100 };
                 meleeEnemy.Spawn(m_WorldId, { rand() % 640 / 30.0f, rand() % 480 / 30.0f });
 
+                //creating an Inventory
+                PlayerInventory inventory(10, 5);
+                bool inventoryVisible = false;
+
+                //Test Item for the inventory
+                inventory.getSlot(0).setItem(exampleItem(1));
+                inventory.getSlot(0).setAmount(1);
+                inventory.getSlot(1).setItem(exampleItem(2));
+                inventory.getSlot(1).setAmount(2);
+                inventory.getSlot(2).setItem(exampleItem(1));
+                inventory.getSlot(2).setAmount(3);
+
+
                 sf::Vector2i mousePosition;
 
                 while (m_Window.isOpen())
@@ -265,6 +279,10 @@ int main()
                         {
                             m_State = AppState::Exit;
                             m_Window.close();
+                        }
+                        if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::I)
+                        {
+                            inventoryVisible = !inventoryVisible;
                         }
                     }
                     ImGui::SFML::Update(m_Window, m_GameClock.restart());
@@ -381,6 +399,10 @@ int main()
                     for (auto& exp: experiences)
                     {
                         exp.render(m_Window);
+                    }
+                    if (inventoryVisible)
+                    {
+                        inventory.drawSlots(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                     }
                     //render imgui
                     ImGui::SFML::Render(m_Window);

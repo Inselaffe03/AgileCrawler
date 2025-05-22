@@ -7,6 +7,8 @@
 #include "../../staticEntities/Experience.h"
 #include <vector>
 
+#include "meleeEnemy.h"
+
 b2Vec2 Enemy::findPlayerPos(const Player& player) const
 {
     return player.getPosition();
@@ -19,11 +21,12 @@ void Enemy::updateRot(const b2Vec2& playerPos)
     setRotation(b2MakeRot(rotation + PI / 2));
 }
 
-void Enemy::drop(std::vector<Experience>& experiences)
+void Enemy::drop(std::vector<Experience>& experiences, b2Vec2 startPos)
 {
     if (m_currentHp <= 0)
     {
         Experience &&exp{m_experience, "../../assets/experience_drop.png", 0, 0, 32, 32};
+        exp.setPositionStart(startPos);
         experiences.push_back(std::move(exp));
         std::cout << "Enemy::drop: Dropped " << m_experience << " experience!" << std::endl;
     }

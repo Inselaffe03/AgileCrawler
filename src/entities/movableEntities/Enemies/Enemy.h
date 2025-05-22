@@ -48,7 +48,7 @@ public:
 
     void updateRot(const b2Vec2& playerPos);
 
-    void drop(std::vector<Experience>& experiences);
+    void drop(std::vector<Experience>& experiences, b2Vec2 startPos);
 
     virtual void doAttack() = 0;
 
@@ -56,7 +56,7 @@ protected:
     int m_currentHp;
     int m_maxHp;
     int m_damage;
-    int m_experience;
+    int m_experience { 10 };
 };
 
 

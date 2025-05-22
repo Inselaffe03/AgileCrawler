@@ -5,7 +5,7 @@
 #include "StaticEntity.h"
 #include <cassert>
 #include <iostream>
-
+#include <SFML/Graphics/ConvexShape.hpp>
 #include "../../Constants.h"
 
 StaticEntity::StaticEntity(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth,
@@ -64,6 +64,15 @@ void StaticEntity::Despawn()
 b2Vec2 StaticEntity::getPosition() const
 {
     return b2Body_GetPosition(m_bodyId);
+}
+void StaticEntity::setPositionStart(b2Vec2 position)
+{
+    m_startPos = position;
+}
+
+b2Vec2 StaticEntity::getPositionStart() const
+{
+    return m_startPos;
 }
 
 void StaticEntity::render(sf::RenderWindow& window)

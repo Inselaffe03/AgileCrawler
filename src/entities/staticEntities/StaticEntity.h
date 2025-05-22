@@ -18,6 +18,7 @@ public:
     b2BodyId m_bodyId;
     bool bm_isSpawned;
     sf::Sprite m_sprite;
+    b2Vec2 m_startPos { };
 
     /// ctor
     /// \param _texturePath path to the combined sprite
@@ -42,6 +43,8 @@ public:
     /// get position of the physics body
     /// \return position
     b2Vec2 getPosition() const;
+    void setPositionStart(b2Vec2 position);
+    b2Vec2 getPositionStart() const;
 
     /// render the object to the window
     /// \param window the window, the object is drawn to

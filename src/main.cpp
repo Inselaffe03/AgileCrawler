@@ -40,7 +40,6 @@ int main()
     //creating the defined world
     b2WorldId myWorldId { b2CreateWorld(&worldDef) };
 
-
     // Convert window dimensions to Box2D coordinates
     float width_box2d = windowWidth / PPM;
     float height_box2d = windowHeight / PPM;
@@ -166,8 +165,9 @@ int main()
         {
             if (meleeEnemy.bm_isSpawned)
             {
+                b2Vec2 tmpVec = meleeEnemy.getPosition();
                 meleeEnemy.Despawn();
-                meleeEnemy.drop(experiences);
+                meleeEnemy.drop(experiences, tmpVec);
             }
         }
 
@@ -175,7 +175,8 @@ int main()
         {
             if (!exp.bm_isSpawned)
             {
-                exp.Spawn(myWorldId, { rand() % 640 / 30.0f, rand() % 480 / 30.0f }, 10);
+                auto tmp = exp.getPositionStart();
+                exp.Spawn(myWorldId, tmp, 10);
             }
         }
 

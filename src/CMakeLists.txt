@@ -27,9 +27,15 @@ set ( STARTMENU_SOURCE
         InputHandler.h
 )
 
+set ( ROOM_SOURCE
+        Room.h
+        Room.cpp
+)
+
 add_executable(agilecrawler main.cpp
         ${STARTMENU_SOURCE}
         ${ENTITY_SOURCE}
+        ${ROOM_SOURCE}
 )
 
 target_link_libraries(agilecrawler PRIVATE sfml-graphics)

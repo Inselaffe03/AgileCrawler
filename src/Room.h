@@ -44,4 +44,6 @@ public:
     void setIsRoomLoaded(bool value);
 };
 
+std::vector<Room> readRoomData(const char* fileName, b2WorldId myWorldId);
+
 #endif //ROOM_H

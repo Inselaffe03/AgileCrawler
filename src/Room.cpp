@@ -4,6 +4,10 @@
 //c++
 #include <stdexcept>
 #include <vector>
+#include <sstream>
+#include <iomanip>
+#include <fstream>
+#include <iostream>
 
 //SFML
 #include "SFML/Graphics/RectangleShape.hpp"
@@ -172,4 +176,42 @@ bool Room::getIsRoomLoaded() {
 
 void Room::setIsRoomLoaded(bool value) {
   isRoomLoaded = value;
+}
+
+std::vector<Room> readRoomData(const char* fileName, b2WorldId myWorldId) {
+  std::vector<Room> returnVector;
+  std::vector<int> lineData;
+  std::string temp;
+  int layout[11][15];
+
+  try {
+    std::ifstream FileReader(fileName);
+
+    if (!FileReader) {
+      throw 404;
+    }
+
+    while (getline (FileReader, temp)) {
+      std::stringstream ss(temp);
+      int temp2;
+      while (ss >> temp2) {
+        lineData.push_back(temp2);
+      }
+    }
+    FileReader.close();
+
+    for (int i {0}; i < lineData.size(); i += 165) {
+      for (int y {0}; y < 11; y ++) {
+        for (int x {0}; x < 15; x ++) {
+          layout[y][x] = lineData[i];
+        }
+      }
+      Room input {myWorldId, layout};
+      returnVector.push_back(input);
+    }
+  } catch (int e) {
+    std::cout << "Error " << e << ": File does not exist.\n";
+  }
+
+
 }

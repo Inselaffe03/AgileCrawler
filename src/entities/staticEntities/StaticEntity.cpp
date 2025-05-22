@@ -35,7 +35,7 @@ void StaticEntity::Spawn(b2WorldId worldId, b2Vec2 position, float scale)
     assert(false == bm_isSpawned);
     assert(B2_IS_NULL(m_bodyId));
 
-    b2Polygon dynamicBox { b2MakeBox(1.0f, 1.0f) };
+    b2Polygon dynamicBox { b2MakeBox(.1f, .1f) };
 
     b2ShapeDef shapeDef = b2DefaultShapeDef();
     shapeDef.density = 1.0f / scale;

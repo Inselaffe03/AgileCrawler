@@ -11,7 +11,7 @@ public:
 
     Inventory(int size, int rowLength);
 
-    void drawSlots(sf::RenderWindow& window, sf::Event& event);
+    void drawSlots(sf::RenderWindow& window, sf::Event& event, int windowHeight, int windowWidth);
 
     int getSlotIndex(const Slot& slot) const;
 

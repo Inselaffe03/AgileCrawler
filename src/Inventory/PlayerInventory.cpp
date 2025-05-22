@@ -5,17 +5,17 @@
 
 // - Hotbar
 // - Gold Counter
-void PlayerInventory::drawSlots(sf::RenderWindow& window, sf::Event& event)
+void PlayerInventory::drawSlots(sf::RenderWindow& window, sf::Event& event, int windowHeight, int windowWidth)
 {
-    float slotSize = 30;
+    const int slotSize = { (windowWidth / 4) / rowLength };
     float xOffset { 0 }; //Offset for next slot
     float yOffset { 0 }; //Offset for next row
-    float xStart { 250 }; //Start coordinate for x-axis
-    float yStart { 200 }; //Start coordinate for y-axis
+    const int xStart { ((windowWidth) - (rowLength) * slotSize) / 2 }; //Start coordinate for x-axis
+    const int yStart { ((windowHeight) - (size / rowLength) * slotSize) / 2 }; //Start coordinate for y-axis
 
     sf::RectangleShape inventoryBorder;
-    inventoryBorder.setSize(sf::Vector2f(rowLength * slotSize + 20, size / rowLength * slotSize + 20));
-    inventoryBorder.setPosition(xStart - 10, yStart - 10);
+    inventoryBorder.setSize(sf::Vector2f(rowLength * slotSize + 30, size / rowLength * slotSize + 30));
+    inventoryBorder.setPosition(xStart - 15, yStart - 15);
     inventoryBorder.setFillColor(sf::Color::White);
     inventoryBorder.setOutlineThickness(2.f);
     inventoryBorder.setOutlineColor(sf::Color::White);
@@ -24,11 +24,11 @@ void PlayerInventory::drawSlots(sf::RenderWindow& window, sf::Event& event)
 
     for (int i { 0 }; i < size; i++)
     {
-        slots[i].drawSlot(xStart + xOffset, yStart + yOffset, 30, window);
-        xOffset += 30;
+        slots[i].drawSlot(xStart + xOffset, yStart + yOffset, slotSize, window);
+        xOffset += slotSize;
         if ((i + 1) % rowLength == 0)
         {
-            yOffset += 30;
+            yOffset += slotSize;
             xOffset = 0;
         }
     }
@@ -37,11 +37,11 @@ void PlayerInventory::drawSlots(sf::RenderWindow& window, sf::Event& event)
     yOffset = 0;
     for (int i { 0 }; i < size; i++)
     {
-        slots[i].drawItem(xStart + xOffset, yStart + yOffset, 30, window, event);
-        xOffset += 31;
+        slots[i].drawItem(xStart + xOffset, yStart + yOffset, slotSize, window, event);
+        xOffset += slotSize;
         if ((i + 1) % rowLength == 0)
         {
-            yOffset += 31;
+            yOffset += slotSize;
             xOffset = 0;
         }
     }
@@ -49,9 +49,9 @@ void PlayerInventory::drawSlots(sf::RenderWindow& window, sf::Event& event)
     font.loadFromFile("../../assets/fonts/arial.ttf");
     label.setFont(font);
     label.setString("Gold: " + std::to_string(gold));
-    label.setCharacterSize(12);
+    label.setCharacterSize(14);
     label.setFillColor(sf::Color::Black);
-    label.setPosition(240, 258);
+    label.setPosition(xStart - 10, yStart + (size / rowLength) * slotSize);
 
     window.draw(label);
 }

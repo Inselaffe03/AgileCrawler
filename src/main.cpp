@@ -79,7 +79,7 @@ int main()
     float timeStep = 1.0f / 60.0f;
     int subStepCount = 4;
 
-    sf::RenderWindow window(sf::VideoMode(640, 480), "ImGui + SFML = <3");
+    sf::RenderWindow window(sf::VideoMode(windowWidth, windowHeight), "ImGui + SFML = <3");
     window.setFramerateLimit(60);
     ImGui::SFML::Init(window);
 
@@ -151,7 +151,7 @@ int main()
 
         if (inventoryVisible)
         {
-            inventory.drawSlots(window, event);
+            inventory.drawSlots(window, event, windowHeight, windowWidth);
         }
 
         //render imgui

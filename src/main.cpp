@@ -27,6 +27,7 @@
 #include "InputHandler.h"
 #include "entities/movableEntities/Enemies/meleeEnemy.h"
 #include "Room.h"
+#include "Inventory/PlayerInventory.h"
 
 /// Application states for main loop
 enum class AppState
@@ -163,18 +164,28 @@ int main()
                 room.load(offsetX, offsetY);
 
                 //creating custom room
-                int layout[11][15] = {
-                    {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
-                    {1,3,3,0,0,0,0,0,0,0,0,0,3,0,1},
-                    {1,3,0,0,4,0,0,0,0,0,4,0,0,3,1},
-                    {1,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-                    {1,0,0,0,0,0,3,3,3,0,0,0,0,0,1},
-                    {1,0,4,0,0,3,0,0,0,3,0,0,4,0,2},
-                    {1,0,0,0,0,0,3,3,3,0,0,0,0,0,1},
-                    {1,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-                    {1,3,0,0,0,0,0,0,0,0,0,0,0,3,1},
-                    {1,0,3,0,0,0,0,8,0,0,0,0,3,3,1},
-                    {1,1,1,1,1,1,1,2,1,1,1,1,1,1,1}
+                int layout[ROOM_HEIGHT][ROOM_WIDTH] = {
+                    {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
+                   {1,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,1},
+                   {1,3,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,3,1},
+                   {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,3,0,0,0,0,0,0,0,0,0,0,0,1},
+                   {1,0,4,0,0,3,3,0,0,0,0,0,0,0,3,3,3,3,3,3,0,0,0,0,0,3,0,0,4,0,1},
+                   {1,0,0,0,3,3,3,0,0,0,0,0,0,3,3,3,3,3,3,3,0,0,0,0,0,3,3,0,0,0,1},
+                   {1,0,0,0,0,3,0,0,0,0,0,0,0,0,3,3,3,0,0,0,0,0,0,0,0,3,0,0,0,0,1},
+                   {1,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+                   {1,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,1},
+                   {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+                   {2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2},
+                   {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+                   {1,3,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,3,1},
+                   {1,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,3,0,0,0,0,0,0,0,0,0,0,0,3,0,1},
+                   {1,0,4,0,0,0,0,0,0,0,0,0,0,3,3,3,3,3,0,0,0,0,0,0,0,3,0,0,4,0,1},
+                   {1,0,0,0,0,0,0,0,0,0,0,0,0,3,3,3,3,3,0,0,0,0,0,0,0,3,3,0,0,0,1},
+                   {1,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,3,0,0,0,0,0,0,0,0,3,0,0,0,0,1},
+                   {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+                   {1,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,1},
+                   {1,0,3,0,0,0,0,0,0,0,0,0,0,0,0,8,0,0,0,0,0,0,0,0,0,0,0,0,3,3,1},
+                   {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
                 };
                 Room customRoom {m_WorldId, layout};
 
@@ -226,17 +237,30 @@ int main()
                 sf::Clock m_GameClock;
 
                 // Key binds
-                InputHandler::Instance()->bindKey(Settings::get().moveForwardKey, Settings::get().moveForwardKey);
-                InputHandler::Instance()->bindKey(Settings::get().moveRightKey, Settings::get().moveRightKey);
-                InputHandler::Instance()->bindKey(Settings::get().moveLeftKey, Settings::get().moveLeftKey);
-                InputHandler::Instance()->bindKey(Settings::get().moveBackwardKey, Settings::get().moveBackwardKey);
+                InputHandler::Instance()->bindKey(Settings::get().moveForwardKey);
+                InputHandler::Instance()->bindKey(Settings::get().moveRightKey);
+                InputHandler::Instance()->bindKey(Settings::get().moveLeftKey);
+                InputHandler::Instance()->bindKey(Settings::get().moveBackwardKey);
 
                 //creating a MovingItem a la manzke
-                Player player = Player();
-                player.Spawn(m_WorldId, { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM }, 10);
+                Player player = Player(100, 100, 0);
+                player.Spawn(m_WorldId, { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM });
 
-                meleeEnemy meleeEnemy { "../../assets/testsprite_player.png", 0, 0, 82, 34, 10, 10, 100, 100 };
-                meleeEnemy.Spawn(m_WorldId, { rand() % 640 / 30.0f, rand() % 480 / 30.0f }, 10);
+                meleeEnemy meleeEnemy { "../../assets/testsprite_player.png", 0, 0, 82, 34, 1.5f, 10, 100, 100 };
+                meleeEnemy.Spawn(m_WorldId, { rand() % 640 / 30.0f, rand() % 480 / 30.0f });
+
+                //creating an Inventory
+                PlayerInventory inventory(10, 5);
+                bool inventoryVisible = false;
+
+                //Test Item for the inventory
+                inventory.getSlot(0).setItem(exampleItem(1));
+                inventory.getSlot(0).setAmount(1);
+                inventory.getSlot(1).setItem(exampleItem(2));
+                inventory.getSlot(1).setAmount(2);
+                inventory.getSlot(2).setItem(exampleItem(1));
+                inventory.getSlot(2).setAmount(3);
+
 
                 sf::Vector2i mousePosition;
 
@@ -255,6 +279,10 @@ int main()
                         {
                             m_State = AppState::Exit;
                             m_Window.close();
+                        }
+                        if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::I)
+                        {
+                            inventoryVisible = !inventoryVisible;
                         }
                     }
                     ImGui::SFML::Update(m_Window, m_GameClock.restart());
@@ -371,6 +399,10 @@ int main()
                     for (auto& exp: experiences)
                     {
                         exp.render(m_Window);
+                    }
+                    if (inventoryVisible)
+                    {
+                        inventory.drawSlots(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                     }
                     //render imgui
                     ImGui::SFML::Render(m_Window);

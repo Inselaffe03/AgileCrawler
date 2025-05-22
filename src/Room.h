@@ -17,7 +17,7 @@
 
 class Room {
 private:
-    int room_layout[11][15];
+    int room_layout[ROOM_HEIGHT][ROOM_WIDTH];
     sf::Texture wall_texture;
     sf::Sprite wall_sprite;
     sf::Texture floor_texture;
@@ -31,11 +31,11 @@ private:
     bool showCollisionBox {false};
     bool isRoomLoaded {false};
 public:
-    const int tile_size {32};
-    const int room_width {15};
-    const int room_height {11};
+    const int tile_size {TILE_SIZE};
+    const int room_width {ROOM_WIDTH};
+    const int room_height {ROOM_HEIGHT};
     Room(b2WorldId myWorldId);
-    Room(b2WorldId myWorldId, int layout[11][15]);
+    Room(b2WorldId myWorldId, int layout[ROOM_HEIGHT][ROOM_WIDTH]);
     ~Room();
     void render(sf::RenderWindow &window, int offsetX, int offsetY);
     void load(int offsetX, int offsetY);

@@ -21,6 +21,7 @@ class MovableEntity {
     std::string texturePath;
     int textureTopPos, textureLeftPos, textureWidth, textureHeigth;
     sf::Texture m_texture;
+    float scale;
 public:
     b2BodyId m_bodyId;
     bool bm_isSpawned;
@@ -33,7 +34,7 @@ public:
     /// \param _textureWidth width of the sprite to render
     /// \param _textureHeigth heigth of the sprite to render
     MovableEntity(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth,
-                  int _textureHeigth, float textureScaleX, float textureScaleY);
+                  int _textureHeigth, float _scale);
 
     ~MovableEntity();
 
@@ -41,7 +42,7 @@ public:
     /// \param worldId the id to the physics world
     /// \param position the starting position of the entity
     /// \param scale scaling
-    void Spawn(b2WorldId worldId, b2Vec2 position, float scale);
+    void Spawn(b2WorldId worldId, b2Vec2 position);
 
     /// destroys the object and its childs
     void Despawn();

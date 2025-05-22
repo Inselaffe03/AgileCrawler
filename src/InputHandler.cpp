@@ -15,17 +15,15 @@ InputHandler *InputHandler::Instance() {
     return ms_Instance.get();
 }
 
-InputHandler::InputHandler() {
+InputHandler::InputHandler() : m_keyboardBinds(sf::Keyboard::KeyCount, Key(sf::Keyboard::Unknown))
+{
     //init singleton
 }
 
 
-bool InputHandler::isBound(int k) {
-    if (InputHandler::m_keyboardBinds.find(k) != InputHandler::m_keyboardBinds.end()) {
-        return true;
-    }
-
-    return false;
+bool InputHandler::isBound(int k) const
+{
+    return m_keyboardBinds[k].key != sf::Keyboard::Unknown;
 }
 
 
@@ -73,40 +71,28 @@ bool InputHandler::keyRelease(int code) {
 }
 
 
-void InputHandler::bindKey(int code, sf::Keyboard::Key key) {
-    if (isBound(code))
-        getKey(code).key = key;
-    else
-        InputHandler::m_keyboardBinds.insert(std::make_pair(code, key));
+void InputHandler::bindKey(const sf::Keyboard::Key key) {
+    if (key < 0 || key >= sf::Keyboard::KeyCount)
+        return;
+    m_keyboardBinds[key] = Key(key);
 }
 
-void InputHandler::bindKey(const int code, int keyCode)
+void InputHandler::bindKey(int keyCode)
 {
-    bindKey(code, static_cast<sf::Keyboard::Key>(keyCode));
+    bindKey(static_cast<sf::Keyboard::Key>(keyCode));
 }
 
 
 void InputHandler::updateReleases(sf::Event e) {
     switch (e.type) {
         case sf::Event::KeyReleased:
-            for (auto pair : InputHandler::m_keyboardBinds) {
-                if (pair.second.key == e.key.code)
-                    getKey(pair.first).curState = 0;
-            }
+            if (e.key.code < 0 || e.key.code >= sf::Keyboard::KeyCount) break;
+            m_keyboardBinds[e.key.code].curState = 0;
             break;
 
         case sf::Event::KeyPressed:
-            for (auto pair : InputHandler::m_keyboardBinds) {
-                if (pair.second.key == e.key.code)
-                    getKey(pair.first).curState = 1;
-            }
-            break;
-
-        case sf::Event::MouseButtonPressed:
-            for (auto &pair : m_mouseBinds) {
-                if (pair.second.button == e.mouseButton.button)
-                    getMouse(pair.first).curState = 1;
-            }
+            if (e.key.code < 0 || e.key.code >= sf::Keyboard::KeyCount) break;
+            m_keyboardBinds[e.key.code].curState = 1;
             break;
 
         case sf::Event::MouseButtonReleased:
@@ -129,7 +115,7 @@ void InputHandler::updateReleases(sf::Event e) {
 
 
 InputHandler::Key &InputHandler::getKey(int code) {
-    return InputHandler::m_keyboardBinds.find(code)->second;
+    return m_keyboardBinds[code];
 }
 
 void InputHandler::bindMouse(int code, sf::Mouse::Button button) {
@@ -209,11 +195,10 @@ void InputHandler::resetScroll() {
 
 
 void InputHandler::update() {
-    for (auto key: InputHandler::m_keyboardBinds) {
-        getKey(key.first).prevState = key.second.curState;
+    for (auto& key : m_keyboardBinds) {
+        key.prevState = key.curState;
     }
     for (auto &mouse: m_mouseBinds) {
         getMouse(mouse.first).prevState = mouse.second.curState;
     }
-
 }

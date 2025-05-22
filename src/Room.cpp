@@ -28,18 +28,28 @@ Room::Room(b2WorldId myWorldId) : room_layout {
    * 7 = trainer spawn
    * 8 = player spawn
    */
-    {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
-    {1,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-    {1,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-    {1,0,0,0,0,0,3,0,0,0,0,4,0,0,1},
-    {1,0,0,0,0,0,0,3,0,0,0,0,0,0,1},
-    {2,8,0,0,0,0,0,3,0,0,0,0,4,0,2},
-    {1,0,0,0,0,0,0,3,0,0,0,0,0,0,1},
-    {1,0,0,0,0,0,3,0,0,0,0,0,0,0,1},
-    {1,0,0,0,0,0,0,0,0,0,0,4,0,0,1},
-    {1,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-    {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}
-  }, worldId {myWorldId}
+  {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
+  {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+  {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+  {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+  {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+  {2,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2},
+  {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+  {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+  {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+  {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+  {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+  {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+  {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+  {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+  {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+  {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+  {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+  {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+  {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+  {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+  {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
+}, worldId {myWorldId}
 {
   if(!wall_texture.loadFromFile("../../assets/temporary-wall.png"))
     throw std::runtime_error("Failed to load temporary-wall.png");
@@ -59,7 +69,7 @@ Room::Room(b2WorldId myWorldId) : room_layout {
   rock_sprite.setTexture(rock_texture);
 }
 
-Room::Room(b2WorldId myWorldId, int layout[11][15]) : worldId {myWorldId} {
+Room::Room(b2WorldId myWorldId, int layout[ROOM_HEIGHT][ROOM_WIDTH]) : worldId {myWorldId} {
   for (int y {0}; y < room_height; y++) {
     for (int x {0}; x < room_width; x++) {
       room_layout[y][x] = layout[y][x];
@@ -150,7 +160,6 @@ void Room::load(int offsetX, int offsetY) {
         boxShape.count = 4;
         boxShape.radius = 0.01f;
 
-        // 3. Shape def
         b2ShapeDef shapeDef {b2DefaultShapeDef()};
         shapeDef.material.friction = 0.3f;
 
@@ -182,7 +191,7 @@ std::vector<Room> readRoomData(const char* fileName, b2WorldId myWorldId) {
   std::vector<Room> returnVector;
   std::vector<int> lineData;
   std::string temp;
-  int layout[11][15];
+  int layout[ROOM_HEIGHT][ROOM_WIDTH];
 
   try {
     std::ifstream FileReader(fileName);
@@ -200,9 +209,9 @@ std::vector<Room> readRoomData(const char* fileName, b2WorldId myWorldId) {
     }
     FileReader.close();
 
-    for (int i {0}; i < lineData.size(); i += 165) {
-      for (int y {0}; y < 11; y ++) {
-        for (int x {0}; x < 15; x ++) {
+    for (int i {0}; i < lineData.size(); i += 651) {
+      for (int y {0}; y < ROOM_HEIGHT; y ++) {
+        for (int x {0}; x < ROOM_WIDTH; x ++) {
           layout[y][x] = lineData[i];
         }
       }

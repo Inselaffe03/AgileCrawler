@@ -10,18 +10,19 @@ MovableEntity::MovableEntity(
         std::string _texturePath,
         int const _textureTopPos, int const _textureLeftPos,
         int _textureWidth, int _textureHeigth,
-        float textureScaleX, float textureScaleY
+        float _scale
 ) :
         texturePath(std::move(_texturePath)),
         textureTopPos(_textureTopPos), textureLeftPos(_textureLeftPos),
         textureWidth(_textureWidth), textureHeigth(_textureHeigth),
+        scale(_scale),
         m_bodyId({}),
         bm_isSpawned(false) {
 
     m_texture.loadFromFile(texturePath, sf::IntRect(textureTopPos, textureLeftPos, textureWidth, textureHeigth));
     m_texture.setSmooth(true);
     m_sprite.setTexture(m_texture);
-    m_sprite.setScale(textureScaleX, textureScaleY);
+    m_sprite.setScale(scale, scale);
     m_sprite.setOrigin(m_sprite.getLocalBounds().width / 2.f, m_sprite.getLocalBounds().height / 2.f);
 }
 
@@ -31,14 +32,14 @@ MovableEntity::~MovableEntity() {
     }
 }
 
-void MovableEntity::Spawn(b2WorldId worldId, b2Vec2 position, float scale) {
+void MovableEntity::Spawn(b2WorldId worldId, b2Vec2 position) {
     assert(false == bm_isSpawned);
     assert(B2_IS_NULL(m_bodyId));
 
-    b2Polygon dynamicBox{b2MakeBox(1.0f, 1.0f)};
+    b2Polygon dynamicBox{b2MakeBox(scale, scale/2)};
 
     b2ShapeDef shapeDef = b2DefaultShapeDef();
-    shapeDef.density = 1.0f / scale;
+    shapeDef.density = 1.0f * scale;
     shapeDef.material.friction = 0.2f;
 
     //create a dynamic body

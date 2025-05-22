@@ -17,11 +17,8 @@ public:
     Enemy() = delete;
 
     Enemy(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth,
-          int _textureHeigth, int damage, int experience, int maxHp = 100, int currentHp = 100)
-        : MovableEntity(_texturePath, _textureTopPos, _textureLeftPos, _textureWidth, _textureHeigth, 2, 2),
-          m_damage { damage }, m_experience { experience }, m_currentHp { currentHp }, m_maxHp { maxHp }
-    {
-    }
+          int _textureHeigth, float _scale, int damage, int experience, int maxHp = 100, int currentHp = 100);
+
     virtual ~Enemy();
 
     void setCurrentHp(int hp)

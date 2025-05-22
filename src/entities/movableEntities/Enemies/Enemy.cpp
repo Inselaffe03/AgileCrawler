@@ -39,3 +39,10 @@ Enemy::~Enemy()
         Despawn();
     }
 }
+
+Enemy::Enemy(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth, int _textureHeigth,
+             float _scale, int damage, int experience, int maxHp, int currentHp) :
+             MovableEntity(_texturePath, _textureTopPos, _textureLeftPos, _textureWidth, _textureHeigth, _scale),
+             m_damage { damage }, m_experience { experience }, m_currentHp { currentHp }, m_maxHp { maxHp } {
+
+}

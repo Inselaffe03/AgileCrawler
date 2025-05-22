@@ -3,7 +3,11 @@ set( ENTITY_SOURCE
         entities/movableEntities/MovableEntity.cpp
         entities/movableEntities/Player.h
         entities/movableEntities/Player.cpp
+        entities/movableEntities/Enemies/Enemy.cpp
+        entities/movableEntities/Enemies/meleeEnemy.cpp
         Constants.h
+        entities/staticEntities/StaticEntity.cpp
+        entities/staticEntities/Experience.cpp
 )
 
 set ( STARTMENU_SOURCE

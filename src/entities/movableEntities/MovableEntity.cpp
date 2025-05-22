@@ -52,6 +52,11 @@ void MovableEntity::Spawn(b2WorldId worldId, b2Vec2 position, float scale) {
 }
 
 void MovableEntity::Despawn() {
+    assert(bm_isSpawned == true);
+
+    b2DestroyBody(m_bodyId);
+
+    bm_isSpawned = false;
 
 }
 

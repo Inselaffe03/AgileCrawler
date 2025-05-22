@@ -38,7 +38,7 @@ int main()
     // Create SFML window and initialize ImGui-SFML
     sf::RenderWindow m_Window(
         sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
-        "AgileCrawler"
+        "AgileCrawler", sf::Style::Close
     );
     m_Window.setFramerateLimit(FPS);
     ImGui::SFML::Init(m_Window);

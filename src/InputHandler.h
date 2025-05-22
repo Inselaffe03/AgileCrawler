@@ -93,9 +93,9 @@ public:
 ///
 /// @param code new mapping to the key
 /// @param key the actual key
-    void bindKey(int code, sf::Keyboard::Key key);
+    void bindKey(sf::Keyboard::Key key);
 
-    void bindKey(int code, int keyCode);
+    void bindKey(int keyCode);
 
 // Mouse
 ///

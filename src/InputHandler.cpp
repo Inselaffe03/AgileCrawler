@@ -73,16 +73,16 @@ bool InputHandler::keyRelease(int code) {
 }
 
 
-void InputHandler::bindKey(int code, sf::Keyboard::Key key) {
-    if (isBound(code))
-        getKey(code).key = key;
+void InputHandler::bindKey(sf::Keyboard::Key key) {
+    if (isBound(key))
+        getKey(key).key = key;
     else
-        InputHandler::m_keyboardBinds.insert(std::make_pair(code, key));
+        InputHandler::m_keyboardBinds.insert(std::make_pair(key, key));
 }
 
-void InputHandler::bindKey(const int code, int keyCode)
+void InputHandler::bindKey(int keyCode)
 {
-    bindKey(code, static_cast<sf::Keyboard::Key>(keyCode));
+    bindKey(static_cast<sf::Keyboard::Key>(keyCode));
 }
 
 

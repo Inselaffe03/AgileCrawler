@@ -169,10 +169,10 @@ int main() {
                 sf::Clock m_GameClock;
 
                 // Key binds
-                InputHandler::Instance()->bindKey(Settings::get().moveForwardKey, Settings::get().moveForwardKey);
-                InputHandler::Instance()->bindKey(Settings::get().moveRightKey, Settings::get().moveRightKey);
-                InputHandler::Instance()->bindKey(Settings::get().moveLeftKey, Settings::get().moveLeftKey);
-                InputHandler::Instance()->bindKey(Settings::get().moveBackwardKey, Settings::get().moveBackwardKey);
+                InputHandler::Instance()->bindKey(Settings::get().moveForwardKey);
+                InputHandler::Instance()->bindKey(Settings::get().moveRightKey);
+                InputHandler::Instance()->bindKey(Settings::get().moveLeftKey);
+                InputHandler::Instance()->bindKey(Settings::get().moveBackwardKey);
 
                 //creating a MovingItem a la manzke
                 Player player = Player();

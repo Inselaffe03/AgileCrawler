@@ -8,6 +8,12 @@ set( ENTITY_SOURCE
         Constants.h
         entities/staticEntities/StaticEntity.cpp
         entities/staticEntities/Experience.cpp
+        Inventory/Inventory.cpp
+        Inventory/Inventory.h
+        Inventory/PlayerInventory.cpp
+        Inventory/PlayerInventory.h
+        Inventory/Slot.cpp
+        Inventory/Slot.h
 )
 
 set ( STARTMENU_SOURCE

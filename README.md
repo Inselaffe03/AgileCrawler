@@ -26,11 +26,30 @@ AgileCrawler
 │   ├── definition_of_done.md
 │   ├── story_points.md
 │   ├── backlog.md
-│   └── sprint_0
-│       ├── sprint_ziel.md
-│       ├── review.md
-│       ├── retrospective.md
-│       └── increment 
+│   ├── tech_stack.md
+│   ├── sprint_0
+│   │   ├── sprint_goal.md
+│   │   ├── sprint_review.md
+│   │   ├── sprint_retrospective.md
+│   │   └── increment
+│   ├── sprint_1
+│   │   ├── snapshot_product_backlog_end.png
+│   │   ├── snapshot_product_backlog_start.png
+│   │   ├── snapshot_sprint_backlog_end.mov
+│   │   ├── snapshot_sprint_backlog_start.png
+│   │   ├── sprint_1_planing.md
+│   │   ├── sprint_goal.md
+│   │   ├── sprint_review.md
+│   │   ├── sprint_retrospective.md
+│   │   ├── team_velocity_sprint_1.md
+│   │   └── increment
+│   └── sprint_2
+│       ├── snapshot_product_backlog_start.png
+│       ├── snapshot_sprint_backlog_start.png
+│       ├── sprint_2_planing.md
+│       ├── sprint_goal.md
+│       ├── team_velocity_sprint_2.md
+│       └── increment
 └── .gitignore
 ```
 

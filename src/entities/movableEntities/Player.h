@@ -1,0 +1,32 @@
+//
+// Created by Justus on 10.05.2025.
+//
+
+#ifndef FH_PROJEKT_PLAYER_H
+#define FH_PROJEKT_PLAYER_H
+
+#include "SFML/Graphics.hpp"
+#include "MovableEntity.h"
+
+#define PLAYER_SIZE 20
+
+
+class Player : public MovableEntity {
+    int hp;
+    int hpMax;
+    int m_xpAmount;
+public:
+    Player(int _hp, int _hpMax, int _xp);
+
+    int getHp();
+
+    void setHp(int _hp);
+
+    int getHpMax();
+
+    void setHpMax(int _hpMax);
+    void addExp(int _exp);
+};
+
+
+#endif //FH_PROJEKT_PLAYER_H

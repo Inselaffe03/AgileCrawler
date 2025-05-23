@@ -2,4 +2,4 @@
 
 ##### Festgelegte Team Velocity: 100 Story Points
 
-##### Tatsächlich erreichte Story Points: (wird im Sprint Review bestimmt)
+##### Tatsächlich erreichte Story Points (mit Erledigung des Sprint-Backlogs): 57

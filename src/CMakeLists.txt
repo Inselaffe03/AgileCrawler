@@ -37,6 +37,8 @@ set( INVENTORY_SOURCE
 set ( ITEM_SOURCE
         Items/Item.cpp
         Items/Item.h
+        Items/ExampleItem.cpp
+        Items/ExampleItem.h
 )
 
 add_executable(agilecrawler main.cpp

@@ -31,6 +31,7 @@
 #include "Items/Item.h"
 #include "Inventory/Inventory.h"
 #include "Inventory/Slot.h"
+#include "Items/ExampleItem.h"
 
 
 /// Application states for main loop
@@ -258,9 +259,9 @@ int main()
                 bool inventoryVisible = false;
 
                 //Test Item for the inventory
-                Item item1 {1};
-                Item item2 {2};
-                Item item3 {3};
+                ExampleItem item1 {1, "item1"};
+                ExampleItem item2 {1, "item2"};
+                ExampleItem item3 {1, "item3"};
                 inventory.getSlot(0).setItem(item1);
                 inventory.getSlot(0).setAmount(1);
                 inventory.getSlot(1).setItem(item2);

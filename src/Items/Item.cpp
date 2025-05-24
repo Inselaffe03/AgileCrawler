@@ -4,6 +4,33 @@
 
 #include "Item.h"
 
+#include <utility>
+
+Item::Item(const int _id) : Item(_id, "test", 16, "../../assets/moving-items.png", 0, 0, 128, 128)
+{
+}
+
+Item::Item(const int _id, std::string _name, const int _maxStackSize, std::string _texturePath, int _textureTopPos,
+           const int _textureLeftPos, int _textureWidth, int _textureHeight) :
+    texturePath(std::move(_texturePath)), textureTopPos(_textureTopPos), textureLeftPos(_textureLeftPos),
+    textureWidth(_textureWidth), textureHeigth(_textureHeight), id(_id), name(std::move(_name)),
+    maxStackSize(_maxStackSize)
+{
+    m_texture.loadFromFile(texturePath, sf::IntRect(textureTopPos, textureLeftPos, textureWidth, textureHeigth));
+    m_texture.setSmooth(true);
+    m_sprite.setTexture(m_texture);
+    m_sprite.setScale(1, 1);
+    m_sprite.setOrigin(m_sprite.getLocalBounds().width / 2.f, m_sprite.getLocalBounds().height / 2.f);
+
+}
+
+void Item::render(sf::RenderWindow& window, const float posX, const float posY)
+{
+    m_sprite.setPosition(posX, posY);
+    window.draw(m_sprite);
+}
+
+
 /*
 Item::Item() :
     id(0), name(""), maxStackSize(16), texturePath("../../assets/moving-items.png"), textureTopPos(0),

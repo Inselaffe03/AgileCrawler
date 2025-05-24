@@ -76,17 +76,15 @@ bool Inventory::isAnySlotDragging() const
 }
 
 //Drawing the slots (inventory + items)
-void Inventory::drawSlots(sf::RenderWindow& window, sf::Event& event, int windowHeight, int windowWidth)
+void Inventory::drawSlots(sf::RenderWindow& window, sf::Event& event, const int leftPos, const int topPos)
 {
-    const int slotSize { (windowWidth / 4) / rowLength };
+    const int slotSize { 50 };
     float xOffset { 0 }; //Offset for next slot
     float yOffset { 0 }; //Offset for next row
-    const int xStart { ((windowWidth) - (rowLength) * slotSize) / 2 }; //Start coordinate for x-axis
-    const int yStart { ((windowHeight) - (size / rowLength) * slotSize) / 2 }; //Start coordinate for y-axis
 
     sf::RectangleShape inventoryBorder;
-    inventoryBorder.setSize(sf::Vector2f(rowLength * slotSize + 30, size / rowLength * slotSize + 30));
-    inventoryBorder.setPosition(static_cast<float>(xStart) - 10, yStart - 10);
+    inventoryBorder.setSize(sf::Vector2f(rowLength * slotSize + 20, size / rowLength * slotSize + 20));
+    inventoryBorder.setPosition(leftPos - 10, topPos - 10);
     inventoryBorder.setFillColor(sf::Color::White);
     inventoryBorder.setOutlineThickness(2.f);
     inventoryBorder.setOutlineColor(sf::Color::White);
@@ -95,7 +93,7 @@ void Inventory::drawSlots(sf::RenderWindow& window, sf::Event& event, int window
 
     for (int i { 0 }; i < size; i++)
     {
-        slots[i].drawSlot(xStart + xOffset, yStart + yOffset, slotSize, window);
+        slots[i].drawSlot(leftPos + xOffset, topPos + yOffset, slotSize, window);
         xOffset += slotSize;
         if ((i + 1) % rowLength == 0)
         {
@@ -107,7 +105,7 @@ void Inventory::drawSlots(sf::RenderWindow& window, sf::Event& event, int window
     yOffset = 0;
     for (int i { 0 }; i < size; i++)
     {
-        slots[i].drawItem(xStart + xOffset, yStart + yOffset, slotSize, window, event);
+        slots[i].drawItem(leftPos + xOffset, topPos + yOffset, slotSize, window, event);
         xOffset += slotSize;
         if ((i + 1) % rowLength == 0)
         {

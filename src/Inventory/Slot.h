@@ -28,7 +28,6 @@ public:
     bool hasItem = false;
     bool isDragging = false; //Is the item currently being dragged
 private:
-    sf::CircleShape itemShape;
     sf::Vector2i dragOffset;
     Inventory& inventory;
     sf::RectangleShape inventorySlot; //Slot to be drawn

@@ -41,8 +41,6 @@ void Slot::drawSlot(const float x, const float y, const float SlotSize, sf::Rend
     inventorySlot.setFillColor(slotColor);
     inventorySlot.setOutlineThickness(2.f);
     inventorySlot.setOutlineColor(sf::Color::White);
-
-
     window.draw(inventorySlot);
 }
 
@@ -52,25 +50,30 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
 {
     if (hasItem)
     {
+        if (!isDragging)
+        {
+            item.render(window, x + SlotSize / 2, y + SlotSize / 2);
+        }
         // Drag-and-Drop-Logic
         const sf::Vector2i mousePos = sf::Mouse::getPosition(window);
         if (inventorySlot.getGlobalBounds().contains(static_cast<float>(mousePos.x), static_cast<float>(mousePos.y)))
         {
-            if (event.type == sf::Event::MouseButtonPressed &&
-                event.mouseButton.button == sf::Mouse::Left &&
-                !inventory.isAnySlotDragging())
+            if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left)
             {
-                isDragging = true;
-                dragOffset = {
-                    mousePos.x - static_cast<int>(itemShape.getPosition().x),
-                    mousePos.y - static_cast<int>(itemShape.getPosition().y)
-                };
+                if (!inventory.isAnySlotDragging())
+                {
+                    isDragging = true;
+                    dragOffset = {
+                    mousePos.x - static_cast<int>(item.getPosition().x),
+                    mousePos.y - static_cast<int>(item.getPosition().y)
+                    };
+                }
             }
             else
             {
                 // Hoover-Effect after one second of hoovering over the item
                 static sf::Clock hoverClock;
-                static const Slot* lastHoveredSlot{nullptr};
+                static const Slot *lastHoveredSlot { nullptr };
 
                 if (lastHoveredSlot != this)
                 {
@@ -100,39 +103,37 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
                 }
             }
         }
-        if (event.type == sf::Event::MouseButtonReleased &&
-            event.mouseButton.button == sf::Mouse::Left &&
-            isDragging)
-        {
-            const int startSlot = inventory.getSlotIndex(*this);
-            for (int i = 0; i < inventory.size; ++i)
-            {
-                inventory.getSlot(i).isDragging = false;
-                if (inventory.getSlot(i).inventorySlot.getGlobalBounds().contains(
-                    static_cast<float>(mousePos.x), static_cast<float>(mousePos.y)))
-                {
-                    const int targetSlot = inventory.getSlotIndex(inventory.getSlot(i));
 
-                    //Adjust: Need to check which inventory belongs to which slot --> Sprint 2
-                    Inventory::moveSlot(inventory, startSlot, inventory, targetSlot);
-                    break;
-                }
-            }
-            isDragging = false; // Reset dragging
-        }
-
-        float itemPosX;
-        float itemPosY;
         if (isDragging)
         {
-            itemPosX = static_cast<float>(mousePos.x);
-            itemPosY = static_cast<float>(mousePos.y);
+            item.render(window, static_cast<float>(mousePos.x),
+                        static_cast<float>(mousePos.y));
         }
         else
         {
-            itemPosX = x + SlotSize / 2 - itemShape.getRadius();
-            itemPosY = y + SlotSize / 2 - itemShape.getRadius();
+            item.render(window, x + SlotSize / 2, y + SlotSize / 2);
         }
-        item.render(window, itemPosX, itemPosY);
+
+        if (event.type == sf::Event::MouseButtonReleased && event.mouseButton.button == sf::Mouse::Left)
+        {
+            if (isDragging)
+            {
+                const int startSlot = inventory.getSlotIndex(*this);
+                for (int i = 0; i < inventory.size; ++i)
+                {
+                    inventory.getSlot(i).isDragging = false;
+                    if (inventory.getSlot(i).inventorySlot.getGlobalBounds().contains(
+                        static_cast<float>(mousePos.x), static_cast<float>(mousePos.y)))
+                    {
+                        const int targetSlot = inventory.getSlotIndex(inventory.getSlot(i));
+
+                        //Adjust: Need to check which inventory belongs to which slot --> Sprint 2
+                        Inventory::moveSlot(inventory, startSlot, inventory, targetSlot);
+                        break;
+                    }
+                }
+                isDragging = false; // Reset dragging
+            }
+        }
     }
 }

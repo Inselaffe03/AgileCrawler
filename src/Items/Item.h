@@ -28,6 +28,8 @@ public:
          int _textureLeftPos, int _textureWidth, int _textureHeight);
     Item() = default; //id 0 = empty slot
 
+    sf::Vector2f getPosition() const;
+
     void render(sf::RenderWindow& window, float posX, float posY);
 };
 

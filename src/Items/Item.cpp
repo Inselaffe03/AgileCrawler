@@ -20,8 +20,13 @@ Item::Item(const int _id, std::string _name, const int _maxStackSize, std::strin
     m_texture.loadFromFile(texturePath, sf::IntRect(textureTopPos, textureLeftPos, textureWidth, textureHeigth));
     m_texture.setSmooth(true);
     m_sprite.setTexture(m_texture);
-    m_sprite.setScale(1, 1);
+    m_sprite.setScale(.5f, .5f);
     m_sprite.setOrigin(m_sprite.getLocalBounds().width / 2.f, m_sprite.getLocalBounds().height / 2.f);
+}
+
+sf::Vector2f Item::getPosition() const
+{
+    return m_sprite.getPosition();
 }
 
 ///

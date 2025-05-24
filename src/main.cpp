@@ -27,6 +27,7 @@
 #include "InputHandler.h"
 #include "entities/movableEntities/Enemies/meleeEnemy.h"
 #include "Room.h"
+#include "entities/staticEntities/Chest.h"
 #include "Inventory/PlayerInventory.h"
 #include "Items/Item.h"
 #include "Inventory/Inventory.h"
@@ -247,17 +248,17 @@ int main()
                 InputHandler::Instance()->bindKey(Settings::get().moveLeftKey);
                 InputHandler::Instance()->bindKey(Settings::get().moveBackwardKey);
 
-                //creating a MovingItem a la manzke
+                // define static entities
+                Chest chest1 {};
+                chest1.Spawn(m_WorldId, {10, 20}, 2);
+
+
+                // define player entity
                 Player player = Player(100, 100, 0);
                 player.Spawn(m_WorldId, {rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM});
-
-                meleeEnemy meleeEnemy{"../../assets/testsprite_player.png", 0, 0, 82, 34, 1.5f, 10, 100, 100};
-                meleeEnemy.Spawn(m_WorldId, {rand() % 640 / 30.0f, rand() % 480 / 30.0f});
-
                 //creating an Inventory
                 PlayerInventory inventory(10, 5);
                 bool inventoryVisible = false;
-
                 //Test Item for the inventory
                 ExampleItem item1 {1, "item1"};
                 ExampleItem item2 {1, "item2"};
@@ -269,9 +270,11 @@ int main()
                 inventory.getSlot(2).setItem(item3);
                 inventory.getSlot(2).setAmount(3);
 
+                // define movable entities
+                meleeEnemy meleeEnemy{"../../assets/testsprite_player.png", 0, 0, 82, 34, 1.5f, 10, 100, 100};
+                meleeEnemy.Spawn(m_WorldId, {rand() % 640 / 30.0f, rand() % 480 / 30.0f});
 
                 sf::Vector2i mousePosition;
-
                 while (m_Window.isOpen())
                 {
                     sf::Event event;
@@ -414,6 +417,10 @@ int main()
                     {
                         inventory.drawSlots(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                     }
+
+                    // render test chest
+                    chest1.render(m_Window);
+
                     //render imgui
                     ImGui::SFML::Render(m_Window);
                     //display everything

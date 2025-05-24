@@ -7,6 +7,8 @@ set( ENTITY_SOURCE
         entities/movableEntities/Enemies/meleeEnemy.cpp
         entities/staticEntities/StaticEntity.cpp
         entities/staticEntities/Experience.cpp
+        entities/staticEntities/Chest.cpp
+        entities/staticEntities/Chest.h
 )
 
 set ( STARTMENU_SOURCE

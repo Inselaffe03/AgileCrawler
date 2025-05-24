@@ -1,7 +1,3 @@
-//
-// Created by pat on 5/20/25.
-//
-
 #include "StaticEntity.h"
 #include <cassert>
 #include <iostream>
@@ -15,7 +11,7 @@ StaticEntity::StaticEntity(std::string _texturePath, int _textureTopPos, int _te
                                                 m_bodyId({}),
                                                 bm_isSpawned(false)
 {
-    m_texture.loadFromFile(texturePath, sf::IntRect(textureTopPos, textureLeftPos, textureWidth, textureHeigth));
+    m_texture.loadFromFile(texturePath, sf::IntRect(textureLeftPos, textureTopPos, textureWidth, textureHeigth));
     m_texture.setSmooth(true);
     m_sprite.setTexture(m_texture);
     m_sprite.setScale(.5, .5);

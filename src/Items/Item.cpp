@@ -7,7 +7,7 @@
 #include <utility>
 
 Item::Item(const int _id) :
-    Item(_id, "test", 16, "../../assets/moving-items.png", 0, 0, 128, 128)
+    Item(_id, "test", 16, "../../assets/moving-items.png", 20, 20, 130, 130)
 {
 }
 

@@ -2,7 +2,7 @@
 #include "Inventory.h"
 #include "SFML/Graphics.hpp"
 
-void Slot::setItem(const exampleItem& item)
+void Slot::setItem(const Item& item)
 { //Set the item in the slot
     this->item = item;
     if (item.id != 0) //Check if the item is empty
@@ -21,7 +21,7 @@ void Slot::setAmount(const int amount)
     //Check the amount cap here
 }
 
-exampleItem Slot::getItem() const
+Item Slot::getItem() const
 { //Get the item in the slot
     return item;
 }

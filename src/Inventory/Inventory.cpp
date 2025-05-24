@@ -44,7 +44,7 @@ void Inventory::moveSlot(const Inventory& fromInventory, const int fromIndex, co
         {
             targetSlot.setAmount(totalAmount);
             currentSlot.setAmount(0);
-            currentSlot.setItem(exampleItem {});
+            currentSlot.setItem(Item {});
             return;
         }
         // If the stack limit is surpassed
@@ -54,7 +54,7 @@ void Inventory::moveSlot(const Inventory& fromInventory, const int fromIndex, co
     }
 
     // Swap items if they are different or one is empty
-    const exampleItem tempItem = targetSlot.getItem();
+    const Item tempItem = targetSlot.getItem();
     const int tempAmount = targetSlot.getAmount();
 
     targetSlot.setItem(currentSlot.getItem());

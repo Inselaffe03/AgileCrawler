@@ -254,11 +254,11 @@ int main()
                 bool inventoryVisible = false;
 
                 //Test Item for the inventory
-                inventory.getSlot(0).setItem(exampleItem(1));
+                inventory.getSlot(0).setItem(Item(1));
                 inventory.getSlot(0).setAmount(1);
-                inventory.getSlot(1).setItem(exampleItem(2));
+                inventory.getSlot(1).setItem(Item(2));
                 inventory.getSlot(1).setAmount(2);
-                inventory.getSlot(2).setItem(exampleItem(1));
+                inventory.getSlot(2).setItem(Item(1));
                 inventory.getSlot(2).setAmount(3);
 
 

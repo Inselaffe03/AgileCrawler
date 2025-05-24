@@ -1,9 +1,6 @@
-//
-// Created by pat on 5/20/25.
-//
-
 #ifndef STATICENTITY_H
 #define STATICENTITY_H
+
 #include <string>
 #include <SFML/Graphics/Texture.hpp>
 #include <SFML/Graphics/Sprite.hpp>
@@ -12,7 +9,7 @@
 
 class StaticEntity {
     std::string texturePath;
-    int textureTopPos, textureLeftPos, textureWidth, textureHeigth;
+    int textureTopPos, textureLeftPos, textureWidth, textureHeight;
     sf::Texture m_texture;
 public:
     b2BodyId m_bodyId;
@@ -25,9 +22,9 @@ public:
     /// \param _textureTopPos top pixel position of the sprite to render
     /// \param _textureLeftPos left pixel position of the sprite to render
     /// \param _textureWidth width of the sprite to render
-    /// \param _textureHeigth heigth of the sprite to render
+    /// \param _textureHeight height of the sprite to render
     StaticEntity(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth,
-                  int _textureHeigth);
+                  int _textureHeight);
 
     virtual ~StaticEntity();
 
@@ -37,7 +34,7 @@ public:
     /// \param scale scaling
     void Spawn(b2WorldId worldId, b2Vec2 position, float scale);
 
-    /// destroys the object and its childs
+    /// destroys the object and its children
     void Despawn();
 
     /// get position of the physics body

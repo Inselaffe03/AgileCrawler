@@ -5,13 +5,13 @@
 #include "../../Constants.h"
 
 StaticEntity::StaticEntity(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth,
-                           int _textureHeigth): texturePath(std::move(_texturePath)),
+                           int _textureHeight): texturePath(std::move(_texturePath)),
                                                 textureTopPos(_textureTopPos), textureLeftPos(_textureLeftPos),
-                                                textureWidth(_textureWidth), textureHeigth(_textureHeigth),
+                                                textureWidth(_textureWidth), textureHeight(_textureHeight),
                                                 m_bodyId({}),
                                                 bm_isSpawned(false)
 {
-    m_texture.loadFromFile(texturePath, sf::IntRect(textureLeftPos, textureTopPos, textureWidth, textureHeigth));
+    m_texture.loadFromFile(texturePath, sf::IntRect(textureLeftPos, textureTopPos, textureWidth, textureHeight));
     m_texture.setSmooth(true);
     m_sprite.setTexture(m_texture);
     m_sprite.setScale(.5, .5);

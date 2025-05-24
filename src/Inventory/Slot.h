@@ -1,10 +1,12 @@
 #ifndef SLOT_H
 #define SLOT_H
+#include "SFML/Graphics.hpp"
 #include "SFML/Graphics/CircleShape.hpp"
 #include "SFML/Graphics/RectangleShape.hpp"
 #include "SFML/Graphics/RenderWindow.hpp"
 #include "SFML/Graphics/Text.hpp"
-#include "../items/Item.h"
+#include "../Inventory/Inventory.h"
+#include "../Items/Item.h"
 
 class Inventory; //Forward declaration to make the compiler happy
 

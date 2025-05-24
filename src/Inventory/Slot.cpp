@@ -1,6 +1,4 @@
 #include "Slot.h"
-#include "Inventory.h"
-#include "SFML/Graphics.hpp"
 
 void Slot::setItem(const Item& item)
 { //Set the item in the slot

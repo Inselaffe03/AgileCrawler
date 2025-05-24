@@ -28,6 +28,10 @@
 #include "entities/movableEntities/Enemies/meleeEnemy.h"
 #include "Room.h"
 #include "Inventory/PlayerInventory.h"
+#include "Items/Item.h"
+#include "Inventory/Inventory.h"
+#include "Inventory/Slot.h"
+
 
 /// Application states for main loop
 enum class AppState

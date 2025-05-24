@@ -1,6 +1,4 @@
 #include "Inventory.h"
-#include <iostream>
-#include "Slot.h"
 
 
 Inventory::Inventory(const int size, const int rowLength) : size(size), rowLength(rowLength)

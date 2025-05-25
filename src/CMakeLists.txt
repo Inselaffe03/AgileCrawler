@@ -5,15 +5,8 @@ set( ENTITY_SOURCE
         entities/movableEntities/Player.cpp
         entities/movableEntities/Enemies/Enemy.cpp
         entities/movableEntities/Enemies/meleeEnemy.cpp
-        Constants.h
         entities/staticEntities/StaticEntity.cpp
         entities/staticEntities/Experience.cpp
-        Inventory/Inventory.cpp
-        Inventory/Inventory.h
-        Inventory/PlayerInventory.cpp
-        Inventory/PlayerInventory.h
-        Inventory/Slot.cpp
-        Inventory/Slot.h
 )
 
 set ( STARTMENU_SOURCE
@@ -32,10 +25,29 @@ set ( ROOM_SOURCE
         Room.cpp
 )
 
+set( INVENTORY_SOURCE
+        Inventory/Slot.cpp
+        Inventory/Slot.h
+        Inventory/Inventory.cpp
+        Inventory/Inventory.h
+        Inventory/PlayerInventory.cpp
+        Inventory/PlayerInventory.h
+)
+
+set ( ITEM_SOURCE
+        Items/Item.cpp
+        Items/Item.h
+        Items/ExampleItem.cpp
+        Items/ExampleItem.h
+)
+
 add_executable(agilecrawler main.cpp
+        Constants.h
         ${STARTMENU_SOURCE}
         ${ENTITY_SOURCE}
         ${ROOM_SOURCE}
+        ${INVENTORY_SOURCE}
+        ${ITEM_SOURCE}
 )
 
 target_link_libraries(agilecrawler PRIVATE sfml-graphics)

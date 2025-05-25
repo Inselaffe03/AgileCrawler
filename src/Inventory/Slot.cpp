@@ -1,9 +1,8 @@
 #include "Slot.h"
-#include "Inventory.h"
-#include "SFML/Graphics.hpp"
 
-void Slot::setItem(const exampleItem& item)
-{ //Set the item in the slot
+void Slot::setItem(const Item& item)
+{
+    //Set the item in the slot
     this->item = item;
     if (item.id != 0) //Check if the item is empty
     {
@@ -16,18 +15,21 @@ void Slot::setItem(const exampleItem& item)
 }
 
 void Slot::setAmount(const int amount)
-{ //Set the amount of the item in the slot
+{
+    //Set the amount of the item in the slot
     this->amount = amount;
     //Check the amount cap here
 }
 
-exampleItem Slot::getItem() const
-{ //Get the item in the slot
+Item Slot::getItem() const
+{
+    //Get the item in the slot
     return item;
 }
 
 int Slot::getAmount() const
-{ //Get the amount of the item in the slot
+{
+    //Get the amount of the item in the slot
     return amount;
 }
 
@@ -39,8 +41,6 @@ void Slot::drawSlot(const float x, const float y, const float SlotSize, sf::Rend
     inventorySlot.setFillColor(slotColor);
     inventorySlot.setOutlineThickness(2.f);
     inventorySlot.setOutlineColor(sf::Color::White);
-
-
     window.draw(inventorySlot);
 }
 
@@ -50,21 +50,10 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
 {
     if (hasItem)
     {
-        itemShape.setRadius(SlotSize / 3);
-        if (item.id == 1)
-        {
-            itemShape.setFillColor(sf::Color::Red); // Beispielitem, replace with sprite later
-        }
-        else
-        {
-            itemShape.setFillColor(sf::Color::Blue); // Beispielitem, replace with sprite later
-        }
         if (!isDragging)
         {
-            itemShape.setPosition(x + SlotSize / 2 - itemShape.getRadius(), y + SlotSize / 2 - itemShape.getRadius());
+            item.render(window, x + SlotSize / 2, y + SlotSize / 2);
         }
-        window.draw(itemShape);
-
         // Drag-and-Drop-Logic
         const sf::Vector2i mousePos = sf::Mouse::getPosition(window);
         if (inventorySlot.getGlobalBounds().contains(static_cast<float>(mousePos.x), static_cast<float>(mousePos.y)))
@@ -75,8 +64,8 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
                 {
                     isDragging = true;
                     dragOffset = {
-                    mousePos.x - static_cast<int>(itemShape.getPosition().x),
-                    mousePos.y - static_cast<int>(itemShape.getPosition().y)
+                    mousePos.x - static_cast<int>(item.getPosition().x),
+                    mousePos.y - static_cast<int>(item.getPosition().y)
                     };
                 }
             }
@@ -117,8 +106,12 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
 
         if (isDragging)
         {
-            itemShape.setPosition(static_cast<float>(mousePos.x - dragOffset.x),
-                                  static_cast<float>(mousePos.y - dragOffset.y));
+            item.render(window, static_cast<float>(mousePos.x),
+                        static_cast<float>(mousePos.y));
+        }
+        else
+        {
+            item.render(window, x + SlotSize / 2, y + SlotSize / 2);
         }
 
         if (event.type == sf::Event::MouseButtonReleased && event.mouseButton.button == sf::Mouse::Left)

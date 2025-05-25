@@ -23,6 +23,7 @@ namespace Entity
         int textureTopPos, textureLeftPos, textureWidth, textureHeigth;
         sf::Texture m_texture;
         float scale;
+        b2ShapeId m_shapeID;
     public:
         b2BodyId m_bodyId;
         bool bm_isSpawned;
@@ -80,6 +81,10 @@ namespace Entity
         /// set angular velocity of the pyhsics body
         /// \param a new angulat velocity in radians per second
         void setAngularVelocity(float a) const;
+
+        b2ShapeId getShapeId() const {
+            return m_shapeID;
+        }
 
         /// update physics. Call this before the render()
         void update() const;

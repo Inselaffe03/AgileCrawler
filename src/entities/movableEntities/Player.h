@@ -29,6 +29,7 @@ namespace Entity
 
         void setHpMax(int _hpMax);
         void addExp(int _exp);
+        int getExp() const { return m_xpAmount; }
     };
 }
 

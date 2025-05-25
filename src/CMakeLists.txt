@@ -6,7 +6,10 @@ set( ENTITY_SOURCE
         entities/movableEntities/Enemies/Enemy.cpp
         entities/movableEntities/Enemies/meleeEnemy.cpp
         entities/staticEntities/StaticEntity.cpp
-        entities/staticEntities/Experience.cpp
+        entities/staticEntities/Experience/Experience.cpp
+        entities/staticEntities/Experience/Experience.h
+        entities/staticEntities/Experience/FadingText.cpp
+
 )
 
 set ( STARTMENU_SOURCE
@@ -39,6 +42,7 @@ set ( ITEM_SOURCE
         Items/Item.h
         Items/ExampleItem.cpp
         Items/ExampleItem.h
+        entities/staticEntities/Experience/FadingText.h
 )
 
 add_executable(agilecrawler main.cpp

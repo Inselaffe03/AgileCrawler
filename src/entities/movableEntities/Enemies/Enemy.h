@@ -9,7 +9,7 @@
 #include "../MovableEntity.h"
 #include "../Player.h"
 #include <utility>
-#include "../../staticEntities/Experience.h"
+#include "../../staticEntities/Experience/Experience.h"
 
 namespace Entity::Enemy
 {

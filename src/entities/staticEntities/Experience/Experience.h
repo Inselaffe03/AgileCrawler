@@ -4,8 +4,9 @@
 
 #ifndef EXPERIENCE_H
 #define EXPERIENCE_H
-#include "StaticEntity.h"
-#include "../movableEntities/Player.h"
+#include "../StaticEntity.h"
+#include "../../movableEntities/Player.h"
+#include "FadingText.h"
 
 namespace Entity
 {
@@ -17,9 +18,10 @@ namespace Entity
             : m_xpAmount(amount), StaticEntity(texturePath, textureTopPos, textureLeftPos, textureWidth, textureHeigth)
         {
         };
+
         ~Experience() = default;
 
-        void getExp(Player& player);
+        int getExp() const;
 
     private:
         int m_xpAmount { 0 };

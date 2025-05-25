@@ -40,6 +40,8 @@ void StaticEntity::Spawn(b2WorldId worldId, b2Vec2 position, float scale)
     b2ShapeDef shapeDef = b2DefaultShapeDef();
     shapeDef.density = 1.0f / scale;
     shapeDef.material.friction = 0.2f;
+    shapeDef.enableContactEvents = true;
+    shapeDef.userData = this;
 
     //create a dynamic body
     b2BodyDef bodyDef { b2DefaultBodyDef() };

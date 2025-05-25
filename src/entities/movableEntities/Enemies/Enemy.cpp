@@ -4,7 +4,7 @@
 
 #include "Enemy.h"
 
-#include "../../staticEntities/Experience.h"
+#include "../../staticEntities/Experience/Experience.h"
 #include <vector>
 using namespace Entity::Enemy;
 

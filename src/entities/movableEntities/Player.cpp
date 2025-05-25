@@ -22,3 +22,9 @@ int Player::getHpMax() {
 void Player::setHpMax(int _hpMax) {
     hpMax = _hpMax;
 }
+
+void Player::addExp(int _exp)
+{
+    m_xpAmount += _exp;
+}
+

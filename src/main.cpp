@@ -32,6 +32,8 @@
 #include "Inventory/Inventory.h"
 #include "Inventory/Slot.h"
 #include "Items/ExampleItem.h"
+#include "entities/staticEntities/Experience/Experience.h"
+#include "entities/staticEntities/Experience/FadingText.h"
 
 using namespace Entity;
 
@@ -48,7 +50,6 @@ enum class AppState
 
 int main()
 {
-    std::vector<Experience> experiences;
     // Create SFML window and initialize ImGui-SFML
     sf::RenderWindow m_Window(
         sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
@@ -249,12 +250,16 @@ int main()
                 InputHandler::Instance()->bindKey(Settings::get().moveLeftKey);
                 InputHandler::Instance()->bindKey(Settings::get().moveBackwardKey);
 
+                std::vector<Experience> experiences;
+                std::vector<FadingText> fadingTexts;
+
                 //creating a MovingItem a la manzke
                 Player player = Player(100, 100, 0);
                 player.Spawn(m_WorldId, { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM });
 
                 Enemy::meleeEnemy meleeEnemy {
-                "../../assets/testsprite_player.png", 0, 0, 82, 34, 1.5f, 10, 100, 100, 100, 3.5f, 2.5f};
+                "../../assets/testsprite_player.png", 0, 0, 82, 34, 1.5f, 10, 100, 100, 100, 3.5f, 2.5f
+                };
                 meleeEnemy.Spawn(m_WorldId, { rand() % 640 / 30.0f, rand() % 480 / 30.0f });
 
                 //creating an Inventory
@@ -277,6 +282,8 @@ int main()
 
                 while (m_Window.isOpen())
                 {
+
+                    float deltaTime {m_GameClock.restart().asSeconds()};
                     sf::Event event;
 
                     ImGui::SFML::ProcessEvent(event);
@@ -397,6 +404,13 @@ int main()
 
                     InputHandler::Instance()->update();
 
+                    for (auto it = fadingTexts.begin(); it != fadingTexts.end();) {
+                        if (!it->update(deltaTime)) {
+                            it = fadingTexts.erase(it);
+                        } else {
+                            ++it;
+                        }
+                    }
                     // render loop
                     m_Window.clear();
                     if (currentRoom.getIsRoomLoaded())
@@ -413,9 +427,54 @@ int main()
                     {
                         exp.render(m_Window);
                     }
+
                     if (inventoryVisible)
                     {
                         inventory.drawSlots(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
+                    }
+
+                    //hit events box2d
+                    b2ContactEvents contactEvents = b2World_GetContactEvents(m_WorldId);
+
+                    for (int i = 0; i < contactEvents.beginCount; ++i)
+                    {
+                        b2ContactBeginTouchEvent *beginEvent = contactEvents.beginEvents + i;
+
+                        auto userDataA { b2Shape_GetUserData(beginEvent->shapeIdA) };
+                        auto userDataB { b2Shape_GetUserData(beginEvent->shapeIdB) };
+
+                        if (userDataA == &player || userDataB == &player)
+                        {
+                            StaticEntity *otherEntity = nullptr;
+                            if (userDataA == &player)
+                                otherEntity = static_cast<StaticEntity *>(userDataB);
+                            else
+                                otherEntity = static_cast<StaticEntity *>(userDataA);
+
+                            for (auto it = experiences.begin(); it != experiences.end(); ++it)
+                            {
+                                if (otherEntity == &(*it))
+                                {
+                                    std::cout << "Experience collected!\nPlayer has:" << std::endl;
+
+                                    player.addExp(it->getExp());
+                                    std::cout << "Player XP: " << player.getExp() << std::endl;
+                                    // Create fading text
+                                    fadingTexts.emplace_back(
+                                        std::to_string(it->getExp()),
+                                        sf::Vector2f(it->getPosition().x * PPM, it->getPosition().y * PPM)
+                                    );
+
+                                    it->Despawn();
+                                    experiences.erase(it);
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    // Render the text for collected experience
+                    for (auto& text : fadingTexts) {
+                        text.render(m_Window);
                     }
                     //render imgui
                     ImGui::SFML::Render(m_Window);

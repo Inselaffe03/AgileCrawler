@@ -10,23 +10,26 @@
 
 #define PLAYER_SIZE 20
 
+namespace Entity
+{
+    class Player : public MovableEntity {
+        int hp;
+        int hpMax;
+        int m_xpAmount;
+    public:
+        Player(int _hp, int _hpMax, int _xp);
 
-class Player : public MovableEntity {
-    int hp;
-    int hpMax;
-    int m_xpAmount;
-public:
-    Player(int _hp, int _hpMax, int _xp);
+        ~Player() = default;
 
-    int getHp();
+        int getHp();
 
-    void setHp(int _hp);
+        void setHp(int _hp);
 
-    int getHpMax();
+        int getHpMax();
 
-    void setHpMax(int _hpMax);
-    void addExp(int _exp);
-};
-
+        void setHpMax(int _hpMax);
+        void addExp(int _exp);
+    };
+}
 
 #endif //FH_PROJEKT_PLAYER_H

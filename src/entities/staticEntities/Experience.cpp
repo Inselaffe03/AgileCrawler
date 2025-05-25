@@ -3,7 +3,7 @@
 //
 
 #include "Experience.h"
-
+using namespace Entity;
 void Experience::getExp(Player& player)
 {
     //check if the player hits the experience

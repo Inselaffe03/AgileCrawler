@@ -8,53 +8,67 @@
 #include <string>
 #include "../MovableEntity.h"
 #include "../Player.h"
-#include <SFML/Graphics/RenderWindow.hpp>
+#include <utility>
 #include "../../staticEntities/Experience.h"
 
-class Enemy : public MovableEntity
+namespace Entity::Enemy
 {
-public:
-    Enemy() = delete;
-
-    Enemy(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth,
-          int _textureHeigth, float _scale, int damage, int experience, int maxHp = 100, int currentHp = 100);
-
-    virtual ~Enemy();
-
-    void setCurrentHp(int hp)
+    class Enemy : public MovableEntity
     {
-        m_currentHp = hp;
-    }
+    public:
+        Enemy() = delete;
 
-    int getCurrentHp() const
-    {
-        return m_currentHp;
-    }
+        Enemy(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth,
+              int _textureHeigth, float _scale, int damage, int experience, int maxHp, int currentHp, float attackRange,
+              float movementSpeed): MovableEntity(std::move(_texturePath), _textureTopPos, _textureLeftPos, _textureWidth,
+                                                  _textureHeigth, _scale), m_damage { damage }, m_experience { experience },
+                                    m_maxHp { maxHp }, m_currentHp { currentHp }, m_attackRange { attackRange },
+                                    m_movementSpeed { movementSpeed }
+        {
+        }
 
-    void setMaxHp(int hp)
-    {
-        m_maxHp = hp;
-    }
+        ~Enemy() = default;
 
-    int getMaxHp() const
-    {
-        return m_maxHp;
-    }
+        b2Vec2 findPlayerPos(const Player& player) const;
 
-    b2Vec2 findPlayerPos(const Player& player) const;
+        void updateRot(const b2Vec2& target);
 
-    void updateRot(const b2Vec2& playerPos);
+        void drop(std::vector<Experience>& experiences, b2Vec2 startPos);
 
-    void drop(std::vector<Experience>& experiences, b2Vec2 startPos);
+        virtual void doAttack() = 0;
+        virtual void move(const b2Vec2& target) = 0;
 
-    virtual void doAttack() = 0;
+        /*get and setter*/
 
-protected:
-    int m_currentHp;
-    int m_maxHp;
-    int m_damage;
-    int m_experience;
-};
+        void setCurrentHp(int hp)
+        {
+            m_currentHp = hp;
+        }
 
+        int getCurrentHp() const
+        {
+            return m_currentHp;
+        }
+
+        void setMaxHp(int hp)
+        {
+            m_maxHp = hp;
+        }
+
+        int getMaxHp() const
+        {
+            return m_maxHp;
+        }
+
+    protected:
+        int m_currentHp;
+        int m_maxHp;
+        int m_damage;
+        int m_experience;
+
+        float m_attackRange;
+        float m_movementSpeed;
+    };
+}
 
 #endif //ENEMY_H

@@ -7,22 +7,21 @@
 
 #include "Enemy.h"
 
-class meleeEnemy : public Enemy
+namespace Entity::Enemy
 {
-public:
-    using Enemy::Enemy;
-    ~meleeEnemy() override;
+    class meleeEnemy : public Enemy
+    {
+    public:
+        using Enemy::Enemy;
+        ~meleeEnemy() = default;
 
-    void update(const Player& player);
+        void update(const Player& player);
 
-private:
-    void move(const b2Vec2& target);
-    void doAttack() override;
-    bool inReach(const b2Vec2& target);
-
-    float m_attackRange {3.f};
-    float m_movementSpeed {5.0f};
-};
-
+    private:
+        void move(const b2Vec2& target) override;
+        void doAttack() override;
+        bool inReach(const b2Vec2& target) const;
+    };
+}
 
 #endif //MELEEENEMY_H

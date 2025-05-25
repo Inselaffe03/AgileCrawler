@@ -6,19 +6,18 @@
 
 #include "../../staticEntities/Experience.h"
 #include <vector>
-
-#include "meleeEnemy.h"
+using namespace Entity::Enemy;
 
 b2Vec2 Enemy::findPlayerPos(const Player& player) const
 {
     return player.getPosition();
 }
 
-void Enemy::updateRot(const b2Vec2& playerPos)
+void Enemy::updateRot(const b2Vec2& target)
 {
-    b2Vec2 relativePos = { (playerPos.x - getPosition().x) * PPM, (playerPos.y - getPosition().y) * PPM };
+    b2Vec2 relativePos = { (target.x - getPosition().x) * PPM, (target.y - getPosition().y) * PPM };
     float rotation = atan2(relativePos.y, relativePos.x);
-    setRotation(b2MakeRot(rotation + PI / 2));
+    setRotation(b2MakeRot(rotation + PI + PI / 2));
 }
 
 void Enemy::drop(std::vector<Experience>& experiences, b2Vec2 startPos)
@@ -32,17 +31,3 @@ void Enemy::drop(std::vector<Experience>& experiences, b2Vec2 startPos)
     }
 }
 
-Enemy::~Enemy()
-{
-    if (bm_isSpawned)
-    {
-        Despawn();
-    }
-}
-
-Enemy::Enemy(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth, int _textureHeigth,
-             float _scale, int damage, int experience, int maxHp, int currentHp) :
-             MovableEntity(_texturePath, _textureTopPos, _textureLeftPos, _textureWidth, _textureHeigth, _scale),
-             m_damage { damage }, m_experience { experience }, m_currentHp { currentHp }, m_maxHp { maxHp } {
-
-}

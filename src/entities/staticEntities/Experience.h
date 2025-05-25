@@ -7,21 +7,23 @@
 #include "StaticEntity.h"
 #include "../movableEntities/Player.h"
 
-class Experience : public StaticEntity
+namespace Entity
 {
-public:
-    Experience(int amount, std::string texturePath, int textureTopPos, int textureLeftPos, int textureWidth,
-               int textureHeigth)
-        : m_xpAmount(amount), StaticEntity(texturePath, textureTopPos, textureLeftPos, textureWidth, textureHeigth)
+    class Experience : public StaticEntity
     {
+    public:
+        Experience(int amount, std::string texturePath, int textureTopPos, int textureLeftPos, int textureWidth,
+                   int textureHeigth)
+            : m_xpAmount(amount), StaticEntity(texturePath, textureTopPos, textureLeftPos, textureWidth, textureHeigth)
+        {
+        };
+        ~Experience() = default;
+
+        void getExp(Player& player);
+
+    private:
+        int m_xpAmount { 0 };
     };
-    ~Experience() = default;
-
-    void getExp(Player& player);
-
-private:
-    int m_xpAmount { 0 };
-};
-
+}
 
 #endif //EXPERIENCE_H

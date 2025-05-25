@@ -7,7 +7,7 @@
 #include <iostream>
 #include <SFML/Graphics/ConvexShape.hpp>
 #include "../../Constants.h"
-
+using namespace Entity;
 StaticEntity::StaticEntity(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth,
                            int _textureHeigth): texturePath(std::move(_texturePath)),
                                                 textureTopPos(_textureTopPos), textureLeftPos(_textureLeftPos),

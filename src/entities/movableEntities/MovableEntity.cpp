@@ -6,6 +6,8 @@
 
 #include <utility>
 
+using namespace Entity;
+
 MovableEntity::MovableEntity(
         std::string _texturePath,
         int const _textureTopPos, int const _textureLeftPos,

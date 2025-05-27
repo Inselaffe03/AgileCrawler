@@ -165,8 +165,6 @@ int main()
                 //calculate offset to center the room later
                 int offsetX{(WINDOW_WIDTH - room.room_width * room.tile_size) / 2};
                 int offsetY{(WINDOW_HEIGHT - room.room_height * room.tile_size) / 2};
-                //load the rooms collision with position based on the offset
-                room.load(offsetX, offsetY);
 
                 //creating custom room
                 int layout[ROOM_HEIGHT][ROOM_WIDTH] = {

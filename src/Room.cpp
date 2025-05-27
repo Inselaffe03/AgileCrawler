@@ -8,6 +8,7 @@
 #include <iomanip>
 #include <fstream>
 #include <iostream>
+#include <array>
 
 //SFML
 #include "SFML/Graphics/RectangleShape.hpp"
@@ -138,33 +139,42 @@ void Room::render(sf::RenderWindow &window, int offsetX, int offsetY) {
 void Room::load(int offsetX, int offsetY) {
   float offsetXinMeter {offsetX / PPM};
   float offsetYinMeter {offsetY / PPM};
+  float tileWidth {TILE_SIZE / PPM};
+  float tileHeight {TILE_SIZE / PPM};
 
   for (int y {0}; y < room_height; y++) {
     for (int x {0}; x < room_width; x++) {
       if (room_layout[y][x] == 1 || room_layout[y][x] == 3) {
-        b2BodyDef bodyDef {b2DefaultBodyDef()};
-        bodyDef.type = b2_staticBody;
+        b2BodyDef boundaryDef = b2DefaultBodyDef();
+        boundaryDef.position = b2Vec2{0.0f, 0.0f};
+        b2BodyId boundaryId = b2CreateBody(worldId, &boundaryDef);
+        collisionBodies.push_back(boundaryId);
 
-        float posX {(x + 0.5f) * (tile_size / PPM) + offsetXinMeter};
-        float posY {(y + 0.5f) * (tile_size / PPM) + offsetYinMeter};
-        bodyDef.position = (b2Vec2){ posX, posY };
-
-        b2BodyId bodyId {b2CreateBody(worldId, &bodyDef)};
-
-        float scaling {tile_size / 2.0f / PPM};
-        b2Polygon boxShape;
-        boxShape.vertices[0] = (b2Vec2){-scaling, -scaling};
-        boxShape.vertices[1] = (b2Vec2){scaling, -scaling};
-        boxShape.vertices[2] = (b2Vec2){scaling, scaling };
-        boxShape.vertices[3] = (b2Vec2){ -scaling,  scaling };
-        boxShape.count = 4;
-        boxShape.radius = 0.01f;
-
-        b2ShapeDef shapeDef {b2DefaultShapeDef()};
+        b2ShapeDef shapeDef = b2DefaultShapeDef();
         shapeDef.material.friction = 0.3f;
 
-        b2CreatePolygonShape(bodyId, &shapeDef, &boxShape);
-        collisionBodies.push_back(bodyId);
+        std::array<b2Segment, 4> edges = {
+          b2Segment{
+                            {offsetXinMeter + x * tileWidth, tileHeight + offsetYinMeter + y * tileHeight},
+                            {tileWidth + offsetXinMeter + x * tileWidth, tileHeight + offsetYinMeter + y * tileHeight}
+          },
+          b2Segment{
+                            {offsetXinMeter + x * tileWidth, offsetYinMeter + y * tileHeight},
+                            {tileWidth + offsetXinMeter + x * tileWidth, offsetYinMeter + y * tileHeight}
+          },
+          b2Segment{
+                            {offsetXinMeter + x * tileWidth, offsetYinMeter + y * tileHeight},
+                            {offsetXinMeter + x * tileWidth, tileHeight + offsetYinMeter + y * tileHeight}
+          },
+          b2Segment{
+                            {tileWidth + offsetXinMeter + x * tileWidth, offsetYinMeter + y * tileHeight},
+                            {tileWidth + offsetXinMeter + x * tileWidth, tileHeight + offsetYinMeter + y * tileHeight}
+          }
+        };
+        for (auto& e : edges)
+        {
+          b2CreateSegmentShape(boundaryId, &shapeDef, &e);
+        }
       }
     }
   }
@@ -213,21 +223,13 @@ std::vector<Room> readRoomData(const char* fileName, b2WorldId myWorldId) {
     FileReader.close();
 
     const int roomTileNumber = ROOM_HEIGHT * ROOM_WIDTH;
-    /*for (int a {0}; a < lineData.size(); a++) {
-      if (a%31 == 0) {
-        std::cout << std::endl;
-      }
-      std::cout << lineData[a] << " ";
-    }*/
-    std::cout << "heheheha" << std::endl;
+
     for (int i {0}; i < lineData.size(); i+=roomTileNumber) {
       for (int y {0}; y < ROOM_HEIGHT; y++) {
         for (int x {0}; x < ROOM_WIDTH; x++) {
           layout[y][x] = lineData[parse++];
-          std::cout << layout[y][x] << " ";
-        } std::cout << std::endl;
+        }
       }
-      std::cout << "This is what goes into the room." << std::endl;
       Room input {myWorldId, layout};
       returnVector.push_back(input);
     }

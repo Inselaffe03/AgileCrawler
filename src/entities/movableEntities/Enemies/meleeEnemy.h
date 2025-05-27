@@ -5,24 +5,32 @@
 #ifndef MELEEENEMY_H
 #define MELEEENEMY_H
 
+#include <memory>
+
 #include "Enemy.h"
+#include "Weapon.h"
+#include "../../../../cmake-build-debug/_deps/box2d-src/src/joint.h"
 
-class meleeEnemy : public Enemy
+namespace Entity::Enemy
 {
-public:
-    using Enemy::Enemy;
-    ~meleeEnemy() override;
+    class meleeEnemy : public Enemy
+    {
+    public:
+        using Enemy::Enemy;
+        ~meleeEnemy() = default;
 
-    void update(const Player& player);
+        void equipWeapon(b2WorldId worldId);
+        void update() const;
+        void render(sf::RenderWindow &window);
+        void doAttack(Player& player) override;
 
-private:
-    void move(const b2Vec2& target);
-    void doAttack() override;
-    bool inReach(const b2Vec2& target);
+    private:
+        void move(const b2Vec2& target) override;
+        bool inReach(const b2Vec2& target) const;
 
-    float m_attackRange {3.f};
-    float m_movementSpeed {5.0f};
-};
-
+        std::unique_ptr<Entity::Weapon> m_weapon;
+        b2JointId m_weaponJoint;
+    };
+}
 
 #endif //MELEEENEMY_H

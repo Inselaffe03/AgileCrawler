@@ -2,7 +2,8 @@
 #include "InventoryManager.h"
 
 
-Inventory::Inventory(const int size, const int rowLength, const INVENTORY_TYPES type) : size(size), rowLength(rowLength), type(type)
+Inventory::Inventory(const int size, const int rowLength, const INVENTORY_TYPES type) : size(size),
+    rowLength(rowLength), type(type)
 {
     slots.reserve(size); // Reserve space for the slots
     for (int i = 0; i < size; ++i)
@@ -84,15 +85,36 @@ bool Inventory::isAnySlotDragging() const
 }
 
 //Drawing the slots (inventory + items)
-void Inventory::drawSlots(sf::RenderWindow& window, sf::Event& event, const int leftPos, const int topPos)
+void Inventory::drawSlots(sf::RenderWindow& window, sf::Event& event, const int windowHeight, const int windowWidth)
 {
-    const int slotSize { 50 };
     float xOffset { 0 }; //Offset for next slot
     float yOffset { 0 }; //Offset for next row
+    int leftPos { 0 }; //Start coordinate for x-axis
+    int topPos { ((windowHeight) - (size / rowLength) * slotSize) / 2 }; //Start coordinate for y-axis
+
+    if (type == INVENTORY_TYPES::HOTBAR)
+    {
+        topPos = windowHeight - slotSize;
+    }
+    if (InventoryManager::getAllInventories().size() == 3)
+    {
+        if (type == INVENTORY_TYPES::PLAYER_INVENTORY)
+        {
+            leftPos = (windowWidth - rowLength * slotSize) / 4;
+        }
+        else if (type == INVENTORY_TYPES::OTHER)
+        {
+            leftPos = ((windowWidth - rowLength * slotSize) / 4) * 3;
+        }
+    }
+    else
+    {
+        leftPos = (windowWidth - rowLength * slotSize) / 2;
+    }
 
     sf::RectangleShape inventoryBorder;
-    inventoryBorder.setSize(sf::Vector2f(rowLength * slotSize + 20, size / rowLength * slotSize + 20));
-    inventoryBorder.setPosition(leftPos - 10, topPos - 10);
+    inventoryBorder.setSize(sf::Vector2f(rowLength * slotSize + 30, size / rowLength * slotSize + 30));
+    inventoryBorder.setPosition(leftPos - 15, topPos - 15);
     inventoryBorder.setFillColor(sf::Color::White);
     inventoryBorder.setOutlineThickness(2.f);
     inventoryBorder.setOutlineColor(sf::Color::White);

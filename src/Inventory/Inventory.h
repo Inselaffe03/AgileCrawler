@@ -7,7 +7,8 @@
 
 class Slot; // TODO Wieso muss man das hier angeben obwohls importiert ist?
 
-enum INVENTORY_TYPES {
+enum INVENTORY_TYPES
+{
     HOTBAR,
     PLAYER_INVENTORY,
     OTHER,
@@ -19,6 +20,7 @@ protected:
     int rowLength;
     INVENTORY_TYPES type; // Type of the inventory. Used for positioning
     std::vector<Slot> slots;
+    int slotSize { 50 };
 
 public:
     const int size;
@@ -29,7 +31,7 @@ public:
 
     ~Inventory();
 
-    void drawSlots(sf::RenderWindow& window, sf::Event& event, int leftPos, int topPos);
+    void drawSlots(sf::RenderWindow& window, sf::Event& event, int windowHeight, int windowWidth);
 
     int getSlotIndex(const Slot& slot) const;
 

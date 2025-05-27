@@ -33,7 +33,7 @@ void Settings::loadDefaultKeys()
     moveLeftKey = static_cast<int>(sf::Keyboard::A);
     moveBackwardKey = static_cast<int>(sf::Keyboard::S);
     moveRightKey = static_cast<int>(sf::Keyboard::D);
-    jumpKey = static_cast<int>(sf::Keyboard::Space);
+    attackKey = static_cast<int>(sf::Keyboard::Space);
     inventoryKey = static_cast<int>(sf::Keyboard::E);
 }
 
@@ -64,7 +64,7 @@ void Settings::load()
         else if (key == "moveLeftKey") moveLeftKey = std::stoi(value);
         else if (key == "moveBackwardKey") moveBackwardKey = std::stoi(value);
         else if (key == "moveRightKey") moveRightKey = std::stoi(value);
-        else if (key == "jumpKey") jumpKey = std::stoi(value);
+        else if (key == "attackKey") attackKey = std::stoi(value);
         else if (key == "inventoryKey") inventoryKey = std::stoi(value);
     }
 }
@@ -83,6 +83,6 @@ void Settings::save() const
     file << "moveLeftKey = " << moveLeftKey << "\n";
     file << "moveBackwardKey = " << moveBackwardKey << "\n";
     file << "moveRightKey = " << moveRightKey << "\n";
-    file << "jumpKey = " << jumpKey << "\n";
+    file << "attackKey = " << attackKey << "\n";
     file << "inventoryKey = " << inventoryKey << "\n";
 }

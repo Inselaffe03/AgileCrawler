@@ -46,6 +46,7 @@ enum class AppState
  */
 int main()
 {
+    std::vector<std::unique_ptr<Enemy>> enemies;
     std::vector<Experience> experiences;
     // Create SFML window and initialize ImGui-SFML
     sf::RenderWindow m_Window(
@@ -246,13 +247,15 @@ int main()
                 InputHandler::Instance()->bindKey(Settings::get().moveRightKey);
                 InputHandler::Instance()->bindKey(Settings::get().moveLeftKey);
                 InputHandler::Instance()->bindKey(Settings::get().moveBackwardKey);
+                InputHandler::Instance()->bindKey(Settings::get().attackKey);
 
                 //creating a MovingItem a la manzke
                 Player player = Player(100, 100, 0);
                 player.Spawn(m_WorldId, {rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM});
 
-                meleeEnemy meleeEnemy{"../../assets/testsprite_player.png", 0, 0, 82, 34, 1.5f, 10, 100, 100};
-                meleeEnemy.Spawn(m_WorldId, {rand() % 640 / 30.0f, rand() % 480 / 30.0f});
+                auto enemy1 = std::make_unique<meleeEnemy>("../../assets/testsprite_player.png", 0, 0, 82, 34, 1.5f, 10, 100, 100);
+                enemy1->Spawn(m_WorldId, {rand() % 640 / 30.0f, rand() % 480 / 30.0f});
+                enemies.push_back(std::move(enemy1));
 
                 //creating an Inventory
                 PlayerInventory inventory(10, 5);
@@ -321,16 +324,30 @@ int main()
                     {
                         player.setLinearVelocity({0, player.getLinearVelocity().y});
                     }
+
+                    if (InputHandler::Instance()->keyPress(Settings::get().attackKey))
+                    {
+                        for (auto& enemy : enemies)
+                        {
+
+                        }
+                        std::cout << "attack" << std::endl;
+                    }
+
                     // Rotation
                     mousePosition = InputHandler::Instance()->getMousePosition(m_Window);
 
                     ImGui::Begin("Hello, world!");
                     ImGui::Begin("Hello, world!", nullptr, ImGuiWindowFlags_None);
+
                     if (ImGui::Button("Attack Enemy"))
                     {
-                        // When button is clicked, damage the enemy
-                        meleeEnemy.setCurrentHp(meleeEnemy.getCurrentHp() - 10);
-                        std::cout << "Enemy HP: " << meleeEnemy.getCurrentHp() << std::endl;
+                        // When button is clicked, damage the enemies
+                        for (auto& enemy : enemies)
+                        {
+                            enemy->setCurrentHp(enemy->getCurrentHp() - 10);
+                            std::cout << "Enemy HP: " << enemy->getCurrentHp() << std::endl;
+                        }
                     }
 
                     if (ImGui::Button("Load Room"))
@@ -352,18 +369,27 @@ int main()
                     }
 
                     // Display enemy health
-                    ImGui::Text("Enemy Health: %d/%d", meleeEnemy.getCurrentHp(), meleeEnemy.getMaxHp());
-                    ImGui::End();
-
-                    ImGui::End();
-
-                    if (meleeEnemy.getCurrentHp() <= 0)
+                    for (auto& enemy : enemies)
                     {
-                        if (meleeEnemy.bm_isSpawned)
+                        ImGui::Text("Enemy Health: %d/%d", enemy->getCurrentHp(), enemy->getMaxHp());
+                    }
+                    ImGui::End();
+
+                    ImGui::End();
+
+                    for (int i = enemies.size() - 1; i >= 0; --i)
+                    {
+                        auto& enemy = enemies[i];
+
+                        if (enemy->getCurrentHp() <= 0)
                         {
-                            b2Vec2 tmpVec = meleeEnemy.getPosition();
-                            meleeEnemy.Despawn();
-                            meleeEnemy.drop(experiences, tmpVec);
+                            if (enemy->bm_isSpawned)
+                            {
+                                b2Vec2 tmpVec = enemy->getPosition();
+                                enemy->Despawn();
+                                enemy->drop(experiences, tmpVec);
+                                enemies.erase(enemies.begin() + i);
+                            }
                         }
                     }
 
@@ -386,10 +412,16 @@ int main()
                     float rotation = atan2(relativePos.y, relativePos.x);
                     player.setRotation(b2MakeRot(rotation - PI / 2));
 
-                    if (meleeEnemy.getCurrentHp() > 0)
+                    for (auto& enemy : enemies)
                     {
-                        meleeEnemy.update(player);
-                        meleeEnemy.updateRot(player.getPosition());
+                        if (enemy->getCurrentHp() > 0)
+                        {
+                            if (auto melee = dynamic_cast<meleeEnemy*>(enemy.get()))
+                            {
+                                melee->update(player);
+                                melee->updateRot(player.getPosition());
+                            }
+                        }
                     }
 
                     InputHandler::Instance()->update();
@@ -403,8 +435,13 @@ int main()
                     }
                     player.render(m_Window);
 
-                    if (meleeEnemy.getCurrentHp() > 0)
-                        meleeEnemy.render(m_Window);
+                    for (auto& enemy : enemies)
+                    {
+                        if (enemy->getCurrentHp() > 0)
+                        {
+                            enemy->render(m_Window);
+                        }
+                    }
 
                     for (auto& exp : experiences)
                     {

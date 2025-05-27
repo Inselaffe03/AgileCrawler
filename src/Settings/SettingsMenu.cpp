@@ -13,7 +13,7 @@ SettingsMenu::SettingsMenu(sf::RenderWindow& window) : m_window(window), m_shoul
     { "Strafe Left", &settings.moveLeftKey, 1 },
     { "Walk Backwards", &settings.moveBackwardKey, 2 },
     { "Strafe Right", &settings.moveRightKey, 3 },
-    { "Jump", &settings.jumpKey, 4 },
+    { "Attack", &settings.attackKey, 4 },
     { "Open Inventory", &settings.inventoryKey, 5 },
     };
 }

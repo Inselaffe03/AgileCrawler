@@ -29,7 +29,7 @@ public:
     int moveLeftKey{};
     int moveBackwardKey{};
     int moveRightKey{};
-    int jumpKey{};
+    int attackKey{};
     int inventoryKey{};
 
     /**

@@ -54,6 +54,10 @@ void PlayerInventory::drawSlots(sf::RenderWindow& window, sf::Event& event, int 
     label.setPosition(xStart - 10, yStart + (size / rowLength) * slotSize);
 
     window.draw(label);
+    if (event.type == sf::Event::Resized) {
+        sf::FloatRect visibleArea(0, 0, event.size.width, event.size.height);
+        window.setView(sf::View(visibleArea));
+    }
 }
 
 void PlayerInventory::addGold(int amount)

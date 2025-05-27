@@ -121,6 +121,8 @@ void StartMenu::processEvents() {
             }
         }
         if (evt.type == sf::Event::Resized) {
+            loadAssets();
+            setupButtons();
             updateView();
         }
     }

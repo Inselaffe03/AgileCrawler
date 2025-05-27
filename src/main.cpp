@@ -58,24 +58,8 @@ int main()
     m_Window.setFramerateLimit(FPS);
     ImGui::SFML::Init(m_Window);
 
-    // Assets Loading for Background
 
-    sf::Texture backgroundTexture;
-    sf::Texture foreroundTexture;
 
-    if (!backgroundTexture.loadFromFile("../../assets/Background.jpg"))
-    {
-        std::cerr << "Fehler beim Laden des Hintergrundbildes!" << std::endl;
-    }
-    if (!foreroundTexture.loadFromFile("../../assets/Wall_Background.png"))
-    {
-        std::cerr << "Fehler beim Laden des Vordergrundbildes!" << std::endl;
-    }
-
-    sf::Sprite backgroundSprite;
-    sf::Sprite foregroundSprite;
-    backgroundSprite.setTexture(backgroundTexture);
-    foregroundSprite.setTexture(foreroundTexture);
 
     AppState m_State = AppState::Menu;
 
@@ -162,6 +146,7 @@ int main()
                 worldDef.gravity = b2Vec2 { 0, 0 };
                 worldDef.enableSleep = false;
                 b2WorldId m_WorldId { b2CreateWorld(&worldDef) };
+
 
                 //creating the default room
                 Room room(m_WorldId);
@@ -276,6 +261,8 @@ int main()
                 inventory.getSlot(1).setAmount(2);
                 inventory.getSlot(2).setItem(item3);
                 inventory.getSlot(2).setAmount(3);
+
+
 
 
                 sf::Vector2i mousePosition;
@@ -426,7 +413,17 @@ int main()
                     for (auto& exp: experiences)
                     {
                         exp.render(m_Window);
+
                     }
+
+                    sf::Texture testTexture;
+                    if (testTexture.loadFromFile("../../assets/Expierence_Points.png")) {
+                        sf::Sprite testSprite;
+                        testSprite.setTexture(testTexture);
+                        m_Window.draw(testSprite);
+                    }
+
+
 
                     if (inventoryVisible)
                     {

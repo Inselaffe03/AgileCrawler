@@ -79,6 +79,9 @@ b2Vec2 StaticEntity::getPositionStart() const
 
 void StaticEntity::render(sf::RenderWindow& window)
 {
+
+    m_sprite.setTexture(m_texture);
     m_sprite.setPosition(getPosition().x * PPM, getPosition().y * PPM);
     window.draw(m_sprite);
+
 }

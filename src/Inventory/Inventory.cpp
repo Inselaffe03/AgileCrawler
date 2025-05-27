@@ -1,13 +1,21 @@
 #include "Inventory.h"
+#include "InventoryManager.h"
 
 
-Inventory::Inventory(const int size, const int rowLength) : size(size), rowLength(rowLength)
+Inventory::Inventory(const int size, const int rowLength, const INVENTORY_TYPES type) : size(size), rowLength(rowLength), type(type)
 {
     slots.reserve(size); // Reserve space for the slots
     for (int i = 0; i < size; ++i)
     {
         slots.emplace_back(*this); // Create Slots that have a reference to the Inventory
     }
+    InventoryManager::addOrSetInventory(this, type); // Add the inventory to the InventoryManager
+}
+
+Inventory::~Inventory()
+{
+    std::cout << "dest" << std::endl;
+    InventoryManager::removeInventory(type);
 }
 
 //Accessing a specific slot

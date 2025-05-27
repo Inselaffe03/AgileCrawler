@@ -1,5 +1,7 @@
 #include "Slot.h"
 
+#include "InventoryManager.h"
+
 void Slot::setItem(const Item& item)
 {
     //Set the item in the slot
@@ -129,6 +131,14 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
 
                         //Adjust: Need to check which inventory belongs to which slot --> Sprint 2
                         Inventory::moveSlot(inventory, startSlot, inventory, targetSlot);
+
+                        auto allInventories = InventoryManager::getAllInventories();
+                        for (const auto& [type, inv] : allInventories)
+                        {
+                            std::cout << "Inv" << type << " has " << inv->size << " slots." << std::endl;
+                        }
+
+
                         break;
                     }
                 }

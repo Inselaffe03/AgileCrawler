@@ -255,8 +255,13 @@ int main()
                 meleeEnemy.Spawn(m_WorldId, {rand() % 640 / 30.0f, rand() % 480 / 30.0f});
 
                 //creating an Inventory
-                PlayerInventory inventory(10, 5);
+                Inventory hotbar(5, 1, INVENTORY_TYPES::HOTBAR);
+
+                PlayerInventory inventory(10, 5, INVENTORY_TYPES::PLAYER_INVENTORY);
                 bool inventoryVisible = false;
+
+                //Example Data
+                //Inventory exampleChest(15, 5, INVENTORY_TYPES::OTHER);
 
                 //Test Item for the inventory
                 ExampleItem item1 {1, "item1"};

@@ -91,7 +91,7 @@ namespace Entity
 
         /// render the object to the window
         /// \param window the window, the object is drawn to
-        void render(sf::RenderWindow &window);
+        virtual void render(sf::RenderWindow &window);
 
         /// ostream
         friend std::ostream &operator<<(std::ostream &os, MovableEntity const &d);

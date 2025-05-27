@@ -109,6 +109,13 @@ void StartMenu::processEvents() {
         if (evt.type == sf::Event::Resized) {
             sf::FloatRect visibleArea(0, 0, evt.size.width, evt.size.height);
             m_window.setView(sf::View(visibleArea));
+            float targetWidth = evt.size.width * 0.75f;
+            float targetHeight = evt.size.height;
+            sf::Vector2u textureSize = m_backgroundSprite.getTexture()->getSize();
+            float scaleX = targetWidth / textureSize.x;
+            float scaleY = targetHeight / textureSize.y;
+            m_backgroundSprite.setScale(scaleX, scaleY);
+            m_backgroundSprite.setPosition(0.f, 0.f);
         }
     }
 }

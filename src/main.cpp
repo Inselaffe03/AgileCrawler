@@ -246,7 +246,7 @@ int main()
                 "../../assets/testsprite_player.png", 0, 0, 82, 34, 1.5f, 10, 100, 100, 100, 3.5f, 2.5f
                 };
                 meleeEnemy.Spawn(m_WorldId, { rand() % 640 / 30.0f, rand() % 480 / 30.0f });
-
+                meleeEnemy.equipWeapon(m_WorldId);
                 //creating an Inventory
                 PlayerInventory inventory(10, 5);
                 bool inventoryVisible = false;
@@ -385,8 +385,9 @@ int main()
 
                     if (meleeEnemy.getCurrentHp() > 0)
                     {
-                        meleeEnemy.update(player);
+                        meleeEnemy.update();
                         meleeEnemy.updateRot(player.getPosition());
+                        meleeEnemy.doAttack(player);
                     }
 
                     InputHandler::Instance()->update();
@@ -452,10 +453,7 @@ int main()
                             {
                                 if (otherEntity == &(*it))
                                 {
-                                    std::cout << "Experience collected!\nPlayer has:" << std::endl;
-
                                     player.addExp(it->getExp());
-                                    std::cout << "Player XP: " << player.getExp() << std::endl;
                                     // Create fading text
                                     fadingTexts.emplace_back(
                                         std::to_string(it->getExp()),
@@ -469,7 +467,6 @@ int main()
                             }
                         }
                     }
-                    // Render the text for collected experience
                     for (auto& text : fadingTexts) {
                         text.render(m_Window);
                     }

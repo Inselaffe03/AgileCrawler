@@ -35,7 +35,7 @@ namespace Entity::Enemy
 
         void drop(std::vector<Experience>& experiences, b2Vec2 startPos);
 
-        virtual void doAttack() = 0;
+        virtual void doAttack(Player& player) = 0;
         virtual void move(const b2Vec2& target) = 0;
 
         /*get and setter*/

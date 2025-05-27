@@ -192,15 +192,18 @@ std::vector<Room> readRoomData(const char* fileName, b2WorldId myWorldId) {
   std::vector<int> lineData;
   std::string temp;
   int layout[ROOM_HEIGHT][ROOM_WIDTH];
+  int parse {0};
 
   try {
     std::ifstream FileReader(fileName);
 
     if (!FileReader) {
+      std::cerr << "Failed to open file: " << fileName << std::endl;
+      perror("C++ error");
       throw 404;
     }
 
-    while (getline (FileReader, temp)) {
+    while (getline(FileReader, temp)) {
       std::stringstream ss(temp);
       int temp2;
       while (ss >> temp2) {
@@ -209,12 +212,22 @@ std::vector<Room> readRoomData(const char* fileName, b2WorldId myWorldId) {
     }
     FileReader.close();
 
-    for (int i {0}; i < lineData.size(); i += 651) {
-      for (int y {0}; y < ROOM_HEIGHT; y ++) {
-        for (int x {0}; x < ROOM_WIDTH; x ++) {
-          layout[y][x] = lineData[i];
-        }
+    const int roomTileNumber = ROOM_HEIGHT * ROOM_WIDTH;
+    /*for (int a {0}; a < lineData.size(); a++) {
+      if (a%31 == 0) {
+        std::cout << std::endl;
       }
+      std::cout << lineData[a] << " ";
+    }*/
+    std::cout << "heheheha" << std::endl;
+    for (int i {0}; i < lineData.size(); i+=roomTileNumber) {
+      for (int y {0}; y < ROOM_HEIGHT; y++) {
+        for (int x {0}; x < ROOM_WIDTH; x++) {
+          layout[y][x] = lineData[parse++];
+          std::cout << layout[y][x] << " ";
+        } std::cout << std::endl;
+      }
+      std::cout << "This is what goes into the room." << std::endl;
       Room input {myWorldId, layout};
       returnVector.push_back(input);
     }
@@ -222,5 +235,5 @@ std::vector<Room> readRoomData(const char* fileName, b2WorldId myWorldId) {
     std::cout << "Error " << e << ": File does not exist.\n";
   }
 
-
+  return returnVector;
 }

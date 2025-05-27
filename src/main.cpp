@@ -194,7 +194,10 @@ int main()
                 };
                 Room customRoom{m_WorldId, layout};
 
-                //
+                //Reading a list of rooms from a file and saving them in a vector
+                std::vector<Room> room_list = readRoomData("../../assets/rooms/roomlist.txt", m_WorldId);
+
+                //Choosing the current room
                 Room currentRoom{customRoom};
 
                 // Calculate physics scaling

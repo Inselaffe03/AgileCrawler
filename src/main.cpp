@@ -416,6 +416,7 @@ int main()
                     }
                     if (inventoryVisible)
                     {
+                        inventory.updateView(m_Window);
                         inventory.drawSlots(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                     }
                     //render imgui

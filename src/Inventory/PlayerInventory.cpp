@@ -1,5 +1,4 @@
 #include "PlayerInventory.h"
-
 //Derived from Inventory.
 //Additional functionality:
 
@@ -55,8 +54,7 @@ void PlayerInventory::drawSlots(sf::RenderWindow& window, sf::Event& event, int 
 
     window.draw(label);
     if (event.type == sf::Event::Resized) {
-        sf::FloatRect visibleArea(0, 0, event.size.width, event.size.height);
-        window.setView(sf::View(visibleArea));
+        updateView(window);
     }
 }
 
@@ -68,4 +66,9 @@ void PlayerInventory::addGold(int amount)
 int PlayerInventory::getGold() const
 {
     return gold;
+}
+
+void PlayerInventory::updateView(sf::RenderWindow& window) {
+    sf::FloatRect visibleArea(0, 0, window.getSize().x, window.getSize().y);
+    window.setView(sf::View(visibleArea));
 }

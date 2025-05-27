@@ -128,6 +128,10 @@ int main()
                             m_Window.close();
                             b_Back = true;
                         }
+                        if (m_Event.type == sf::Event::Resized) {
+                            sf::FloatRect visibleArea(0, 0, m_Event.size.width, m_Event.size.height);
+                            m_Window.setView(sf::View(visibleArea));
+                        }
                     }
 
                     ImGui::SFML::Update(m_Window, m_CreditsClock.restart());

@@ -58,6 +58,8 @@ private:
     void processEvents();   ///< Poll and handle SFML events
     void updateStates();    ///< Update hover and click state
     void renderMenu();      ///< Draw menu to window
+private:
+    void updateView();      ///< Resizes Elements and View
 };
 
 #endif // STARTMENU_H

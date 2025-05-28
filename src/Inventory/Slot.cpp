@@ -19,8 +19,14 @@ void Slot::setItem(const Item& item)
 void Slot::setAmount(const int amount)
 {
     //Set the amount of the item in the slot
-    this->amount = amount;
-    //Check the amount cap here
+    if (amount <= this->item.maxStackSize)
+    {
+        this->amount = amount;
+    }
+    else
+    {
+        this->amount = this->item.maxStackSize;
+    }
 }
 
 Item Slot::getItem() const
@@ -121,28 +127,21 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
             if (isDragging)
             {
                 const int startSlot = inventory.getSlotIndex(*this);
-                for (int i = 0; i < inventory.size; ++i)
+                auto allInventories = InventoryManager::getAllInventories();
+                //Iterating over all open inventories to find the one the target Slot belongs to
+                for (const auto& [type, inv]: allInventories)
                 {
-                    inventory.getSlot(i).isDragging = false;
-                    if (inventory.getSlot(i).inventorySlot.getGlobalBounds().contains(
-                        static_cast<float>(mousePos.x), static_cast<float>(mousePos.y)))
+                    for (int i = 0; i < inv->size; ++i)
                     {
-                        const int targetSlot = inventory.getSlotIndex(inventory.getSlot(i));
-
-                        //Adjust: Need to check which inventory belongs to which slot --> Sprint 2
-                        Inventory::moveSlot(inventory, startSlot, inventory, targetSlot);
-
-                        auto allInventories = InventoryManager::getAllInventories();
-                        for (const auto& [type, inv] : allInventories)
+                        inv->getSlot(i).isDragging = false;
+                        if (inv->getSlot(i).inventorySlot.getGlobalBounds().contains(
+                            static_cast<float>(mousePos.x), static_cast<float>(mousePos.y)))
                         {
-                            std::cout << "Inv" << type << " has " << inv->size << " slots." << std::endl;
+                            Inventory::moveSlot(inventory, startSlot, *inv, i);
+                            break;
                         }
-
-
-                        break;
                     }
                 }
-                isDragging = false; // Reset dragging
             }
         }
     }

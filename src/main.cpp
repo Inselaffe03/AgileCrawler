@@ -256,13 +256,10 @@ int main()
                 meleeEnemy.Spawn(m_WorldId, { rand() % 640 / 30.0f, rand() % 480 / 30.0f });
 
                 //creating an Inventory
-                Inventory hotbar(5, 1, INVENTORY_TYPES::HOTBAR);
+                Inventory hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
 
                 PlayerInventory inventory(10, 5, INVENTORY_TYPES::PLAYER_INVENTORY);
                 bool inventoryVisible = false;
-
-                //Example Data
-                Inventory exampleChest(15, 5, INVENTORY_TYPES::OTHER);
 
                 //Test Item for the inventory
                 ExampleItem item1 { 1, "item1" };
@@ -274,6 +271,14 @@ int main()
                 inventory.getSlot(1).setAmount(2);
                 inventory.getSlot(2).setItem(item3);
                 inventory.getSlot(2).setAmount(3);
+
+                //Example Chest
+                //Create Inventory as not opened
+                Inventory exampleChest(15, 5, INVENTORY_TYPES::NOT_OPENED);
+                //Change to OTHER if opened
+                //InventoryManager::addOrSetInventory(&exampleChest, INVENTORY_TYPES::OTHER);
+                //Remove again if closed
+                //InventoryManager::removeInventory(INVENTORY_TYPES::OTHER);
 
 
                 sf::Vector2i mousePosition;
@@ -418,13 +423,9 @@ int main()
                     }
                     if (inventoryVisible)
                     {
-                        if (InventoryManager::getAllInventories().size() == 3)
-                        {
-                            exampleChest.drawSlots(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
-                        }
-                        inventory.drawSlots(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
-                        inventory.drawGold(m_Window, WINDOW_HEIGHT, WINDOW_WIDTH);
+                        InventoryManager::drawAllOpenInventories(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                     }
+
                     //render imgui
                     ImGui::SFML::Render(m_Window);
                     //display everything

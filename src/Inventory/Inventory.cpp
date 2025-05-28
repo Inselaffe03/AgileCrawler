@@ -2,21 +2,26 @@
 #include "InventoryManager.h"
 
 
-Inventory::Inventory(const int size, const int rowLength, const INVENTORY_TYPES type) : size(size),
-    rowLength(rowLength), type(type)
+Inventory::Inventory(const int size, const int rowLength, const INVENTORY_TYPES type) : rowLength(rowLength),
+    type(type), size(size)
 {
     slots.reserve(size); // Reserve space for the slots
     for (int i = 0; i < size; ++i)
     {
         slots.emplace_back(*this); // Create Slots that have a reference to the Inventory
     }
-    InventoryManager::addOrSetInventory(this, type); // Add the inventory to the InventoryManager
+    if (type != NOT_OPENED)
+    {
+        InventoryManager::addOrSetInventory(this, type); // Add the inventory to the currently open inventories
+    }
 }
 
 Inventory::~Inventory()
 {
-    std::cout << "dest" << std::endl;
-    InventoryManager::removeInventory(type);
+    if (type != NOT_OPENED) // Not opened inventories are not part of the InventoryManager and don't need to be removed
+    {
+        InventoryManager::removeInventory(type);
+    }
 }
 
 //Accessing a specific slot
@@ -84,7 +89,7 @@ bool Inventory::isAnySlotDragging() const
     return false;
 }
 
-//Drawing the slots (inventory + items)
+//Drawing the slots
 void Inventory::drawSlots(sf::RenderWindow& window, sf::Event& event, const int windowHeight, const int windowWidth)
 {
     float xOffset { 0 }; //Offset for next slot
@@ -131,6 +136,35 @@ void Inventory::drawSlots(sf::RenderWindow& window, sf::Event& event, const int 
             xOffset = 0;
         }
     }
+}
+
+void Inventory::drawItems(sf::RenderWindow& window, sf::Event& event, const int windowHeight, const int windowWidth)
+{
+    float xOffset { 0 }; //Offset for next slot
+    float yOffset { 0 }; //Offset for next row
+    int leftPos { 0 }; //Start coordinate for x-axis
+    int topPos { ((windowHeight) - (size / rowLength) * slotSize) / 2 }; //Start coordinate for y-axis
+
+    if (type == INVENTORY_TYPES::HOTBAR)
+    {
+        topPos = windowHeight - slotSize;
+    }
+    if (InventoryManager::getAllInventories().size() == 3)
+    {
+        if (type == INVENTORY_TYPES::PLAYER_INVENTORY)
+        {
+            leftPos = (windowWidth - rowLength * slotSize) / 4;
+        }
+        else if (type == INVENTORY_TYPES::OTHER)
+        {
+            leftPos = ((windowWidth - rowLength * slotSize) / 4) * 3;
+        }
+    }
+    else
+    {
+        leftPos = (windowWidth - rowLength * slotSize) / 2;
+    }
+
     xOffset = 0;
     yOffset = 0;
     for (int i { 0 }; i < size; i++)
@@ -144,6 +178,7 @@ void Inventory::drawSlots(sf::RenderWindow& window, sf::Event& event, const int 
         }
     }
 }
+
 
 //Get the index of a slot in the inventory by reference
 int Inventory::getSlotIndex(const Slot& slot) const

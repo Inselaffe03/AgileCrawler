@@ -12,6 +12,7 @@ enum INVENTORY_TYPES
     HOTBAR,
     PLAYER_INVENTORY,
     OTHER,
+    NOT_OPENED, //Used if chests already have a set inventory but are not yet opened
 };
 
 class Inventory
@@ -32,6 +33,8 @@ public:
     ~Inventory();
 
     void drawSlots(sf::RenderWindow& window, sf::Event& event, int windowHeight, int windowWidth);
+
+    void drawItems(sf::RenderWindow& window, sf::Event& event, int windowHeight, int windowWidth);
 
     int getSlotIndex(const Slot& slot) const;
 

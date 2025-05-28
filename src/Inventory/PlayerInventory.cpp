@@ -1,12 +1,6 @@
 #include "PlayerInventory.h"
-
 #include "InventoryManager.h"
 
-//Derived from Inventory.
-//Additional functionality:
-
-// - Hotbar
-// - Gold Counter
 void PlayerInventory::drawGold(sf::RenderWindow& window, const int windowHeight, const int windowWidth)
 {
     int leftPos { 0 }; //Start coordinate for x-axis

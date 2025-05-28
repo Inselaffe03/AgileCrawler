@@ -1,25 +1,27 @@
 #ifndef INVENTORYMANAGER_H
 #define INVENTORYMANAGER_H
 #include <map>
-#include <string>
-
 #include "Inventory.h"
 
 
 class Inventory;
 
-class InventoryManager {
+class InventoryManager
+{
 public:
-     static void addOrSetInventory(Inventory* inv, INVENTORY_TYPES); //Add new inventories or overwrite existing ones
+    static void addOrSetInventory(Inventory *inv, INVENTORY_TYPES); //Add new inventories or overwrite existing ones
 
-    static const std::map<INVENTORY_TYPES, Inventory*>& getAllInventories();
+    static const std::map<INVENTORY_TYPES, Inventory *>& getAllInventories();
 
-    static void removeInventory(const INVENTORY_TYPES type) {
+    static void removeInventory(const INVENTORY_TYPES type)
+    { //Functionality needs to stay here, else OpenInventories would need to be public
         OpenInventories.erase(type);
     }
 
+    static void drawAllOpenInventories(sf::RenderWindow& window, sf::Event& event, int windowHeight, int windowWidth);
+
 private:
-    static inline std::map<INVENTORY_TYPES , Inventory*> OpenInventories; //Inline --> will be defined later
+    static inline std::map<INVENTORY_TYPES, Inventory *> OpenInventories; //Inline --> will be defined later
 };
 
 

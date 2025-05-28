@@ -7,6 +7,7 @@
 
 #include "SFML/Graphics.hpp"
 #include "MovableEntity.h"
+#include "../staticEntities/Experience/FadingText.h"
 
 #define PLAYER_SIZE 20
 
@@ -20,6 +21,8 @@ namespace Entity
         Player(int _hp, int _hpMax, int _xp);
 
         ~Player() = default;
+
+        void damage(int damage, std::vector<FadingText>& fadingTexts);
 
         int getHp();
 

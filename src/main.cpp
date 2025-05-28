@@ -341,9 +341,14 @@ int main()
                         // When button is clicked, damage the enemies
                         for (auto& enemy : enemies)
                         {
-                            enemy->setCurrentHp(enemy->getCurrentHp() - 10);
+                            enemy->damage(10, fadingTexts);
                             std::cout << "Enemy HP: " << enemy->getCurrentHp() << std::endl;
                         }
+                    }
+
+                    if (ImGui::Button("Attack Player"))
+                    {
+                        player.damage(10, fadingTexts);
                     }
 
                     if (ImGui::Button("Load Room"))

@@ -36,7 +36,18 @@ namespace Entity::Enemy
         void drop(std::vector<Experience>& experiences, b2Vec2 startPos);
 
         virtual void doAttack(Player& player) = 0;
+
         virtual void move(const b2Vec2& target) = 0;
+
+        void damage(const int damage, std::vector<FadingText>& fadingTexts)
+        {
+            m_currentHp -= damage;
+            fadingTexts.emplace_back(
+                std::to_string(damage),
+                sf::Vector2f(getPosition().x * PPM, (getPosition().y * PPM) - m_sprite.getGlobalBounds().height),
+                sf::Color::Red
+            );
+        }
 
         /*get and setter*/
 

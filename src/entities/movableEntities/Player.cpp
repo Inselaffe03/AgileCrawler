@@ -7,6 +7,16 @@ Player::Player(int _hp, int _hpMax, int _xp) :
 
 }
 
+void Player::damage(const int damage, std::vector<FadingText>& fadingTexts)
+{
+    hp -= damage;
+    fadingTexts.emplace_back(
+        std::to_string(damage),
+        sf::Vector2f(getPosition().x * PPM, getPosition().y * PPM),
+        sf::Color::Red
+    );
+}
+
 int Player::getHp() {
     return hp;
 }

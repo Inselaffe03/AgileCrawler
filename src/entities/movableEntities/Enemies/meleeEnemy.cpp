@@ -98,3 +98,10 @@ void meleeEnemy::render(sf::RenderWindow& window)
     if (m_weapon)
         this->m_weapon->render(window);
 }
+
+void meleeEnemy::Despawn()
+{
+    MovableEntity::Despawn();
+    if (m_weapon)
+        m_weapon->Despawn();
+}

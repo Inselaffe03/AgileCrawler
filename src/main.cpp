@@ -289,6 +289,7 @@ int main()
                     }
                     ImGui::SFML::Update(m_Window, m_GameClock.restart());
 
+                    // Death Screen
                     if (player.getHp() <= 0)
                     {
                         int result = Player::renderDeathScreen(m_Window);
@@ -538,13 +539,14 @@ int main()
                 {
                     currentRoom.unload();
                 }
-                b2DestroyWorld(m_WorldId);
+
                 std::cout << "player: " << player.bm_isSpawned << std::endl;
                 player.Despawn();
 
-                // Return to menu if still open
-                if (m_Window.isOpen())
-                    m_State = AppState::Menu;
+                for (auto& enemy: enemies)
+                    enemy->Despawn();
+
+                b2DestroyWorld(m_WorldId);
                 break;
             }
             default:

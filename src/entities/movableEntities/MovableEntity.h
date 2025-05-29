@@ -47,7 +47,7 @@ namespace Entity
         void Spawn(b2WorldId worldId, b2Vec2 position);
 
         /// destroys the object and its childs
-        void Despawn();
+        virtual void Despawn();
 
         /// get position of the physics body
         /// \return position

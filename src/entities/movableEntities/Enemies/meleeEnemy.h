@@ -23,6 +23,7 @@ namespace Entity::Enemy
         void update() const;
         void render(sf::RenderWindow &window);
         void doAttack(Player& player) override;
+        void Despawn() override;
 
     private:
         void move(const b2Vec2& target) override;

@@ -1,6 +1,7 @@
 #ifndef INVENTORY_H
 #define INVENTORY_H
 #include <vector>
+#include <SFML/Graphics/RenderWindow.hpp>
 #include "../Inventory/Slot.h"
 
 class Slot; // TODO Wieso muss man das hier angeben obwohls importiert ist?

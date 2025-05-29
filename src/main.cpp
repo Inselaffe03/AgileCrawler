@@ -276,7 +276,7 @@ int main()
                 //Create Inventory as not opened
                 Inventory exampleChest(15, 5, INVENTORY_TYPES::NOT_OPENED);
                 //Change to OTHER if opened
-                InventoryManager::addOrSetInventory(&exampleChest, INVENTORY_TYPES::OTHER);
+                //InventoryManager::addOrSetInventory(&exampleChest, INVENTORY_TYPES::OTHER);
                 //Remove again if closed or call Destructor
                 //InventoryManager::removeInventory(INVENTORY_TYPES::OTHER);
 
@@ -421,9 +421,14 @@ int main()
                     {
                         exp.render(m_Window);
                     }
-                    if (inventoryVisible)
+                    if (inventoryVisible) //Draw all open inventories
                     {
                         InventoryManager::drawAllOpenInventories(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
+                    }
+                    else //Hotbar is always visible
+                    {
+                        hotbar.drawSlots(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
+                        hotbar.drawItems(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                     }
 
                     //render imgui

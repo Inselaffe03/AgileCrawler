@@ -101,7 +101,7 @@ void Inventory::drawSlots(sf::RenderWindow& window, sf::Event& event, const int 
     {
         topPos = windowHeight - slotSize;
     }
-    if (InventoryManager::getAllInventories().size() == 3)
+    if (InventoryManager::getAllInventories().size() == 3 && type != INVENTORY_TYPES::HOTBAR)
     {
         if (type == INVENTORY_TYPES::PLAYER_INVENTORY)
         {
@@ -149,7 +149,7 @@ void Inventory::drawItems(sf::RenderWindow& window, sf::Event& event, const int 
     {
         topPos = windowHeight - slotSize;
     }
-    if (InventoryManager::getAllInventories().size() == 3)
+    if (InventoryManager::getAllInventories().size() == 3 && type != INVENTORY_TYPES::HOTBAR)
     {
         if (type == INVENTORY_TYPES::PLAYER_INVENTORY)
         {

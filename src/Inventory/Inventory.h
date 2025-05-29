@@ -17,6 +17,8 @@ enum INVENTORY_TYPES
 
 class Inventory
 {
+    friend class InventoryManager; //Allows InventoryManager to change the Inventory type
+
 protected:
     int rowLength;
     INVENTORY_TYPES type; // Type of the inventory. Used for positioning

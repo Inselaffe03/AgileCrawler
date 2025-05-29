@@ -9,13 +9,13 @@ void InventoryManager::addOrSetInventory(Inventory *inv, const INVENTORY_TYPES t
         throw std::invalid_argument("Inventory Pointer shall not be null");
     }
     OpenInventories[type] = inv; // Add inventory if not exists, else overwrite the existing one
+    inv->type = type; // Set the type of the inventory
 }
 
 const std::map<INVENTORY_TYPES, Inventory *>& InventoryManager::getAllInventories()
 {
     return OpenInventories;
 }
-
 
 
 void InventoryManager::drawAllOpenInventories(sf::RenderWindow& window, sf::Event& event, const int windowHeight,

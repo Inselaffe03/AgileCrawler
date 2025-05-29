@@ -243,7 +243,7 @@ int main()
                 player.Spawn(m_WorldId, { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM });
 
                 Enemy::meleeEnemy meleeEnemy {
-                "../../assets/testsprite_player.png", 0, 0, 82, 34, 1.5f, 10, 100, 100, 100, 3.5f, 2.5f
+                "../../assets/Char_Barb_Sprite.png", 0, 0, 128, 128, 1.5f, 10, 100, 100, 100, 2.5f, 2.5f
                 };
                 meleeEnemy.Spawn(m_WorldId, { rand() % 640 / 30.0f, rand() % 480 / 30.0f });
                 meleeEnemy.equipWeapon(m_WorldId);

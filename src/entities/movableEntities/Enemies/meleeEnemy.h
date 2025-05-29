@@ -17,19 +17,25 @@ namespace Entity::Enemy
     {
     public:
         using Enemy::Enemy;
+
         ~meleeEnemy() = default;
 
         void equipWeapon(b2WorldId worldId);
+
         void update() const;
-        void render(sf::RenderWindow &window);
+
+        void render(sf::RenderWindow& window);
+
         void doAttack(Player& player) override;
 
     private:
         void move(const b2Vec2& target) override;
+
         bool inReach(const b2Vec2& target) const;
 
         std::unique_ptr<Entity::Weapon> m_weapon;
         b2JointId m_weaponJoint;
+        int m_frameCounter { 0 };
     };
 }
 

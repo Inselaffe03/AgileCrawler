@@ -1,4 +1,7 @@
 #include "Inventory.h"
+
+#include <iostream>
+
 #include "InventoryManager.h"
 
 
@@ -50,16 +53,16 @@ void Inventory::moveSlot(const Inventory& fromInventory, const int fromIndex, co
 
     if (targetSlot.getItem().id == currentSlot.getItem().id && targetSlot.getItem().id != 0)
     { //Checking if both items are the same type and stack them if possible
-        const int maxStack = currentSlot.getItem().maxStackSize;
-        const int totalAmount = targetSlot.getAmount() + currentSlot.getAmount();
+        const int maxStack { currentSlot.getItem().maxStackSize };
+        const int totalAmount { targetSlot.getAmount() + currentSlot.getAmount() };
         if (totalAmount <= maxStack)
-        {
+        { //Reset the old slot to empty
             targetSlot.setAmount(totalAmount);
             currentSlot.setAmount(0);
             currentSlot.setItem(Item {});
             return;
         }
-        // If the stack limit is surpassed
+        // If the stack limit is surpassed, split the items
         targetSlot.setAmount(maxStack);
         currentSlot.setAmount(totalAmount - maxStack);
         return;
@@ -89,25 +92,26 @@ bool Inventory::isAnySlotDragging() const
     return false;
 }
 
-//Drawing the slots
-void Inventory::drawSlots(sf::RenderWindow& window, sf::Event& event, const int windowHeight, const int windowWidth)
-{
-    float xOffset { 0 }; //Offset for next slot
-    float yOffset { 0 }; //Offset for next row
-    int leftPos { 0 }; //Start coordinate for x-axis
-    int topPos { ((windowHeight) - (size / rowLength) * slotSize) / 2 }; //Start coordinate for y-axis
 
-    if (type == INVENTORY_TYPES::HOTBAR)
+void Inventory::adjustInventoryPosition(const int windowHeight, const int windowWidth, float& xOffset, float& yOffset,
+                                        int& leftPos, int& topPos) const
+{
+    xOffset = { 0 };
+    yOffset = { 0 };
+    leftPos = { 0 };
+    topPos = { ((windowHeight) - (size / rowLength) * slotSize) / 2 };
+
+    if (type == HOTBAR)
     {
         topPos = windowHeight - slotSize;
     }
-    if (InventoryManager::getAllInventories().size() == 3 && type != INVENTORY_TYPES::HOTBAR)
+    if (InventoryManager::getAllInventories().size() == 3 && type != HOTBAR)
     {
-        if (type == INVENTORY_TYPES::PLAYER_INVENTORY)
+        if (type == PLAYER_INVENTORY)
         {
             leftPos = (windowWidth - rowLength * slotSize) / 4;
         }
-        else if (type == INVENTORY_TYPES::OTHER)
+        else if (type == OTHER)
         {
             leftPos = ((windowWidth - rowLength * slotSize) / 4) * 3;
         }
@@ -116,6 +120,16 @@ void Inventory::drawSlots(sf::RenderWindow& window, sf::Event& event, const int 
     {
         leftPos = (windowWidth - rowLength * slotSize) / 2;
     }
+}
+
+//Drawing the slots
+void Inventory::drawSlots(sf::RenderWindow& window, sf::Event& event, const int windowHeight, const int windowWidth)
+{
+    float xOffset;
+    float yOffset;
+    int leftPos;
+    int topPos;
+    adjustInventoryPosition(windowHeight, windowWidth, xOffset, yOffset, leftPos, topPos);
 
     sf::RectangleShape inventoryBorder;
     inventoryBorder.setSize(sf::Vector2f(rowLength * slotSize + 30, size / rowLength * slotSize + 30));
@@ -138,35 +152,15 @@ void Inventory::drawSlots(sf::RenderWindow& window, sf::Event& event, const int 
     }
 }
 
-void Inventory::drawItems(sf::RenderWindow& window, sf::Event& event, const int windowHeight, const int windowWidth)
+void Inventory::drawItems(sf::RenderWindow& window, const sf::Event& event, const int windowHeight,
+                          const int windowWidth)
 {
-    float xOffset { 0 }; //Offset for next slot
-    float yOffset { 0 }; //Offset for next row
-    int leftPos { 0 }; //Start coordinate for x-axis
-    int topPos { ((windowHeight) - (size / rowLength) * slotSize) / 2 }; //Start coordinate for y-axis
+    float xOffset;
+    float yOffset;
+    int leftPos;
+    int topPos;
+    adjustInventoryPosition(windowHeight, windowWidth, xOffset, yOffset, leftPos, topPos);
 
-    if (type == INVENTORY_TYPES::HOTBAR)
-    {
-        topPos = windowHeight - slotSize;
-    }
-    if (InventoryManager::getAllInventories().size() == 3 && type != INVENTORY_TYPES::HOTBAR)
-    {
-        if (type == INVENTORY_TYPES::PLAYER_INVENTORY)
-        {
-            leftPos = (windowWidth - rowLength * slotSize) / 4;
-        }
-        else if (type == INVENTORY_TYPES::OTHER)
-        {
-            leftPos = ((windowWidth - rowLength * slotSize) / 4) * 3;
-        }
-    }
-    else
-    {
-        leftPos = (windowWidth - rowLength * slotSize) / 2;
-    }
-
-    xOffset = 0;
-    yOffset = 0;
     for (int i { 0 }; i < size; i++)
     {
         slots[i].drawItem(leftPos + xOffset, topPos + yOffset, slotSize, window, event);

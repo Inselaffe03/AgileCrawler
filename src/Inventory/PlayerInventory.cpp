@@ -25,7 +25,7 @@ void PlayerInventory::drawGold(sf::RenderWindow& window, const int windowHeight,
     window.draw(label);
 }
 
-void PlayerInventory::addGold(int amount)
+void PlayerInventory::addGold(const int amount)
 {
     gold += amount;
 }

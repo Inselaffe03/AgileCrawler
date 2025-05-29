@@ -79,7 +79,7 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
             }
             else
             {
-                // Hoover-Effect after one second of hoovering over the item
+                // Hover-Effect after one second of hovering over the item
                 static sf::Clock hoverClock;
                 static const Slot *lastHoveredSlot { nullptr };
 
@@ -92,7 +92,7 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
                 if (hoverClock.getElapsedTime().asSeconds() > 1.0f)
                 {
                     //Drawing Item Info
-                    constexpr int hoverHeight = 40;
+                    constexpr int hoverHeight { 40 };
                     sf::RectangleShape hoverRect(sf::Vector2f(100, hoverHeight));
                     hoverRect.setFillColor(sf::Color(220, 220, 220, 220));
                     hoverRect.setOutlineThickness(1.f);

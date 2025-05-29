@@ -1,8 +1,6 @@
-// Inventory.h
 #ifndef INVENTORY_H
 #define INVENTORY_H
 #include <vector>
-#include <iostream>
 #include "../Inventory/Slot.h"
 
 class Slot; // TODO Wieso muss man das hier angeben obwohls importiert ist?
@@ -25,6 +23,9 @@ protected:
     std::vector<Slot> slots;
     int slotSize { 50 };
 
+    void adjustInventoryPosition(int windowHeight, int windowWidth, float& xOffset, float& yOffset, int& leftPos,
+                                 int& topPos) const;
+
 public:
     const int size;
 
@@ -36,7 +37,7 @@ public:
 
     void drawSlots(sf::RenderWindow& window, sf::Event& event, int windowHeight, int windowWidth);
 
-    void drawItems(sf::RenderWindow& window, sf::Event& event, int windowHeight, int windowWidth);
+    void drawItems(sf::RenderWindow& window, const sf::Event& event, int windowHeight, int windowWidth);
 
     int getSlotIndex(const Slot& slot) const;
 

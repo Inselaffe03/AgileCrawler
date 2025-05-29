@@ -47,7 +47,6 @@ enum class AppState
  * @brief Entry point of the AgileCrawler application.
  * @return Exit status code (0 for success).
  */
-
 int main()
 {
     // Create SFML window and initialize ImGui-SFML
@@ -57,8 +56,6 @@ int main()
     );
     m_Window.setFramerateLimit(FPS);
     ImGui::SFML::Init(m_Window);
-
-
 
 
     AppState m_State = AppState::Menu;
@@ -244,8 +241,9 @@ int main()
                 Player player = Player(100, 100, 0);
                 player.Spawn(m_WorldId, { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM });
 
-                auto enemy1 = std::make_unique<Enemy::meleeEnemy>("../../assets/testsprite_player.png", 0, 0, 82, 34, 1.5f, 10, 100, 100, 100, 3.5f, 2.5f);
-                enemy1->Spawn(m_WorldId, {rand() % 640 / 30.0f, rand() % 480 / 30.0f});
+                auto enemy1 = std::make_unique<Enemy::meleeEnemy>("../../assets/testsprite_player.png", 0, 0, 82, 34,
+                                                                  1.5f, 10, 100, 100, 100, 3.5f, 2.5f);
+                enemy1->Spawn(m_WorldId, { rand() % 640 / 30.0f, rand() % 480 / 30.0f });
                 enemy1->equipWeapon(m_WorldId);
                 enemies.push_back(std::move(enemy1));
 
@@ -265,14 +263,11 @@ int main()
                 inventory.getSlot(2).setAmount(3);
 
 
-
-
                 sf::Vector2i mousePosition;
 
                 while (m_Window.isOpen())
                 {
-
-                    float deltaTime {m_GameClock.restart().asSeconds()};
+                    float deltaTime { m_GameClock.restart().asSeconds() };
                     sf::Event event;
 
                     ImGui::SFML::ProcessEvent(event);
@@ -293,6 +288,23 @@ int main()
                         }
                     }
                     ImGui::SFML::Update(m_Window, m_GameClock.restart());
+
+                    if (player.getHp() <= 0)
+                    {
+                        int result = Player::renderDeathScreen(m_Window);
+                        if (result == 1)
+                        {
+                            m_State = AppState::Menu;
+                            break;
+                        }
+                        if (result == 2)
+                        {
+                            m_State = AppState::Game;
+                            break;
+                        }
+
+                        continue;
+                    }
 
                     // Up-Down Movement
                     if (InputHandler::Instance()->keyDown(Settings::get().moveForwardKey))
@@ -323,9 +335,8 @@ int main()
 
                     if (InputHandler::Instance()->keyPress(Settings::get().attackKey))
                     {
-                        for (auto& enemy : enemies)
+                        for (auto& enemy: enemies)
                         {
-
                         }
                         std::cout << "attack" << std::endl;
                     }
@@ -339,7 +350,7 @@ int main()
                     if (ImGui::Button("Attack Enemy"))
                     {
                         // When button is clicked, damage the enemies
-                        for (auto& enemy : enemies)
+                        for (auto& enemy: enemies)
                         {
                             enemy->damage(10, fadingTexts);
                             std::cout << "Enemy HP: " << enemy->getCurrentHp() << std::endl;
@@ -349,6 +360,7 @@ int main()
                     if (ImGui::Button("Attack Player"))
                     {
                         player.damage(10, fadingTexts);
+                        std::cout << "Player HP: " << player.getHp() << std::endl;
                     }
 
                     if (ImGui::Button("Load Room"))
@@ -370,7 +382,7 @@ int main()
                     }
 
                     // Display enemy health
-                    for (auto& enemy : enemies)
+                    for (auto& enemy: enemies)
                     {
                         ImGui::Text("Enemy Health: %d/%d", enemy->getCurrentHp(), enemy->getMaxHp());
                     }
@@ -413,22 +425,26 @@ int main()
                     float rotation = atan2(relativePos.y, relativePos.x);
                     player.setRotation(b2MakeRot(rotation - PI / 2));
 
-                        for (auto& enemy : enemies)
+                    for (auto& enemy: enemies)
+                    {
+                        if (enemy->getCurrentHp() > 0)
                         {
-                            if (enemy->getCurrentHp() > 0)
-                            {
-                                enemy->update();
-                                enemy->updateRot(player.getPosition());
-                                enemy->doAttack(player);
-                            }
+                            enemy->update();
+                            enemy->updateRot(player.getPosition());
+                            enemy->doAttack(player);
                         }
+                    }
 
                     InputHandler::Instance()->update();
 
-                    for (auto it = fadingTexts.begin(); it != fadingTexts.end();) {
-                        if (!it->update(deltaTime)) {
+                    for (auto it = fadingTexts.begin(); it != fadingTexts.end();)
+                    {
+                        if (!it->update(deltaTime))
+                        {
                             it = fadingTexts.erase(it);
-                        } else {
+                        }
+                        else
+                        {
                             ++it;
                         }
                     }
@@ -441,7 +457,7 @@ int main()
                     }
                     player.render(m_Window);
 
-                    for (auto& enemy : enemies)
+                    for (auto& enemy: enemies)
                     {
                         if (enemy->getCurrentHp() > 0)
                         {
@@ -452,16 +468,15 @@ int main()
                     for (auto& exp: experiences)
                     {
                         exp.render(m_Window);
-
                     }
 
                     sf::Texture testTexture;
-                    if (testTexture.loadFromFile("../../assets/Expierence_Points.png")) {
+                    if (testTexture.loadFromFile("../../assets/Expierence_Points.png"))
+                    {
                         sf::Sprite testSprite;
                         testSprite.setTexture(testTexture);
                         m_Window.draw(testSprite);
                     }
-
 
 
                     if (inventoryVisible)
@@ -505,7 +520,8 @@ int main()
                             }
                         }
                     }
-                    for (auto& text : fadingTexts) {
+                    for (auto& text: fadingTexts)
+                    {
                         text.render(m_Window);
                     }
                     //render imgui

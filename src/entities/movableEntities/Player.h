@@ -33,6 +33,14 @@ namespace Entity
         void setHpMax(int _hpMax);
         void addExp(int _exp);
         int getExp() const { return m_xpAmount; }
+
+        /**
+         * Renders the Game Over screen.
+         *
+         * @param window SFML render window.
+         * @return 0 = no action, 1 = main menu, 2 = respawn.
+         */
+        static int renderDeathScreen(sf::RenderWindow &window);
     };
 }
 

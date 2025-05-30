@@ -27,6 +27,7 @@
 #include "InputHandler.h"
 #include "entities/movableEntities/Enemies/meleeEnemy.h"
 #include "Room.h"
+#include "entities/movableEntities/Projectile/Projectile.h"
 #include "Inventory/PlayerInventory.h"
 #include "Items/Item.h"
 #include "Inventory/Inventory.h"
@@ -246,6 +247,7 @@ int main()
                 InputHandler::Instance()->bindKey(Settings::get().moveRightKey);
                 InputHandler::Instance()->bindKey(Settings::get().moveLeftKey);
                 InputHandler::Instance()->bindKey(Settings::get().moveBackwardKey);
+                InputHandler::Instance()->bindKey(Settings::get().jumpKey);
 
                 //creating a MovingItem a la manzke
                 Player player = Player(100, 100, 0);
@@ -295,9 +297,28 @@ int main()
                     }
                     ImGui::SFML::Update(m_Window, m_GameClock.restart());
 
+
+                    b2Vec2 projectileVelocity{10.0f, 0.0f};
+                    Projectile projectile{"../../assets/Arrow_Sprite.png", 0, 0, 82, 34, 1.5f, projectileVelocity, 5.0f, 10};
+                    projectile.Spawn(m_WorldId, player.getPosition()+ b2Vec2{2.0f, 2.0f});
+
+                    //Test für Projectile
+                    if (InputHandler::Instance()->keyDown(Settings::get().jumpKey))
+                    {
+                        std::cout << "Arrow" << std::endl;
+
+                        b2Vec2 projectileVelocity{10.0f, 0.0f};
+                        Projectile projectile{"../../assets/Arrow_Sprite.png", 0, 0, 82, 34, 1.5f, projectileVelocity, 5.0f, 10};
+                        projectile.Spawn(m_WorldId, player.getPosition()+ b2Vec2{2.0f, 2.0f});
+                        projectile.update(1.0f / FPS);
+
+
+                    }
+
                     // Up-Down Movement
                     if (InputHandler::Instance()->keyDown(Settings::get().moveForwardKey))
                     {
+
                         player.setLinearVelocity({player.getLinearVelocity().x, -PLAYER_SPEED});
                     }
                     else if (InputHandler::Instance()->keyDown(Settings::get().moveBackwardKey))
@@ -403,6 +424,8 @@ int main()
                     }
                     player.render(m_Window);
 
+
+
                     if (meleeEnemy.getCurrentHp() > 0)
                         meleeEnemy.render(m_Window);
 
@@ -410,6 +433,12 @@ int main()
                     {
                         exp.render(m_Window);
                     }
+
+                    projectile.update(1.0f / FPS);
+
+                    projectile.render(m_Window);
+
+
                     if (inventoryVisible)
                     {
                         inventory.drawSlots(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);

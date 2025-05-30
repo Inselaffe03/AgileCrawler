@@ -196,7 +196,7 @@ int main()
                 std::vector<Room> room_list = readRoomData("../../assets/rooms/roomlist.txt", m_WorldId);
 
                 //Choosing the current room
-                Room currentRoom{customRoom};
+                Room currentRoom{room_list[1]};
 
                 // Calculate physics scaling
                 const float m_WidthBox2D = WINDOW_WIDTH / PPM;

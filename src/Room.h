@@ -36,6 +36,7 @@ public:
     const int room_height {ROOM_HEIGHT};
     Room(b2WorldId myWorldId);
     Room(b2WorldId myWorldId, int layout[ROOM_HEIGHT][ROOM_WIDTH]);
+    Room(const Room& copy);
     ~Room();
     void render(sf::RenderWindow &window, int offsetX, int offsetY);
     void load(int offsetX, int offsetY);

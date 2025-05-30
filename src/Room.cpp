@@ -64,6 +64,16 @@ Room::Room(b2WorldId myWorldId, int layout[ROOM_HEIGHT][ROOM_WIDTH]) : worldId {
   loadSprites();
 }
 
+Room::Room(const Room& copy) {
+  worldId = copy.worldId;
+  for (int y {0}; y < room_height; y++) {
+    for (int x {0}; x < room_width; x++) {
+      room_layout[y][x] = copy.room_layout[y][x];
+    }
+  }
+  loadSprites();
+}
+
 Room::~Room() {
   unload();
 }

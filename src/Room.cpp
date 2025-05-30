@@ -52,22 +52,7 @@ Room::Room(b2WorldId myWorldId) : room_layout {
   {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
 }, worldId {myWorldId}
 {
-  if(!wall_texture.loadFromFile("../../assets/temporary-wall.png"))
-    throw std::runtime_error("Failed to load temporary-wall.png");
-
-  if(!floor_texture.loadFromFile("../../assets/temporary-floor.png"))
-    throw std::runtime_error("Failed to load temporary-floor.png");
-
-  if(!door_texture.loadFromFile("../../assets/temporary-door.png"))
-    throw std::runtime_error("Failed to load temporary-door.png");
-
-  if(!rock_texture.loadFromFile("../../assets/temporary-rock.png"))
-    throw std::runtime_error("Failed to load temporary-rock.png");
-
-  wall_sprite.setTexture(wall_texture);
-  floor_sprite.setTexture(floor_texture);
-  door_sprite.setTexture(door_texture);
-  rock_sprite.setTexture(rock_texture);
+  loadSprites();
 }
 
 Room::Room(b2WorldId myWorldId, int layout[ROOM_HEIGHT][ROOM_WIDTH]) : worldId {myWorldId} {
@@ -76,22 +61,7 @@ Room::Room(b2WorldId myWorldId, int layout[ROOM_HEIGHT][ROOM_WIDTH]) : worldId {
       room_layout[y][x] = layout[y][x];
     }
   }
-  if(!wall_texture.loadFromFile("../../assets/temporary-wall.png"))
-    throw std::runtime_error("Failed to load temporary-wall.png");
-
-  if(!floor_texture.loadFromFile("../../assets/temporary-floor.png"))
-    throw std::runtime_error("Failed to load temporary-floor.png");
-
-  if(!door_texture.loadFromFile("../../assets/temporary-door.png"))
-    throw std::runtime_error("Failed to load temporary-door.png");
-
-  if(!rock_texture.loadFromFile("../../assets/temporary-rock.png"))
-    throw std::runtime_error("Failed to load temporary-rock.png");
-
-  wall_sprite.setTexture(wall_texture);
-  floor_sprite.setTexture(floor_texture);
-  door_sprite.setTexture(door_texture);
-  rock_sprite.setTexture(rock_texture);
+  loadSprites();
 }
 
 Room::~Room() {
@@ -238,4 +208,23 @@ std::vector<Room> readRoomData(const char* fileName, b2WorldId myWorldId) {
   }
 
   return returnVector;
+}
+
+void Room::loadSprites() {
+  if(!wall_texture.loadFromFile("../../assets/temporary-wall.png"))
+    throw std::runtime_error("Failed to load temporary-wall.png");
+
+  if(!floor_texture.loadFromFile("../../assets/temporary-floor.png"))
+    throw std::runtime_error("Failed to load temporary-floor.png");
+
+  if(!door_texture.loadFromFile("../../assets/temporary-door.png"))
+    throw std::runtime_error("Failed to load temporary-door.png");
+
+  if(!rock_texture.loadFromFile("../../assets/temporary-rock.png"))
+    throw std::runtime_error("Failed to load temporary-rock.png");
+
+  wall_sprite.setTexture(wall_texture);
+  floor_sprite.setTexture(floor_texture);
+  door_sprite.setTexture(door_texture);
+  rock_sprite.setTexture(rock_texture);
 }

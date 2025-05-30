@@ -42,6 +42,7 @@ public:
     void unload();
     bool getIsRoomLoaded();
     void setIsRoomLoaded(bool value);
+    void loadSprites();
 };
 
 std::vector<Room> readRoomData(const char* fileName, b2WorldId myWorldId);

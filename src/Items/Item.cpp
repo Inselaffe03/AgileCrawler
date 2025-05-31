@@ -1,23 +1,220 @@
-//
-// Created by findus on 24.05.25.
-//
-
 #include "Item.h"
 
-#include <utility>
+#include <iostream>
 
-Item::Item(const int _id) :
-    Item(_id, "test", 16, "../../assets/moving-items.png", 20, 20, 130, 130)
+
+Item::Item(const int _id) : id(_id)
 {
+    setAttributesById(_id);
 }
 
-Item::Item(const int _id, std::string _name, const int _maxStackSize, std::string _texturePath, int _textureTopPos,
-           const int _textureLeftPos, int _textureWidth, int _textureHeight) :
-    texturePath(std::move(_texturePath)), textureTopPos(_textureTopPos), textureLeftPos(_textureLeftPos),
-    textureWidth(_textureWidth), textureHeigth(_textureHeight), id(_id), name(std::move(_name)),
-    maxStackSize(_maxStackSize)
+void Item::setAttributesById(const int _id)
 {
-    m_texture.loadFromFile(texturePath, sf::IntRect(textureTopPos, textureLeftPos, textureWidth, textureHeigth));
+    texturePath = "../../assets/items_sprite.png";
+    if (_id == 1)
+    {
+        name = "Broad Sword";
+        textureTopPos = 0;
+        textureLeftPos = 0;
+        textureWidth = 20;
+        textureHeight = 88;
+        maxStackSize = 1;
+    }
+    else if (_id == 2)
+    {
+        name = "Great Axe";
+        textureTopPos = 8;
+        textureLeftPos = 52;
+        textureWidth = 24;
+        textureHeight = 76;
+        maxStackSize = 1;
+    }
+    else if (_id == 3)
+    {
+        name = "Hand Axe";
+        textureTopPos = 12;
+        textureLeftPos = 100;
+        textureWidth = 20;
+        textureHeight = 56;
+        maxStackSize = 1;
+    }
+    else if (_id == 4)
+    {
+        name = "Green Staff";
+        textureTopPos = 0;
+        textureLeftPos = 156;
+        textureWidth = 20;
+        textureHeight = 88;
+        maxStackSize = 1;
+    }
+    else if (_id == 5)
+    {
+        name = "Red Staff";
+        textureTopPos = 0;
+        textureLeftPos = 200;
+        textureWidth = 20;
+        textureHeight = 88;
+        maxStackSize = 1;
+    }
+    else if (_id == 6)
+    {
+        name = "Advanced Red Staff";
+        textureTopPos = 0;
+        textureLeftPos = 252;
+        textureWidth = 20;
+        textureHeight = 88;
+        maxStackSize = 1;
+    }
+    else if (_id == 7)
+    {
+        name = "Advanced Green Staff";
+        textureTopPos = 0;
+        textureLeftPos = 292;
+        textureWidth = 20;
+        textureHeight = 88;
+        maxStackSize = 1;
+    }
+    else if (_id == 9)
+    {
+        name = "Gladius";
+        textureTopPos = 148;
+        textureLeftPos = 4;
+        textureWidth = 12;
+        textureHeight = 60;
+        maxStackSize = 1;
+    }
+    else if (_id == 10)
+    {
+        name = "Round Wooden Shield";
+        textureTopPos = 152;
+        textureLeftPos = 48;
+        textureWidth = 56;
+        textureHeight = 56;
+        maxStackSize = 1;
+    }
+    else if (_id == 11)
+    {
+        name = "Oval Wooden Shield";
+        textureTopPos = 152;
+        textureLeftPos = 128;
+        textureWidth = 56;
+        textureHeight = 56;
+        maxStackSize = 1;
+    }
+    else if (_id == 12)
+    {
+        name = "Square Wooden Shield";
+        textureTopPos = 152;
+        textureLeftPos = 216;
+        textureWidth = 40;
+        textureHeight = 56;
+        maxStackSize = 1;
+    }
+    else if (_id == 13)
+    {
+        name = "Buster Sword";
+        textureTopPos = 228;
+        textureLeftPos = 4;
+        textureWidth = 12;
+        textureHeight = 60;
+        maxStackSize = 1;
+    }
+    else if (_id == 14)
+    {
+        name = "Round Metal Shield";
+        textureTopPos = 220;
+        textureLeftPos = 48;
+        textureWidth = 56;
+        textureHeight = 56;
+        maxStackSize = 1;
+    }
+    else if (_id == 15)
+    {
+        name = "Oval Metal Shield";
+        textureTopPos = 220;
+        textureLeftPos = 128;
+        textureWidth = 56;
+        textureHeight = 56;
+        maxStackSize = 1;
+    }
+    else if (_id == 16)
+    {
+        name = "Square Metal Shield";
+        textureTopPos = 220;
+        textureLeftPos = 216;
+        textureWidth = 40;
+        textureHeight = 56;
+        maxStackSize = 1;
+    }
+    else if (_id == 17)
+    {
+        name = "Ninjato";
+        textureTopPos = 308;
+        textureLeftPos = 4;
+        textureWidth = 12;
+        textureHeight = 60;
+        maxStackSize = 1;
+    }
+    else if (_id == 18)
+    {
+        name = "Bow";
+        textureTopPos = 312;
+        textureLeftPos = 64;
+        textureWidth = 24;
+        textureHeight = 52;
+        maxStackSize = 1;
+    }
+    else if (_id == 19)
+    {
+        name = "Arrow";
+        textureTopPos = 320;
+        textureLeftPos = 212;
+        textureWidth = 52;
+        textureHeight = 12;
+        maxStackSize = 64;
+    }
+    else if (_id == 20)
+    {
+        name = "Rapier";
+        textureTopPos = 388;
+        textureLeftPos = 0;
+        textureWidth = 20;
+        textureHeight = 60;
+        maxStackSize = 1;
+    }
+    else if (_id == 21)
+    {
+        name = "Longbow";
+        textureTopPos = 388;
+        textureLeftPos = 64;
+        textureWidth = 24;
+        textureHeight = 68;
+        maxStackSize = 1;
+    }
+    else if (_id == 22)
+    {
+        name = "Crossbow";
+        textureTopPos = 488;
+        textureLeftPos = 64;
+        textureWidth = 52;
+        textureHeight = 46;
+        maxStackSize = 1;
+    }
+    else if (_id == 23)
+    {
+        name = "Crossbow Bolt";
+        textureTopPos = 504;
+        textureLeftPos = 224;
+        textureWidth = 40;
+        textureHeight = 12;
+        maxStackSize = 64;
+    }
+    else
+    {
+        std::cerr << "Item ID " << _id << " is invalid." << std::endl;
+    }
+
+    m_texture.loadFromFile(texturePath, sf::IntRect(textureLeftPos, textureTopPos, textureWidth, textureHeight));
     m_texture.setSmooth(true);
     m_sprite.setTexture(m_texture);
     m_sprite.setScale(.5f, .5f);
@@ -31,8 +228,8 @@ sf::Vector2f Item::getPosition() const
 
 ///
 /// @param window current window to draw to
-/// @param posX x position relative to window. (relative to centerpoint of item)
-/// @param posY y position relative to window. (relative to centerpoint of item)
+/// @param posX x position relative to window. (relative to the centerpoint of the item)
+/// @param posY y position relative to window. (relative to the centerpoint of the item)
 void Item::render(sf::RenderWindow& window, const float posX, const float posY)
 {
     m_sprite.setPosition(posX, posY);

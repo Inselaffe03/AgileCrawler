@@ -275,15 +275,15 @@ int main()
                 bool inventoryVisible = false;
 
                 //Test Item for the inventory
-                ExampleItem item1 { 1, "item1" };
-                ExampleItem item2 { 1, "item2" };
-                ExampleItem item3 { 1, "item3" };
-                inventory.getSlot(0).setItem(item1);
-                inventory.getSlot(0).setAmount(1);
-                inventory.getSlot(1).setItem(item2);
-                inventory.getSlot(1).setAmount(2);
-                inventory.getSlot(2).setItem(item3);
-                inventory.getSlot(2).setAmount(3);
+                ExampleItem item1 { 15 };
+                ExampleItem item2 { 16 };
+                ExampleItem item3 { 14 };
+                inventory.getSlot(1).setItem(item1);
+                inventory.getSlot(1).setAmount(1);
+                inventory.getSlot(2).setItem(item2);
+                inventory.getSlot(2).setAmount(2);
+                inventory.getSlot(3).setItem(item3);
+                inventory.getSlot(3).setAmount(3);
 
                 //Example Chest
                 //Create Inventory as not opened

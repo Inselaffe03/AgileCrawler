@@ -33,6 +33,7 @@
 #include "Inventory/Inventory.h"
 #include "Inventory/Slot.h"
 #include "Items/ExampleItem.h"
+#include "entities/movableEntities/Projectile/Projectile.h"
 
 
 /// Application states for main loop
@@ -48,6 +49,8 @@ enum class AppState
 int main()
 {
     std::vector<Experience> experiences;
+    std::vector<Projectile> projectiles;
+    bool arrowSpawned = false;
     // Create SFML window and initialize ImGui-SFML
     sf::RenderWindow m_Window(
         sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
@@ -249,6 +252,17 @@ int main()
                 InputHandler::Instance()->bindKey(Settings::get().moveBackwardKey);
                 InputHandler::Instance()->bindKey(Settings::get().jumpKey);
 
+                Projectile &&projectileSingle = Projectile(
+                    "../../assets/Arrow_Sprite.png", 0, 0, 82, 34, 1.5f,
+                    b2Vec2{0.0f, 0.0f}, 5.0f, 10
+                );
+                projectileSingle.Spawn(m_WorldId, {35.0f, 12.0f});
+                projectileSingle.setLinearVelocity(b2Vec2{-6.0f, 0.0f});
+
+                projectiles.push_back(std::move(projectileSingle));
+
+
+
                 //creating a MovingItem a la manzke
                 Player player = Player(100, 100, 0);
                 player.Spawn(m_WorldId, {rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM});
@@ -298,19 +312,9 @@ int main()
                     ImGui::SFML::Update(m_Window, m_GameClock.restart());
 
 
-                    b2Vec2 projectileVelocity{10.0f, 0.0f};
-                    Projectile projectile{"../../assets/Arrow_Sprite.png", 0, 0, 82, 34, 1.5f, projectileVelocity, 5.0f, 10};
-                    projectile.Spawn(m_WorldId, player.getPosition()+ b2Vec2{2.0f, 2.0f});
-
                     //Test für Projectile
                     if (InputHandler::Instance()->keyDown(Settings::get().jumpKey))
                     {
-                        std::cout << "Arrow" << std::endl;
-
-                        b2Vec2 projectileVelocity{10.0f, 0.0f};
-                        Projectile projectile{"../../assets/Arrow_Sprite.png", 0, 0, 82, 34, 1.5f, projectileVelocity, 5.0f, 10};
-                        projectile.Spawn(m_WorldId, player.getPosition()+ b2Vec2{2.0f, 2.0f});
-                        projectile.update(1.0f / FPS);
 
 
                     }
@@ -396,9 +400,30 @@ int main()
                             exp.Spawn(m_WorldId, tmp, 10);
                         }
                     }
+                    /*
+                    for (auto& projec : projectiles)
+                    {
+                        if (!projec.bm_isSpawned)
+                        {
+                            auto tmp = player.getPosition()  + b2Vec2{2.0f, 2.0f};
+                            projec.Spawn(m_WorldId, tmp);
+                            projec.setLinearVelocity(b2Vec2{-6.0f, 0.0f});
+
+
+
+                            std::cout << "Linear Velocity "<<projec.getLinearVelocity().x << std::endl;
+                        }
+                    }
+                    */
+
+
+
 
                     // Update loop
                     player.update();
+                    //projectileSingle.update();
+
+
                     // update player rotation
                     b2Vec2 relativePos{
                         static_cast<float>(mousePosition.x) - player.getPosition().x * PPM,
@@ -423,6 +448,7 @@ int main()
                         currentRoom.render(m_Window, offsetX, offsetY);
                     }
                     player.render(m_Window);
+                    //projectileSingle.render(m_Window);
 
 
 
@@ -434,9 +460,13 @@ int main()
                         exp.render(m_Window);
                     }
 
-                    projectile.update(1.0f / FPS);
+                    for (auto& projec : projectiles)
+                    {
+                        projec.update();
+                        projec.render(m_Window);
+                    }
 
-                    projectile.render(m_Window);
+                    arrowSpawned = false;
 
 
                     if (inventoryVisible)

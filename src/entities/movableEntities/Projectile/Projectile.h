@@ -14,11 +14,7 @@ public:
     Projectile(std::string texturePath, int textureTopPos, int textureLeftPos, int textureWidth, int textureHeight,
                float scale, b2Vec2 velocity, float lifetime, int damage);
 
-    void update(float deltaTime);
-    void render(sf::RenderWindow& window);
-    void onCollision();
 
-    int getDamage() const;
 
 private:
     b2Vec2 m_velocity;   // Geschwindigkeit und Richtung

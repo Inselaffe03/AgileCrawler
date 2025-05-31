@@ -1,5 +1,5 @@
 //
-// Created by mark- on 30.05.2025.
+// Created by Mark Triloff on 30.05.2025.
 //
 
 #ifndef PROJECTILE_H
@@ -20,7 +20,15 @@ public:
     void stop(); //Set Velocity to 0
     void setVelocity(const b2Vec2& velocity); //Set Velocity to the given value
 
-    static std::unique_ptr<Projectile> createAndFireFromPlayer(b2Vec2 position, b2Rot rotation, b2WorldId worldId);
+    static std::unique_ptr<Projectile>createAndFireFromPlayer(
+        b2Vec2 position,
+        b2Rot rotation ,
+        b2WorldId worldId,
+        std::string texturePath,
+        int textureWidth,
+        int textureHeight,
+        float scale
+        );
 
     void update();
 

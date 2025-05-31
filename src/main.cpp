@@ -322,7 +322,7 @@ int main()
 
                     if (InputHandler::Instance()->keyDown(Settings::get().jumpKey)) {
                         if (!arrowSpawned) {
-                            auto newProjectile = Projectile::createAndFireFromPlayer(player.getPosition(),player.getRotation(), m_WorldId);
+                            auto newProjectile = Projectile::createAndFireFromPlayer(player.getPosition(),player.getRotation(), m_WorldId,"../../assets/Arrow_Sprite.png" , 52, 12, 0.8f);
                             projectiles.push_back(std::move(newProjectile)); // zur Liste hinzufügen
                             arrowSpawned = true;
                         }

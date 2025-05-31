@@ -1,5 +1,5 @@
 //
-// Created by mark- on 30.05.2025.
+// Created by Mark Triloff on 30.05.2025.
 //
 
 #include "Projectile.h"
@@ -46,7 +46,7 @@ void Projectile::update() {
 
 
 
-std::unique_ptr<Projectile> Projectile::createAndFireFromPlayer(b2Vec2 position,b2Rot rotation ,b2WorldId worldId)
+std::unique_ptr<Projectile> Projectile::createAndFireFromPlayer(b2Vec2 position,b2Rot rotation ,b2WorldId worldId, std::string texturePath, int textureWidth, int textureHeight , float scale)
 {
 
     float rotationRad = std::atan2(rotation.s, rotation.c);
@@ -59,7 +59,7 @@ std::unique_ptr<Projectile> Projectile::createAndFireFromPlayer(b2Vec2 position,
     b2Vec2 velocity = speed * direction;
 
     auto projectile = std::make_unique<Projectile>(
-        "../../assets/Arrow_Sprite.png", 0, 0, 82, 34, 1.0f,
+        texturePath, 0, 0, textureWidth, textureHeight, scale,
         b2Vec2{0.0f, 0.0f}, 5.0f, 10
     );
 

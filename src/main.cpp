@@ -30,6 +30,7 @@
 #include "Inventory/PlayerInventory.h"
 #include "Items/Item.h"
 #include "Inventory/Inventory.h"
+#include "Inventory/InventoryManager.h"
 #include "Inventory/Slot.h"
 #include "Items/ExampleItem.h"
 #include "entities/staticEntities/Experience/Experience.h"
@@ -248,7 +249,9 @@ int main()
                 enemies.push_back(std::move(enemy1));
 
                 //creating an Inventory
-                PlayerInventory inventory(10, 5);
+                Inventory hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
+
+                PlayerInventory inventory(10, 5, INVENTORY_TYPES::PLAYER_INVENTORY);
                 bool inventoryVisible = false;
 
                 //Test Item for the inventory
@@ -261,6 +264,14 @@ int main()
                 inventory.getSlot(1).setAmount(2);
                 inventory.getSlot(2).setItem(item3);
                 inventory.getSlot(2).setAmount(3);
+
+                //Example Chest
+                //Create Inventory as not opened
+                Inventory exampleChest(15, 5, INVENTORY_TYPES::NOT_OPENED);
+                //Change to OTHER if opened
+                //InventoryManager::addOrSetInventory(&exampleChest, INVENTORY_TYPES::OTHER);
+                //Remove again if closed or call Destructor
+                //InventoryManager::removeInventory(INVENTORY_TYPES::OTHER);
 
 
                 sf::Vector2i mousePosition;
@@ -471,18 +482,14 @@ int main()
                         exp.render(m_Window);
                     }
 
-                    sf::Texture testTexture;
-                    if (testTexture.loadFromFile("../../assets/Expierence_Points.png"))
+                    if (inventoryVisible) //Draw all open inventories
                     {
-                        sf::Sprite testSprite;
-                        testSprite.setTexture(testTexture);
-                        m_Window.draw(testSprite);
+                        InventoryManager::drawAllOpenInventories(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                     }
-
-
-                    if (inventoryVisible)
+                    else //Hotbar is always visible
                     {
-                        inventory.drawSlots(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
+                        hotbar.drawSlots(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
+                        hotbar.drawItems(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                     }
 
                     //hit events box2d

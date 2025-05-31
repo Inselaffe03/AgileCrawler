@@ -15,6 +15,7 @@
 
 // Box2D physics engine
 #include "SFML/Graphics/Sprite.hpp"
+#include <numbers>
 
 //box2d
 #include "box2d/box2d.h"
@@ -27,6 +28,7 @@
 #include "InputHandler.h"
 #include "entities/movableEntities/Enemies/meleeEnemy.h"
 #include "Room.h"
+#include "entities/movableEntities/Projectile/Projectile.h"
 #include "Inventory/PlayerInventory.h"
 #include "Items/Item.h"
 #include "Inventory/Inventory.h"
@@ -48,6 +50,10 @@ enum class AppState
 int main()
 {
     std::vector<Experience> experiences;
+    std::vector<std::unique_ptr<Projectile>> projectiles;
+
+    bool arrowSpawned = false;
+    int ArrowCooldown = 0;
     // Create SFML window and initialize ImGui-SFML
     sf::RenderWindow m_Window(
         sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
@@ -247,6 +253,13 @@ int main()
                 InputHandler::Instance()->bindKey(Settings::get().moveRightKey);
                 InputHandler::Instance()->bindKey(Settings::get().moveLeftKey);
                 InputHandler::Instance()->bindKey(Settings::get().moveBackwardKey);
+                InputHandler::Instance()->bindKey(Settings::get().jumpKey);
+
+
+
+
+
+
 
                 //creating a MovingItem a la manzke
                 Player player = Player(100, 100, 0);
@@ -305,6 +318,17 @@ int main()
                         }
                     }
                     ImGui::SFML::Update(m_Window, m_GameClock.restart());
+
+
+                    if (InputHandler::Instance()->keyDown(Settings::get().jumpKey)) {
+                        if (!arrowSpawned) {
+                            auto newProjectile = Projectile::createAndFireFromPlayer(player.getPosition(),player.getRotation(), m_WorldId,"../../assets/Arrow_Sprite.png" , 52, 12, 0.8f);
+                            projectiles.push_back(std::move(newProjectile)); // zur Liste hinzufügen
+                            arrowSpawned = true;
+                        }
+                    }
+
+
 
                     // Up-Down Movement
                     if (InputHandler::Instance()->keyDown(Settings::get().moveForwardKey))
@@ -421,6 +445,30 @@ int main()
                     {
                         exp.render(m_Window);
                     }
+
+
+
+
+
+
+                    for (const std::unique_ptr<Projectile>& projec : projectiles)
+                    {
+                        projec->update();
+                        projec->render(m_Window);
+                    }
+
+                    if (ArrowCooldown > FPS*3)
+                    {
+                        arrowSpawned = false;
+                        ArrowCooldown = 0;
+                    }else {
+
+                        ArrowCooldown++;
+                    }
+
+
+
+
                     if (inventoryVisible) //Draw all open inventories
                     {
                         InventoryManager::drawAllOpenInventories(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);

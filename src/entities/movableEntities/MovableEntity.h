@@ -12,6 +12,8 @@
 #include "SFML/Graphics/RenderWindow.hpp"
 #include "SFML/Graphics/RenderWindow.hpp"
 #include <cassert>
+#include <vector>
+
 
 
 #include "../../Constants.h"
@@ -43,6 +45,8 @@ public:
     /// \param position the starting position of the entity
     /// \param scale scaling
     void Spawn(b2WorldId worldId, b2Vec2 position);
+
+
 
     /// destroys the object and its childs
     void Despawn();

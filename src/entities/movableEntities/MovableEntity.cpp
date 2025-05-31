@@ -33,6 +33,8 @@ MovableEntity::~MovableEntity() {
     }
 }
 
+
+
 void MovableEntity::Spawn(b2WorldId worldId, b2Vec2 position) {
     assert(false == bm_isSpawned);
     assert(B2_IS_NULL(m_bodyId));
@@ -51,6 +53,8 @@ void MovableEntity::Spawn(b2WorldId worldId, b2Vec2 position) {
     b2CreatePolygonShape(m_bodyId, &shapeDef, &dynamicBox);
 
     bm_isSpawned = true;
+
+    std::cout << "Body erste" << std::endl;
 }
 
 void MovableEntity::Despawn() {
@@ -65,6 +69,8 @@ void MovableEntity::Despawn() {
 b2Vec2 MovableEntity::getPosition() const {
     return b2Body_GetPosition(m_bodyId);
 }
+
+
 
 b2Vec2 MovableEntity::getLinearVelocity() const {
     return b2Body_GetLinearVelocity(m_bodyId);

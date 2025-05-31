@@ -32,6 +32,8 @@ set( INVENTORY_SOURCE
         Inventory/Inventory.h
         Inventory/PlayerInventory.cpp
         Inventory/PlayerInventory.h
+        Inventory/InventoryManager.cpp
+        Inventory/InventoryManager.h
 )
 
 set ( ITEM_SOURCE

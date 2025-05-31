@@ -33,11 +33,7 @@ MovableEntity::~MovableEntity() {
     }
 }
 
-void MovableEntity::spawnProjectile(std::vector<Projectile>& projectiles, const std::string& texturePath, const b2Vec2& velocity, float scale, float lifetime, int damage) {
-    b2Vec2 position = this->getPosition(); // Position der Entity
-    Projectile projectile(texturePath, position.x, position.y, 82, 34, scale, velocity, lifetime, damage);
-    projectiles.push_back(std::move(projectile)); // Hinzufügen zum Vektor
-}
+
 
 void MovableEntity::Spawn(b2WorldId worldId, b2Vec2 position) {
     assert(false == bm_isSpawned);

@@ -12,7 +12,6 @@
 #include "SFML/Graphics/RenderWindow.hpp"
 #include "SFML/Graphics/RenderWindow.hpp"
 #include <cassert>
-#include "Projectile/Projectile.h"
 #include <vector>
 
 
@@ -47,7 +46,6 @@ public:
     /// \param scale scaling
     void Spawn(b2WorldId worldId, b2Vec2 position);
 
-    void spawnProjectile(std::vector<Projectile>& projectiles, const std::string& texturePath, const b2Vec2& velocity, float scale, float lifetime, int damage);
 
 
     /// destroys the object and its childs

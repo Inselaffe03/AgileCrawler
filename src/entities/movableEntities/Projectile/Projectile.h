@@ -8,21 +8,26 @@
 #include "../MovableEntity.h"
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <box2d/box2d.h>
+#include <memory>
+
+class Player;
 
 class Projectile : public MovableEntity {
 public:
     Projectile(std::string texturePath, int textureTopPos, int textureLeftPos, int textureWidth,
                int textureHeight, float scale, b2Vec2 velocity, float lifetime, int damage);
 
-    void stop();                         // Stoppt das Projektil (setzt Velocity auf 0)
-    void setVelocity(const b2Vec2& velocity); // Setzt neue Velocity
+    void stop(); //Set Velocity to 0
+    void setVelocity(const b2Vec2& velocity); //Set Velocity to the given value
 
-    // weitere Methoden ...
+    static std::unique_ptr<Projectile> createAndFireFromPlayer(b2Vec2 position, b2Rot rotation, b2WorldId worldId);
+
+    void update();
 
 private:
     b2Vec2 m_velocity;
-    float m_lifetime;
-    float m_elapsedTime;
+    float m_lifetime; // unused, but can be used for future enhancements
+    float m_elapsedTime;// unused, but can be used for future enhancements
     int m_damage;
 };
 

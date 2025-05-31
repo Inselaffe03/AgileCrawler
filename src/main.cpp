@@ -295,45 +295,13 @@ int main()
                     ImGui::SFML::Update(m_Window, m_GameClock.restart());
 
 
-                    if (InputHandler::Instance()->keyDown(Settings::get().jumpKey))
-                    {
-                        if (!arrowSpawned)
-                        {
-                            b2Rot rotation = player.getRotation();
-                            float rotationRad = std::atan2(rotation.s, rotation.c);
-
-                            // 90 Grad (π/2) hinzufügen, um die Richtung zu drehen
-                            float adjustedRotationRad = rotationRad + (3.14159265f / 2.0f);
-
-                            float speed = 30.0f;
-
-                            // Neue Richtung mit 90 Grad gedrehtem Winkel
-                            b2Vec2 direction = { std::cos(adjustedRotationRad), std::sin(adjustedRotationRad) };
-                            b2Vec2 velocity = speed * direction;
-
-                            auto projectile = std::make_unique<Projectile>(
-                                "../../assets/Arrow_Sprite.png", 0, 0, 82, 34, 1.0f,
-                                b2Vec2{0.0f, 0.0f}, 5.0f, 10
-                            );
-
-                            float offsetDistance = 2.0f;  // Abstand vor dem Spieler, passe das an
-
-                            b2Vec2 spawnPosition = player.getPosition() + direction * offsetDistance;
-
-                            projectile->Spawn(m_WorldId, spawnPosition);
-
-                            projectile->setLinearVelocity(velocity);
-
-                            // Sprite auch um 90 Grad drehen, damit es optisch stimmt
-                            projectile->setRotation(b2MakeRot(adjustedRotationRad));
-
-                            projectiles.push_back(std::move(projectile));
+                    if (InputHandler::Instance()->keyDown(Settings::get().jumpKey)) {
+                        if (!arrowSpawned) {
+                            auto newProjectile = Projectile::createAndFireFromPlayer(player.getPosition(),player.getRotation(), m_WorldId);
+                            projectiles.push_back(std::move(newProjectile)); // zur Liste hinzufügen
                             arrowSpawned = true;
                         }
                     }
-
-
-
 
 
 

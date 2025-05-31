@@ -15,6 +15,7 @@
 
 // Box2D physics engine
 #include "SFML/Graphics/Sprite.hpp"
+#include <numbers>
 
 //box2d
 #include "box2d/box2d.h"
@@ -33,7 +34,8 @@
 #include "Inventory/Inventory.h"
 #include "Inventory/Slot.h"
 #include "Items/ExampleItem.h"
-#include "entities/movableEntities/Projectile/Projectile.h"
+
+
 
 
 /// Application states for main loop
@@ -49,8 +51,10 @@ enum class AppState
 int main()
 {
     std::vector<Experience> experiences;
-    std::vector<Projectile> projectiles;
+    std::vector<std::unique_ptr<Projectile>> projectiles;
+
     bool arrowSpawned = false;
+    int ArrowCooldown = 0;
     // Create SFML window and initialize ImGui-SFML
     sf::RenderWindow m_Window(
         sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
@@ -59,24 +63,8 @@ int main()
     m_Window.setFramerateLimit(FPS);
     ImGui::SFML::Init(m_Window);
 
-    // Assets Loading for Background
 
-    sf::Texture backgroundTexture;
-    sf::Texture foreroundTexture;
 
-    if (!backgroundTexture.loadFromFile("../../assets/Background.jpg"))
-    {
-        std::cerr << "Fehler beim Laden des Hintergrundbildes!" << std::endl;
-    }
-    if (!foreroundTexture.loadFromFile("../../assets/Wall_Background.png"))
-    {
-        std::cerr << "Fehler beim Laden des Vordergrundbildes!" << std::endl;
-    }
-
-    sf::Sprite backgroundSprite;
-    sf::Sprite foregroundSprite;
-    backgroundSprite.setTexture(backgroundTexture);
-    foregroundSprite.setTexture(foreroundTexture);
 
     AppState m_State = AppState::Menu;
 
@@ -252,14 +240,9 @@ int main()
                 InputHandler::Instance()->bindKey(Settings::get().moveBackwardKey);
                 InputHandler::Instance()->bindKey(Settings::get().jumpKey);
 
-                Projectile &&projectileSingle = Projectile(
-                    "../../assets/Arrow_Sprite.png", 0, 0, 82, 34, 1.5f,
-                    b2Vec2{0.0f, 0.0f}, 5.0f, 10
-                );
-                projectileSingle.Spawn(m_WorldId, {35.0f, 12.0f});
-                projectileSingle.setLinearVelocity(b2Vec2{-6.0f, 0.0f});
 
-                projectiles.push_back(std::move(projectileSingle));
+
+
 
 
 
@@ -312,12 +295,47 @@ int main()
                     ImGui::SFML::Update(m_Window, m_GameClock.restart());
 
 
-                    //Test für Projectile
                     if (InputHandler::Instance()->keyDown(Settings::get().jumpKey))
                     {
+                        if (!arrowSpawned)
+                        {
+                            b2Rot rotation = player.getRotation();
+                            float rotationRad = std::atan2(rotation.s, rotation.c);
 
+                            // 90 Grad (π/2) hinzufügen, um die Richtung zu drehen
+                            float adjustedRotationRad = rotationRad + (3.14159265f / 2.0f);
 
+                            float speed = 30.0f;
+
+                            // Neue Richtung mit 90 Grad gedrehtem Winkel
+                            b2Vec2 direction = { std::cos(adjustedRotationRad), std::sin(adjustedRotationRad) };
+                            b2Vec2 velocity = speed * direction;
+
+                            auto projectile = std::make_unique<Projectile>(
+                                "../../assets/Arrow_Sprite.png", 0, 0, 82, 34, 1.0f,
+                                b2Vec2{0.0f, 0.0f}, 5.0f, 10
+                            );
+
+                            float offsetDistance = 2.0f;  // Abstand vor dem Spieler, passe das an
+
+                            b2Vec2 spawnPosition = player.getPosition() + direction * offsetDistance;
+
+                            projectile->Spawn(m_WorldId, spawnPosition);
+
+                            projectile->setLinearVelocity(velocity);
+
+                            // Sprite auch um 90 Grad drehen, damit es optisch stimmt
+                            projectile->setRotation(b2MakeRot(adjustedRotationRad));
+
+                            projectiles.push_back(std::move(projectile));
+                            arrowSpawned = true;
+                        }
                     }
+
+
+
+
+
 
                     // Up-Down Movement
                     if (InputHandler::Instance()->keyDown(Settings::get().moveForwardKey))
@@ -421,7 +439,7 @@ int main()
 
                     // Update loop
                     player.update();
-                    //projectileSingle.update();
+
 
 
                     // update player rotation
@@ -448,7 +466,7 @@ int main()
                         currentRoom.render(m_Window, offsetX, offsetY);
                     }
                     player.render(m_Window);
-                    //projectileSingle.render(m_Window);
+
 
 
 
@@ -460,13 +478,21 @@ int main()
                         exp.render(m_Window);
                     }
 
-                    for (auto& projec : projectiles)
+                    for (const std::unique_ptr<Projectile>& projec : projectiles)
                     {
-                        projec.update();
-                        projec.render(m_Window);
+                        projec->update();
+                        projec->render(m_Window);
                     }
 
-                    arrowSpawned = false;
+                    if (ArrowCooldown > FPS*3)
+                    {
+                        arrowSpawned = false;
+                        ArrowCooldown = 0;
+                    }else {
+
+                        ArrowCooldown++;
+                    }
+
 
 
                     if (inventoryVisible)

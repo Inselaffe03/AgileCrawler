@@ -11,5 +11,14 @@ Projectile::Projectile(std::string texturePath, int textureTopPos, int textureLe
       m_velocity(velocity), m_lifetime(lifetime), m_damage(damage), m_elapsedTime(0.0f)
 {
 
-
 }
+
+void Projectile::stop() {
+    m_velocity = b2Vec2{0.0f, 0.0f};
+}
+
+void Projectile::setVelocity(const b2Vec2& velocity) {
+    m_velocity = velocity;
+}
+
+

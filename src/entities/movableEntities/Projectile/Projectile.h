@@ -11,17 +11,22 @@
 
 class Projectile : public MovableEntity {
 public:
-    Projectile(std::string texturePath, int textureTopPos, int textureLeftPos, int textureWidth, int textureHeight,
-               float scale, b2Vec2 velocity, float lifetime, int damage);
+    Projectile(std::string texturePath, int textureTopPos, int textureLeftPos, int textureWidth,
+               int textureHeight, float scale, b2Vec2 velocity, float lifetime, int damage);
 
+    void stop();                         // Stoppt das Projektil (setzt Velocity auf 0)
+    void setVelocity(const b2Vec2& velocity); // Setzt neue Velocity
 
+    // weitere Methoden ...
 
 private:
-    b2Vec2 m_velocity;   // Geschwindigkeit und Richtung
-    float m_lifetime;    // Lebensdauer des Projektils
-    float m_elapsedTime; // Verstrichene Zeit
-    int m_damage;        // Schaden des Projektils
-
+    b2Vec2 m_velocity;
+    float m_lifetime;
+    float m_elapsedTime;
+    int m_damage;
 };
+
+
+
 
 #endif //PROJECTILE_H

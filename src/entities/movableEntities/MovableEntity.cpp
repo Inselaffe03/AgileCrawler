@@ -54,7 +54,6 @@ void MovableEntity::Spawn(b2WorldId worldId, b2Vec2 position) {
 
     bm_isSpawned = true;
 
-    std::cout << "Body erste" << std::endl;
 }
 
 void MovableEntity::Despawn() {

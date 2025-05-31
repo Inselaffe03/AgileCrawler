@@ -13,10 +13,14 @@
 
 namespace Entity
 {
-    class Player : public MovableEntity {
+    class Player : public MovableEntity
+    {
         int hp;
         int hpMax;
         int m_xpAmount;
+        sf::Texture heartTexture;
+        sf::Font font;
+
     public:
         Player(int _hp, int _hpMax, int _xp);
 
@@ -31,8 +35,12 @@ namespace Entity
         int getHpMax();
 
         void setHpMax(int _hpMax);
+
         void addExp(int _exp);
+
         int getExp() const { return m_xpAmount; }
+
+        void render(sf::RenderWindow& window) override;
 
         /**
          * Renders the Game Over screen.
@@ -40,7 +48,7 @@ namespace Entity
          * @param window SFML render window.
          * @return 0 = no action, 1 = main menu, 2 = respawn.
          */
-        static int renderDeathScreen(sf::RenderWindow &window);
+        static int renderDeathScreen(sf::RenderWindow& window);
     };
 }
 

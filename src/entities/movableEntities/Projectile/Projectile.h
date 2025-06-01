@@ -18,7 +18,6 @@ public:
                int textureHeight, float scale, b2Vec2 velocity, float lifetime, int damage);
 
     void stop(); //Set Velocity to 0
-    void setVelocity(const b2Vec2& velocity); //Set Velocity to the given value
 
     static std::unique_ptr<Projectile>createAndFireFromPlayer(
         b2Vec2 position,
@@ -33,6 +32,11 @@ public:
     void update();
     int getDamage() const { return m_damage; }
     bool isTimeExceeded() const { return m_timeExceeded; }
+
+    void setVelocity(const b2Vec2& velocity); //Set Velocity to the given value
+    b2Vec2 Projectile::getVelocity();
+    void Projectile::setDamage(int damage);
+    int Projectile::getDamage();
 private:
     b2Vec2 m_velocity;
     float m_lifetime; // unused, but can be used for future enhancements

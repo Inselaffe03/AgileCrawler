@@ -24,4 +24,12 @@ void Enemy::drop(b2Vec2 expPos)
     }
 }
 
+void Enemy::onHit(int damage)
+{
+
+    m_currentHp -= damage;
+    MovableEntity::onHit(damage);
+
+}
+
 

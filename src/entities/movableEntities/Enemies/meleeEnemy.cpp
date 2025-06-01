@@ -51,8 +51,6 @@ void meleeEnemy::doAttack(Player* player, const b2WorldId& worldId)
     }
 }
 
-
-
 bool meleeEnemy::inReach(const b2Vec2& target) const
 {
     const auto distance { b2Distance(this->getPosition(), target) };

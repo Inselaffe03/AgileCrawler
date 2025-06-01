@@ -20,6 +20,10 @@ void Projectile::stop() {
     m_velocity = b2Vec2{0.0f, 0.0f};
 }
 
+void Projectile::setVelocity(const b2Vec2& velocity) {
+    m_velocity = velocity;
+}
+
 
 void Projectile::update()
 {
@@ -57,7 +61,7 @@ std::unique_ptr<Projectile> Projectile::createAndFireFromPlayer(b2Vec2 position,
 
     auto projectile = std::make_unique<Projectile>(
         texturePath, 0, 0, textureWidth, textureHeight, scale,
-        b2Vec2{0.0f, 0.0f}, 2.5f, 50
+        b2Vec2{0.0f, 0.0f}, 2.5f, 10
     );
 
     float offsetDistance = 2.0f;
@@ -70,21 +74,7 @@ std::unique_ptr<Projectile> Projectile::createAndFireFromPlayer(b2Vec2 position,
     return projectile;
 }
 
-void Projectile::setVelocity(const b2Vec2& velocity) {
-    m_velocity = velocity;
-}
 
-b2Vec2 Projectile::getVelocity() {
-    return m_velocity;
-}
-
-void Projectile::setDamage(int damage) {
-    m_damage = damage;
-}
-
-int Projectile::getDamage() {
-    return m_damage;
-}
 
 
 

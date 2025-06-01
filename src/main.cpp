@@ -65,6 +65,24 @@ int main()
     m_Window.setFramerateLimit(FPS);
     ImGui::SFML::Init(m_Window);
 
+    // Assets Loading for Background
+
+    sf::Texture backgroundTexture;
+    sf::Texture foreroundTexture;
+
+    if (!backgroundTexture.loadFromFile("../../assets/Background.jpg"))
+    {
+        std::cerr << "Fehler beim Laden des Hintergrundbildes!" << std::endl;
+    }
+    if (!foreroundTexture.loadFromFile("../../assets/Wall_Background.png"))
+    {
+        std::cerr << "Fehler beim Laden des Vordergrundbildes!" << std::endl;
+    }
+
+    sf::Sprite backgroundSprite;
+    sf::Sprite foregroundSprite;
+    backgroundSprite.setTexture(backgroundTexture);
+    foregroundSprite.setTexture(foreroundTexture);
 
     AppState m_State = AppState::Menu;
 
@@ -380,6 +398,8 @@ int main()
                     ImGui::End();
 
 
+                    entityHandler::getInstance().removeEnemies();
+                    entityHandler::getInstance().removeProjectiles();
 
                     // Update loop
                     entityHandler::getInstance().updateEntities(deltaTime);
@@ -404,7 +424,7 @@ int main()
 
                     entityHandler::getInstance().render(m_Window);
 
-                    if (ArrowCooldown > FPS*0.01)
+                    if (ArrowCooldown > FPS*3)
                     {
                         arrowSpawned = false;
                         ArrowCooldown = 0;
@@ -423,20 +443,13 @@ int main()
                         hotbar.drawItems(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                     }
 
-                    //handle collisions
                     collisionHandler.handleCollision(m_WorldId);
-
-                    //remove dead entities
-                    entityHandler::getInstance().removeEnemies();
-                    entityHandler::getInstance().removeProjectiles();
-
                     //render imgui
                     ImGui::SFML::Render(m_Window);
                     //display everything
                     m_Window.display();
                     //simulate physics
                     b2World_Step(m_WorldId, timeStep, subStepCount);
-
                 }
 
                 //ending the program, destructing all objects

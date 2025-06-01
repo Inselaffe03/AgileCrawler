@@ -67,15 +67,6 @@ b2Vec2 StaticEntity::getPosition() const
 {
     return b2Body_GetPosition(m_bodyId);
 }
-void StaticEntity::setPositionStart(b2Vec2 position)
-{
-    m_startPos = position;
-}
-
-b2Vec2 StaticEntity::getPositionStart() const
-{
-    return m_startPos;
-}
 
 void StaticEntity::render(sf::RenderWindow& window)
 {

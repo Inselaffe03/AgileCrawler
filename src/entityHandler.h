@@ -12,6 +12,9 @@
 #include "entities/staticEntities/Experience/Experience.h"
 #include "entities/staticEntities/Experience/FadingText.h"
 
+///
+/// @brief entityHandler is a singleton class which manages all entities
+/// it creates, updates, removes and renders all entities
 class entityHandler
 {
 public:
@@ -33,26 +36,55 @@ public:
 
     ~entityHandler();
 
-    // Method to handle entity creation
+    ///
+    /// @param position
+    /// creates a player at the given position
     void createPlayer(const b2Vec2& position);
 
+    ///
+    /// @param position
+    /// creates a enemy at the given position
     void createEnemy(const b2Vec2& position);
 
+    ///
+    /// @param position
+    /// @param expAmount
+    /// creates experience at the given position with the given amount
     void createExperience(const b2Vec2& position, int expAmount);
 
+    ///
+    /// @param text
+    /// @param position
+    /// @param color
+    /// creates a fading text at the given position with the given color
     void createFadingText(const std::string& text, const sf::Vector2f& position,
                           const sf::Color& color);
 
+    ///
+    ///creates a projectile at the players position
     void createProjectile();
 
+    ///
+    /// @param deltaTime
+    /// updates all entities in the world
     void updateEntities(float deltaTime);
 
+    ///
+    ///removes enemies that are no longer alive
     void removeEnemies();
 
+    ///
+    /// @param experience
+    /// removes experience from the world
     void removeExperience(Entity::Experience *experience);
 
+    ///
+    ///removes Projectiles that are no longer alive
     void removeProjectiles();
 
+    ///
+    /// @param window
+    /// calls the render function of all entities
     void render(sf::RenderWindow& window);
 
     Entity::Player *getPlayer() const;
@@ -73,6 +105,7 @@ private:
     std::vector<std::unique_ptr<Entity::Enemy> > enemies;
     std::vector<std::unique_ptr<Entity::Experience> > experiences;
     std::vector<std::unique_ptr<Projectile>> projectiles;
+    std::vector<std::unique_ptr<Entity::MovableEntity> > movableEntities;
     std::vector<std::unique_ptr<FadingText> > fadingTexts;
 
     b2WorldId m_WorldId;

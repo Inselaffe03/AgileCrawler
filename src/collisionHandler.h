@@ -8,15 +8,21 @@
 #include <box2d/box2d.h>
 #include "entityHandler.h"
 
-class collisionHandler {
+class collisionHandler
+{
 public:
     collisionHandler() = default;
+
     ~collisionHandler() = default;
 
     // Method to handle collision between two objects
-    static void handleCollision(const b2WorldId& world, entityHandler& entityHandler);
-};
+    void handleCollision(const b2WorldId& world);
 
+private:
+    void handlePlayerCollision(void *otherUserData);
+
+    void handleEnemyCollision(b2ShapeId shapeIdA, b2ShapeId shapeIdB);
+};
 
 
 #endif //COLLISSIONHANDLER_H

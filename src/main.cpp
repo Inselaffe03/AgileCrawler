@@ -171,6 +171,7 @@ int main()
                 b2WorldId m_WorldId { b2CreateWorld(&worldDef) };
 
                 entityHandler::getInstance(m_WorldId);
+                collisionHandler collisionHandler;
                 //creating the default room
                 Room room(m_WorldId);
                 //calculate offset to center the room later
@@ -442,7 +443,7 @@ int main()
                         hotbar.drawItems(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                     }
 
-                    collisionHandler::handleCollision(m_WorldId, entityHandler::getInstance());
+                    collisionHandler.handleCollision(m_WorldId);
                     //render imgui
                     ImGui::SFML::Render(m_Window);
                     //display everything

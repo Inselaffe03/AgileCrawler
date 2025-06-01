@@ -24,11 +24,19 @@ void entityHandler::updateEntities(float deltaTime)
 {
     for (auto& enemy: enemies)
     {
-        auto meleeEnemy = dynamic_cast<Entity::meleeEnemy *>(enemy.get());
-        if (meleeEnemy->isSpawned() && meleeEnemy->getCurrentHp() > 0)
+        try
         {
-            meleeEnemy->update(getPlayer()->getPosition());
-            meleeEnemy->doAttack(getPlayer(), m_WorldId);
+            auto meleeEnemy = dynamic_cast<Entity::meleeEnemy *>(enemy.get());
+
+            if (meleeEnemy->isSpawned() && meleeEnemy->getCurrentHp() > 0)
+            {
+                meleeEnemy->update(getPlayer()->getPosition());
+                meleeEnemy->doAttack(getPlayer(), m_WorldId);
+            }
+        }
+        catch (const std::bad_cast& e)
+        {
+            std::cerr << "Error casting enemy to meleeEnemy: " << e.what() << std::endl;
         }
     }
 
@@ -87,8 +95,17 @@ void entityHandler::createFadingText(const std::string& text, const sf::Vector2f
 
 void entityHandler::createPlayer(const b2Vec2& position)
 {
-    player = std::make_unique<Entity::Player>(100, 100, 0);
-    player->Spawn(m_WorldId, position);
+    if (!player)
+    {
+        player = std::make_unique<Entity::Player>(100, 100, 0);
+        player->Spawn(m_WorldId, position);
+    }
+    else
+    {
+        std::cout << "Player already exists, respawning at new position." << std::endl;
+        player->Despawn();
+        player->Spawn(m_WorldId, position);
+    }
 }
 
 void entityHandler::createEnemy(const b2Vec2& position)
@@ -131,23 +148,6 @@ void entityHandler::removeEnemies()
     }
 }
 
-/*
-void entityHandler::removeEnemy(std::unique_ptr<Enemy> enemy)
-{
-    auto it = std::find(enemies.begin(), enemies.end(), enemy.get());
-    if (it != enemies.end())
-    {
-        if ((*it)->isSpawned())
-        {
-            auto tmpVec = (*it)->getPosition();
-            (*it)->Despawn();
-            (*it)->drop(tmpVec);
-        }
-        enemies.erase(it);
-        enemies.shrink_to_fit();
-    }
-}
-*/
 void entityHandler::removeExperience(Entity::Experience *experience)
 {
     auto it = std::find_if(experiences.begin(), experiences.end(),
@@ -219,4 +219,5 @@ void entityHandler::removeProjectiles()
             ++it;
         }
     }
+    projectiles.shrink_to_fit();
 }

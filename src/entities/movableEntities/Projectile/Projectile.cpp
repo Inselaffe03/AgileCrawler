@@ -34,7 +34,6 @@ void Projectile::update()
     m_elapsedTime += deltaTime;
 
     if (m_elapsedTime >= m_lifetime) {
-        std::cout << "Projectile lifetime exceeded, stopping projectile." << std::endl;
         // Geschwindigkeit auf 0 setzen
         setLinearVelocity(b2Vec2{0.0f, 0.0f});
         setRotation(b2MakeRot(0.0f));  // Rotation auf 0 setzen

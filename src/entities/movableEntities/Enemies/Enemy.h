@@ -27,11 +27,15 @@ namespace Entity
 
         ~Enemy() = default;
 
-        b2Vec2 findPlayerPos(const Player& player) const;
-
+        ///
+        /// @param target
+        /// update the enemy's position and rotation towards the target
         void update(const b2Vec2& target);
 
-        void drop(b2Vec2 startPos);
+        ///
+        /// @param expPos
+        /// drops experience at expPos
+        void drop(b2Vec2 expPos);
 
         virtual void doAttack(Player& player) = 0;
 

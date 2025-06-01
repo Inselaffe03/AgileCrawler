@@ -45,9 +45,9 @@ namespace Entity
         /// get position of the physics body
         /// \return position
         b2Vec2 getPosition() const;
-        void setPositionStart(b2Vec2 position);
-        b2Vec2 getPositionStart() const;
 
+        ///
+        /// @return true if it is spawned
         bool isSpawned() const
         {
             return bm_isSpawned;

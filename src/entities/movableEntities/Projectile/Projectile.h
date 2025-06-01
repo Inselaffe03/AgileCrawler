@@ -33,10 +33,10 @@ public:
     int getDamage() const { return m_damage; }
     bool isTimeExceeded() const { return m_timeExceeded; }
 
-    void setVelocity(const b2Vec2& velocity); //Set Velocity to the given value
-    b2Vec2 Projectile::getVelocity();
-    void Projectile::setDamage(int damage);
-    int Projectile::getDamage();
+    void setVelocity(b2Vec2& velocity); //Set Velocity to the given value
+    b2Vec2 getVelocity();
+    void setDamage(int damage);
+    int getDamage();
 private:
     b2Vec2 m_velocity;
     float m_lifetime; // unused, but can be used for future enhancements

@@ -70,7 +70,7 @@ std::unique_ptr<Projectile> Projectile::createAndFireFromPlayer(b2Vec2 position,
     return projectile;
 }
 
-void Projectile::setVelocity(const b2Vec2& velocity) {
+void Projectile::setVelocity(b2Vec2& velocity) {
     m_velocity = velocity;
 }
 

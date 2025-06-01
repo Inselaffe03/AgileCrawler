@@ -41,6 +41,8 @@ namespace Entity
 
         virtual void move(const b2Vec2& target) = 0;
 
+        void onHit(int damage);
+
         /*get and setter*/
 
         void setCurrentHp(int hp)

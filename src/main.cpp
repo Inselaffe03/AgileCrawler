@@ -15,6 +15,7 @@
 
 // Box2D physics engine
 #include "SFML/Graphics/Sprite.hpp"
+#include <numbers>
 
 //box2d
 #include "box2d/box2d.h"
@@ -28,9 +29,11 @@
 #include "InputHandler.h"
 #include "entities/movableEntities/Enemies/meleeEnemy.h"
 #include "Room.h"
+#include "entities/movableEntities/Projectile/Projectile.h"
 #include "Inventory/PlayerInventory.h"
 #include "Items/Item.h"
 #include "Inventory/Inventory.h"
+#include "Inventory/InventoryManager.h"
 #include "Inventory/Slot.h"
 #include "Items/ExampleItem.h"
 #include "entities/staticEntities/Experience/Experience.h"
@@ -48,9 +51,12 @@ enum class AppState
  * @brief Entry point of the AgileCrawler application.
  * @return Exit status code (0 for success).
  */
-
 int main()
 {
+    std::vector<std::unique_ptr<Projectile>> projectiles;
+
+    bool arrowSpawned = false;
+    int ArrowCooldown = 0;
     // Create SFML window and initialize ImGui-SFML
     sf::RenderWindow m_Window(
         sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
@@ -59,6 +65,24 @@ int main()
     m_Window.setFramerateLimit(FPS);
     ImGui::SFML::Init(m_Window);
 
+    // Assets Loading for Background
+
+    sf::Texture backgroundTexture;
+    sf::Texture foreroundTexture;
+
+    if (!backgroundTexture.loadFromFile("../../assets/Background.jpg"))
+    {
+        std::cerr << "Fehler beim Laden des Hintergrundbildes!" << std::endl;
+    }
+    if (!foreroundTexture.loadFromFile("../../assets/Wall_Background.png"))
+    {
+        std::cerr << "Fehler beim Laden des Vordergrundbildes!" << std::endl;
+    }
+
+    sf::Sprite backgroundSprite;
+    sf::Sprite foregroundSprite;
+    backgroundSprite.setTexture(backgroundTexture);
+    foregroundSprite.setTexture(foreroundTexture);
 
     AppState m_State = AppState::Menu;
 
@@ -67,7 +91,7 @@ int main()
     {
         switch (m_State)
         {
-            case AppState::Menu:
+        case AppState::Menu:
             {
                 // Display Start Menu and capture choice
                 StartMenu m_StartMenu(m_Window);
@@ -87,7 +111,7 @@ int main()
                 break;
             }
 
-            case AppState::Settings:
+        case AppState::Settings:
             {
                 SettingsMenu m_SettingsMenu(m_Window);
                 const int m_Choice = m_SettingsMenu.run();
@@ -96,7 +120,7 @@ int main()
                 break;
             }
 
-            case AppState::Credits:
+        case AppState::Credits:
             {
                 // Empty credits screen with back button
                 bool b_Back = false;
@@ -104,7 +128,7 @@ int main()
 
                 while (m_Window.isOpen() && !b_Back)
                 {
-                    sf::Event m_Event {};
+                    sf::Event m_Event{};
                     while (m_Window.pollEvent(m_Event))
                     {
                         ImGui::SFML::ProcessEvent(m_Event);
@@ -145,7 +169,7 @@ int main()
                 worldDef.gravity = b2Vec2 { 0, 0 };
                 worldDef.enableSleep = false;
                 b2WorldId m_WorldId { b2CreateWorld(&worldDef) };
-                entityHandler::getInstance(m_WorldId);
+
                 //creating the default room
                 Room room(m_WorldId);
                 //calculate offset to center the room later
@@ -232,6 +256,7 @@ int main()
                 InputHandler::Instance()->bindKey(Settings::get().moveRightKey);
                 InputHandler::Instance()->bindKey(Settings::get().moveLeftKey);
                 InputHandler::Instance()->bindKey(Settings::get().moveBackwardKey);
+                InputHandler::Instance()->bindKey(Settings::get().jumpKey);
 
                 //creating a MovingItem a la manzke
                 b2Vec2 playerPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
@@ -243,7 +268,9 @@ int main()
 
 
                 //creating an Inventory
-                PlayerInventory inventory(10, 5);
+                Inventory hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
+
+                PlayerInventory inventory(10, 5, INVENTORY_TYPES::PLAYER_INVENTORY);
                 bool inventoryVisible = false;
 
                 //Test Item for the inventory
@@ -257,12 +284,19 @@ int main()
                 inventory.getSlot(2).setItem(item3);
                 inventory.getSlot(2).setAmount(3);
 
+                //Example Chest
+                //Create Inventory as not opened
+                Inventory exampleChest(15, 5, INVENTORY_TYPES::NOT_OPENED);
+                //Change to OTHER if opened
+                //InventoryManager::addOrSetInventory(&exampleChest, INVENTORY_TYPES::OTHER);
+                //Remove again if closed or call Destructor
+                //InventoryManager::removeInventory(INVENTORY_TYPES::OTHER);
+
 
                 sf::Vector2i mousePosition;
 
                 while (m_Window.isOpen())
                 {
-                    float deltaTime { m_GameClock.restart().asSeconds() };
                     sf::Event event;
 
                     ImGui::SFML::ProcessEvent(event);
@@ -270,7 +304,6 @@ int main()
                     while (m_Window.pollEvent(event))
                     {
                         InputHandler::Instance()->updateReleases(event);
-                        ImGui::SFML::ProcessEvent(event);
 
                         // close event
                         if (event.type == sf::Event::Closed)
@@ -284,6 +317,18 @@ int main()
                         }
                     }
                     ImGui::SFML::Update(m_Window, m_GameClock.restart());
+
+
+                    if (InputHandler::Instance()->keyDown(Settings::get().jumpKey)) {
+                        if (!arrowSpawned) {
+                            auto newProjectile = Projectile::createAndFireFromPlayer(player.getPosition(),player.getRotation(), m_WorldId,"../../assets/Arrow_Sprite.png" , 52, 12, 0.8f);
+                            projectiles.push_back(std::move(newProjectile)); // zur Liste hinzufügen
+                            arrowSpawned = true;
+                        }
+                    }
+
+
+
                     auto player {entityHandler::getInstance().getPlayer()};
                     // Up-Down Movement
                     if (InputHandler::Instance()->keyDown(Settings::get().moveForwardKey))
@@ -376,16 +421,47 @@ int main()
                         //Render the room with the offset to center it on screen
                         currentRoom.render(m_Window, offsetX, offsetY);
                     }
+                    player.render(m_Window);
 
                     entityHandler::getInstance().render(m_Window);
 
-                    if (inventoryVisible)
+                    for (auto& exp: experiences)
                     {
-                        inventory.drawSlots(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
+                        exp.render(m_Window);
                     }
 
-                    //hit events box2d
-                    collisionHandler::handleCollision(m_WorldId, entityHandler::getInstance());
+
+
+
+
+
+                    for (const std::unique_ptr<Projectile>& projec : projectiles)
+                    {
+                        projec->update();
+                        projec->render(m_Window);
+                    }
+
+                    if (ArrowCooldown > FPS*3)
+                    {
+                        arrowSpawned = false;
+                        ArrowCooldown = 0;
+                    }else {
+
+                        ArrowCooldown++;
+                    }
+
+
+
+
+                    if (inventoryVisible) //Draw all open inventories
+                    {
+                        InventoryManager::drawAllOpenInventories(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
+                    }
+                    else //Hotbar is always visible
+                    {
+                        hotbar.drawSlots(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
+                        hotbar.drawItems(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
+                    }
 
                     //render imgui
                     ImGui::SFML::Render(m_Window);

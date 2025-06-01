@@ -1,19 +1,16 @@
-set(ENTITY_SOURCE
-
+set( ENTITY_SOURCE
         entities/movableEntities/MovableEntity.h
         entities/movableEntities/MovableEntity.cpp
         entities/movableEntities/Player.h
         entities/movableEntities/Player.cpp
         entities/movableEntities/Enemies/Enemy.cpp
         entities/movableEntities/Enemies/meleeEnemy.cpp
-
         entities/staticEntities/StaticEntity.cpp
         entities/staticEntities/Experience/Experience.cpp
         entities/staticEntities/Experience/Experience.h
-        entities/staticEntities/Experience/FadingText.cpp
 )
 
-set(STARTMENU_SOURCE
+set ( STARTMENU_SOURCE
         startmenu.cpp
         startmenu.h
         Settings/SettingsMenu.cpp
@@ -24,26 +21,31 @@ set(STARTMENU_SOURCE
         InputHandler.h
 )
 
-set(ROOM_SOURCE
+set ( ROOM_SOURCE
         Room.h
         Room.cpp
 )
 
-set(INVENTORY_SOURCE
+set( INVENTORY_SOURCE
         Inventory/Slot.cpp
         Inventory/Slot.h
         Inventory/Inventory.cpp
         Inventory/Inventory.h
         Inventory/PlayerInventory.cpp
         Inventory/PlayerInventory.h
+        Inventory/InventoryManager.cpp
+        Inventory/InventoryManager.h
 )
 
-set(ITEM_SOURCE
+set ( ITEM_SOURCE
         Items/Item.cpp
         Items/Item.h
         Items/ExampleItem.cpp
         Items/ExampleItem.h
+        entities/movableEntities/Projectile/Projectile.cpp
+        entities/movableEntities/Projectile/Projectile.h
         entities/staticEntities/Experience/FadingText.h
+        entities/staticEntities/Experience/FadingText.cpp
         entities/movableEntities/Enemies/Weapon.h
         entities/movableEntities/Enemies/Weapon.cpp
 )

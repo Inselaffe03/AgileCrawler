@@ -48,6 +48,11 @@ namespace Entity
         void setPositionStart(b2Vec2 position);
         b2Vec2 getPositionStart() const;
 
+        bool isSpawned() const
+        {
+            return bm_isSpawned;
+        }
+
         /// render the object to the window
         /// \param window the window, the object is drawn to
         void render(sf::RenderWindow &window);

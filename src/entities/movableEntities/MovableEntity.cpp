@@ -3,7 +3,7 @@
 //
 
 #include "MovableEntity.h"
-
+#include "../../entityHandler.h"
 #include <utility>
 
 using namespace Entity;
@@ -119,6 +119,12 @@ void MovableEntity::render(sf::RenderWindow& window)
     m_sprite.setPosition(getPosition().x * PPM, getPosition().y * PPM);
     m_sprite.setRotation(b2Rot_GetAngle(getRotation()) * DEG_PER_RAD);
     window.draw(m_sprite);
+}
+
+void MovableEntity::onHit(int damage) const
+{
+      sf::Vector2f position { this->getPosition().x * PPM, this->getPosition().y * PPM };
+    entityHandler::getInstance().createFadingText("- " + std::to_string(damage), position, sf::Color::Red);
 }
 
 std::ostream& operator<<(std::ostream& os, const MovableEntity& d)

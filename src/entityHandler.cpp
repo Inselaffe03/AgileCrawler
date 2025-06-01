@@ -1,0 +1,194 @@
+//
+// Created by patrik on 5/31/25.
+//
+#include <algorithm>
+#include "entityHandler.h"
+#include "entities/movableEntities/Player.h"
+#include "entities/movableEntities/Enemies/Enemy.h"
+#include "entities/movableEntities/Enemies/meleeEnemy.h"
+using namespace Entity;
+std::unique_ptr<entityHandler> entityHandler::m_instance = nullptr;
+
+entityHandler::entityHandler(const b2WorldId worldId)
+    : m_WorldId(worldId)
+{
+}
+
+entityHandler::~entityHandler()
+{
+    for (auto& enemy: enemies)
+    {
+        if (enemy->isSpawned())
+            enemy->Despawn();
+        enemy.reset();
+    }
+
+    for (auto& experience: experiences)
+    {
+        if (experience->isSpawned())
+            experience->Despawn();
+        experience.reset();
+    }
+
+    for (auto& fadingText: fadingTexts)
+    {
+        fadingText.reset();
+    }
+
+    if (player->isSpawned())
+        player->Despawn();
+    player.reset();
+}
+
+void entityHandler::updateEntities(float deltaTime)
+{
+    for (auto& enemy: enemies)
+    {
+        auto meleeEnemy = dynamic_cast<Entity::meleeEnemy *>(enemy.get());
+        if (meleeEnemy->isSpawned() && meleeEnemy->getCurrentHp() > 0)
+        {
+            meleeEnemy->update(getPlayer()->getPosition());
+            meleeEnemy->doAttack(getPlayer(), m_WorldId);
+        }
+    }
+
+    for (auto it = fadingTexts.begin(); it != fadingTexts.end();)
+    {
+        if (!it->get()->update(deltaTime))
+        {
+            it = fadingTexts.erase(it);
+        }
+        else
+        {
+            ++it;
+        }
+    }
+
+    player->update();
+}
+
+Player *entityHandler::getPlayer() const
+{
+    return player.get();
+}
+
+std::vector<std::unique_ptr<Entity::Enemy> >& entityHandler::getEnemies()
+{
+    return enemies;
+}
+
+std::vector<std::unique_ptr<FadingText> >& entityHandler::getFadingTexts()
+{
+    return fadingTexts;
+}
+
+std::vector<std::unique_ptr<Entity::Experience> >& entityHandler::getExperience()
+{
+    return experiences;
+}
+
+void entityHandler::createFadingText(const std::string& text, const sf::Vector2f& position, const sf::Color& color)
+{
+    fadingTexts.emplace_back(std::make_unique<FadingText>(text, position, color));
+}
+
+void entityHandler::createPlayer(const b2Vec2& position)
+{
+    player = std::make_unique<Entity::Player>(100, 100, 0);
+    player->Spawn(m_WorldId, position);
+}
+
+void entityHandler::createEnemy(const b2Vec2& position)
+{
+    enemies.emplace_back(
+        std::make_unique<meleeEnemy>(
+            10, 10, 100, 100, 2.73f, 2.5f)
+    );
+
+    enemies.back()->Spawn(m_WorldId, position);
+}
+
+void entityHandler::createExperience(const b2Vec2& position, int expAmount)
+{
+    experiences.emplace_back(
+        std::make_unique<Experience>(expAmount)
+    );
+
+    experiences.back()->Spawn(m_WorldId, position, 1.0f);
+}
+
+void entityHandler::removeEnemies()
+{
+    for (auto it = enemies.begin(); it != enemies.end();)
+    {
+        if ((*it)->getCurrentHp() <= 0)
+        {
+            if ((*it)->isSpawned())
+            {
+                auto tmpVec = (*it)->getPosition();
+                (*it)->Despawn();
+                (*it)->drop(tmpVec);
+            }
+            it = enemies.erase(it);
+        }
+        else
+        {
+            ++it;
+        }
+    }
+}
+/*
+void entityHandler::removeEnemy(std::unique_ptr<Enemy> enemy)
+{
+    auto it = std::find(enemies.begin(), enemies.end(), enemy.get());
+    if (it != enemies.end())
+    {
+        if ((*it)->isSpawned())
+        {
+            auto tmpVec = (*it)->getPosition();
+            (*it)->Despawn();
+            (*it)->drop(tmpVec);
+        }
+        enemies.erase(it);
+        enemies.shrink_to_fit();
+    }
+}
+*/
+void entityHandler::removeExperience(Entity::Experience *experience)
+{
+    auto it = std::find_if(experiences.begin(), experiences.end(),
+        [experience](const std::unique_ptr<Entity::Experience>& ptr){
+            return ptr.get() == experience;
+        });
+
+    if (it != experiences.end())
+    {
+        if ((*it)->isSpawned())
+            (*it)->Despawn();
+        experiences.erase(it);
+        experiences.shrink_to_fit();
+    }
+}void entityHandler::render(sf::RenderWindow& window)
+{
+    for (const auto& enemy: enemies)
+    {
+        if (auto melee = dynamic_cast<meleeEnemy*>(enemy.get()))
+            melee->render(window);
+        else
+            enemy->render(window);
+    }
+
+    for (const auto& experience: experiences)
+    {
+        experience->render(window);
+    }
+
+    player->render(window);
+
+    for (const auto& fadingText: fadingTexts)
+    {
+        fadingText->render(window);
+    }
+
+}
+

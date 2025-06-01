@@ -11,10 +11,11 @@ namespace Entity
     class Weapon : public MovableEntity{
     public:
         Weapon(int _damage);
-        void attack();
+        void attack(const float impulse);
 
         int getDamage(){ return m_damage;}
-        void setDamage(int damage){m_damage = damage;};
+        void setDamage(int damage){m_damage = damage;}
+
     private:
         int m_damage;
         b2RevoluteJointDef m_jointToOwner;

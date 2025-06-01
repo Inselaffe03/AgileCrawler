@@ -45,7 +45,6 @@ public:
 private:
     sf::Text m_Text;
     float m_Duration;
-    float m_ElapsedTime;
     sf::Vector2f m_Velocity;
 };
 

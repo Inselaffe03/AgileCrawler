@@ -12,7 +12,7 @@
 
 class Player;
 
-class Projectile : public MovableEntity {
+class Projectile : public Entity::MovableEntity {
 public:
     Projectile(std::string texturePath, int textureTopPos, int textureLeftPos, int textureWidth,
                int textureHeight, float scale, b2Vec2 velocity, float lifetime, int damage);
@@ -31,12 +31,14 @@ public:
         );
 
     void update();
-
+    int getDamage() const { return m_damage; }
+    bool isTimeExceeded() const { return m_timeExceeded; }
 private:
     b2Vec2 m_velocity;
     float m_lifetime; // unused, but can be used for future enhancements
     float m_elapsedTime;// unused, but can be used for future enhancements
     int m_damage;
+    bool m_timeExceeded = false;
 };
 
 

@@ -21,6 +21,7 @@
 #include "box2d/box2d.h"
 
 //custom
+#include "collisionHandler.h"
 #include "entities/movableEntities/Player.h"
 #include "Constants.h"
 #include "startmenu.h"
@@ -35,7 +36,10 @@
 #include "Inventory/InventoryManager.h"
 #include "Inventory/Slot.h"
 #include "Items/ExampleItem.h"
+#include "entities/staticEntities/Experience/Experience.h"
+#include "entities/staticEntities/Experience/FadingText.h"
 
+using namespace Entity;
 
 /// Application states for main loop
 enum class AppState
@@ -49,7 +53,6 @@ enum class AppState
  */
 int main()
 {
-    std::vector<Experience> experiences;
     std::vector<std::unique_ptr<Projectile>> projectiles;
 
     bool arrowSpawned = false;
@@ -88,7 +91,7 @@ int main()
     {
         switch (m_State)
         {
-            case AppState::Menu:
+        case AppState::Menu:
             {
                 // Display Start Menu and capture choice
                 StartMenu m_StartMenu(m_Window);
@@ -108,7 +111,7 @@ int main()
                 break;
             }
 
-            case AppState::Settings:
+        case AppState::Settings:
             {
                 SettingsMenu m_SettingsMenu(m_Window);
                 const int m_Choice = m_SettingsMenu.run();
@@ -117,7 +120,7 @@ int main()
                 break;
             }
 
-            case AppState::Credits:
+        case AppState::Credits:
             {
                 // Empty credits screen with back button
                 bool b_Back = false;
@@ -125,7 +128,7 @@ int main()
 
                 while (m_Window.isOpen() && !b_Back)
                 {
-                    sf::Event m_Event {};
+                    sf::Event m_Event{};
                     while (m_Window.pollEvent(m_Event))
                     {
                         ImGui::SFML::ProcessEvent(m_Event);
@@ -167,6 +170,8 @@ int main()
                 worldDef.enableSleep = false;
                 b2WorldId m_WorldId { b2CreateWorld(&worldDef) };
 
+                entityHandler::getInstance(m_WorldId);
+                collisionHandler collisionHandler;
                 //creating the default room
                 Room room(m_WorldId);
                 //calculate offset to center the room later
@@ -255,18 +260,14 @@ int main()
                 InputHandler::Instance()->bindKey(Settings::get().moveBackwardKey);
                 InputHandler::Instance()->bindKey(Settings::get().jumpKey);
 
-
-
-
-
-
-
                 //creating a MovingItem a la manzke
-                Player player = Player(100, 100, 0);
-                player.Spawn(m_WorldId, { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM });
+                b2Vec2 playerPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
+               entityHandler::getInstance().createPlayer(playerPosition);
 
-                meleeEnemy meleeEnemy { "../../assets/testsprite_player.png", 0, 0, 82, 34, 1.5f, 10, 100, 100 };
-                meleeEnemy.Spawn(m_WorldId, { rand() % 640 / 30.0f, rand() % 480 / 30.0f });
+                b2Vec2 enemyPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
+                //creating a melee enemy
+                entityHandler::getInstance().createEnemy(enemyPosition);
+
 
                 //creating an Inventory
                 Inventory hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
@@ -293,17 +294,18 @@ int main()
                 //Remove again if closed or call Destructor
                 //InventoryManager::removeInventory(INVENTORY_TYPES::OTHER);
 
-
                 sf::Vector2i mousePosition;
 
                 while (m_Window.isOpen())
                 {
+                    float deltaTime = m_GameClock.restart().asSeconds();
                     sf::Event event;
 
-                    ImGui::SFML::ProcessEvent(event);
 
                     while (m_Window.pollEvent(event))
                     {
+
+                    ImGui::SFML::ProcessEvent(event);
                         InputHandler::Instance()->updateReleases(event);
 
                         // close event
@@ -319,53 +321,57 @@ int main()
                     }
                     ImGui::SFML::Update(m_Window, m_GameClock.restart());
 
-
                     if (InputHandler::Instance()->keyDown(Settings::get().jumpKey)) {
                         if (!arrowSpawned) {
-                            auto newProjectile = Projectile::createAndFireFromPlayer(player.getPosition(),player.getRotation(), m_WorldId,"../../assets/Arrow_Sprite.png" , 52, 12, 0.8f);
-                            projectiles.push_back(std::move(newProjectile)); // zur Liste hinzufügen
+                            entityHandler::getInstance().createProjectile();
                             arrowSpawned = true;
                         }
                     }
 
-
-
+                    auto player {entityHandler::getInstance().getPlayer()};
                     // Up-Down Movement
                     if (InputHandler::Instance()->keyDown(Settings::get().moveForwardKey))
                     {
-                        player.setLinearVelocity({ player.getLinearVelocity().x, -PLAYER_SPEED });
+                        player->setLinearVelocity({ player->getLinearVelocity().x, -PLAYER_SPEED });
                     }
                     else if (InputHandler::Instance()->keyDown(Settings::get().moveBackwardKey))
                     {
-                        player.setLinearVelocity({ player.getLinearVelocity().x, PLAYER_SPEED });
+                        player->setLinearVelocity({ player->getLinearVelocity().x, PLAYER_SPEED });
                     }
                     else
                     {
-                        player.setLinearVelocity({ player.getLinearVelocity().x, 0 });
+                        player->setLinearVelocity({ player->getLinearVelocity().x, 0 });
                     }
                     // Left-Right Movement
                     if (InputHandler::Instance()->keyDown(Settings::get().moveRightKey))
                     {
-                        player.setLinearVelocity({ PLAYER_SPEED, player.getLinearVelocity().y });
+                        player->setLinearVelocity({ PLAYER_SPEED, player->getLinearVelocity().y });
                     }
                     else if (InputHandler::Instance()->keyDown(Settings::get().moveLeftKey))
                     {
-                        player.setLinearVelocity({ -PLAYER_SPEED, player.getLinearVelocity().y });
+                        player->setLinearVelocity({ -PLAYER_SPEED, player->getLinearVelocity().y });
                     }
                     else
                     {
-                        player.setLinearVelocity({ 0, player.getLinearVelocity().y });
+                        player->setLinearVelocity({ 0, player->getLinearVelocity().y });
                     }
                     // Rotation
                     mousePosition = InputHandler::Instance()->getMousePosition(m_Window);
 
                     ImGui::Begin("Hello, world!");
                     ImGui::Begin("Hello, world!", nullptr, ImGuiWindowFlags_None);
-                    if (ImGui::Button("Attack Enemy"))
+                    if (ImGui::Button("attack enemy"))
                     {
-                        // When button is clicked, damage the enemy
-                        meleeEnemy.setCurrentHp(meleeEnemy.getCurrentHp() - 10);
-                        std::cout << "Enemy HP: " << meleeEnemy.getCurrentHp() << std::endl;
+                        auto& enemies = entityHandler::getInstance().getEnemies();
+                        if (!enemies.empty())
+                        {
+                            auto& enemy = enemies.front();
+                            if (enemy->isSpawned())
+                            {
+                                enemy->setCurrentHp(enemy->getCurrentHp() - 20);
+                                enemy->onHit(20);
+                            }
+                        }
                     }
 
                     if (ImGui::Button("Load Room"))
@@ -387,45 +393,24 @@ int main()
                     }
 
                     // Display enemy health
-                    ImGui::Text("Enemy Health: %d/%d", meleeEnemy.getCurrentHp(), meleeEnemy.getMaxHp());
-                    ImGui::End();
 
                     ImGui::End();
+                    ImGui::End();
 
-                    if (meleeEnemy.getCurrentHp() <= 0)
-                    {
-                        if (meleeEnemy.bm_isSpawned)
-                        {
-                            b2Vec2 tmpVec = meleeEnemy.getPosition();
-                            meleeEnemy.Despawn();
-                            meleeEnemy.drop(experiences, tmpVec);
-                        }
-                    }
 
-                    for (auto& exp: experiences)
-                    {
-                        if (!exp.bm_isSpawned)
-                        {
-                            auto tmp = exp.getPositionStart();
-                            exp.Spawn(m_WorldId, tmp, 10);
-                        }
-                    }
+                    entityHandler::getInstance().removeEnemies();
+                    entityHandler::getInstance().removeProjectiles();
 
                     // Update loop
-                    player.update();
+                    entityHandler::getInstance().updateEntities(deltaTime);
+
                     // update player rotation
                     b2Vec2 relativePos {
-                    static_cast<float>(mousePosition.x) - player.getPosition().x * PPM,
-                    static_cast<float>(mousePosition.y) - player.getPosition().y * PPM
+                    static_cast<float>(mousePosition.x) - player->getPosition().x * PPM,
+                    static_cast<float>(mousePosition.y) - player->getPosition().y * PPM
                     };
                     float rotation = atan2(relativePos.y, relativePos.x);
-                    player.setRotation(b2MakeRot(rotation - PI / 2));
-
-                    if (meleeEnemy.getCurrentHp() > 0)
-                    {
-                        meleeEnemy.update(player);
-                        meleeEnemy.updateRot(player.getPosition());
-                    }
+                    player->setRotation(b2MakeRot(rotation - PI / 2));
 
                     InputHandler::Instance()->update();
 
@@ -436,26 +421,8 @@ int main()
                         //Render the room with the offset to center it on screen
                         currentRoom.render(m_Window, offsetX, offsetY);
                     }
-                    player.render(m_Window);
 
-                    if (meleeEnemy.getCurrentHp() > 0)
-                        meleeEnemy.render(m_Window);
-
-                    for (auto& exp: experiences)
-                    {
-                        exp.render(m_Window);
-                    }
-
-
-
-
-
-
-                    for (const std::unique_ptr<Projectile>& projec : projectiles)
-                    {
-                        projec->update();
-                        projec->render(m_Window);
-                    }
+                    entityHandler::getInstance().render(m_Window);
 
                     if (ArrowCooldown > FPS*3)
                     {
@@ -465,9 +432,6 @@ int main()
 
                         ArrowCooldown++;
                     }
-
-
-
 
                     if (inventoryVisible) //Draw all open inventories
                     {
@@ -479,6 +443,7 @@ int main()
                         hotbar.drawItems(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                     }
 
+                    collisionHandler.handleCollision(m_WorldId);
                     //render imgui
                     ImGui::SFML::Render(m_Window);
                     //display everything
@@ -493,10 +458,9 @@ int main()
                 {
                     currentRoom.unload();
                 }
-                b2DestroyWorld(m_WorldId);
-                std::cout << "player: " << player.bm_isSpawned << std::endl;
-                player.Despawn();
 
+                entityHandler::getInstance().~entityHandler();
+                b2DestroyWorld(m_WorldId);
                 // Return to menu if still open
                 if (m_Window.isOpen())
                     m_State = AppState::Menu;

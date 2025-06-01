@@ -25,7 +25,8 @@ void Projectile::setVelocity(const b2Vec2& velocity) {
 }
 
 
-void Projectile::update() {
+void Projectile::update()
+{
     // Zeitbasis: 1 Frame = 1/60 Sekunden
     constexpr float deltaTime = 1.0f / 60.0f;
 
@@ -36,12 +37,12 @@ void Projectile::update() {
         // Geschwindigkeit auf 0 setzen
         setLinearVelocity(b2Vec2{0.0f, 0.0f});
         setRotation(b2MakeRot(0.0f));  // Rotation auf 0 setzen
+        m_timeExceeded = true;
     } else {
         // Normale Kraft anwenden
         b2Body_ApplyForceToCenter(m_bodyId, getLinearVelocity(), false);
     }
 }
-
 
 
 
@@ -60,7 +61,7 @@ std::unique_ptr<Projectile> Projectile::createAndFireFromPlayer(b2Vec2 position,
 
     auto projectile = std::make_unique<Projectile>(
         texturePath, 0, 0, textureWidth, textureHeight, scale,
-        b2Vec2{0.0f, 0.0f}, 5.0f, 10
+        b2Vec2{0.0f, 0.0f}, 2.5f, 10
     );
 
     float offsetDistance = 2.0f;

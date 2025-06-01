@@ -12,87 +12,93 @@
 #include "SFML/Graphics/RenderWindow.hpp"
 #include "SFML/Graphics/RenderWindow.hpp"
 #include <cassert>
-#include <vector>
-
 
 
 #include "../../Constants.h"
 
+namespace Entity
+{
+    class MovableEntity {
+        std::string texturePath;
+        int textureTopPos, textureLeftPos, textureWidth, textureHeigth;
+        sf::Texture m_texture;
+        float scale;
+        b2ShapeId m_shapeID;
+    public:
+        b2BodyId m_bodyId;
+        bool bm_isSpawned;
+        sf::Sprite m_sprite;
 
-class MovableEntity {
-    std::string texturePath;
-    int textureTopPos, textureLeftPos, textureWidth, textureHeigth;
-    sf::Texture m_texture;
-    float scale;
-public:
-    b2BodyId m_bodyId;
-    bool bm_isSpawned;
-    sf::Sprite m_sprite;
+        /// ctor
+        /// \param _texturePath path to the combined sprite
+        /// \param _textureTopPos top pixel position of the sprite to render
+        /// \param _textureLeftPos left pixel position of the sprite to render
+        /// \param _textureWidth width of the sprite to render
+        /// \param _textureHeigth heigth of the sprite to render
+        MovableEntity(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth,
+                      int _textureHeigth, float _scale);
 
-    /// ctor
-    /// \param _texturePath path to the combined sprite
-    /// \param _textureTopPos top pixel position of the sprite to render
-    /// \param _textureLeftPos left pixel position of the sprite to render
-    /// \param _textureWidth width of the sprite to render
-    /// \param _textureHeigth heigth of the sprite to render
-    MovableEntity(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth,
-                  int _textureHeigth, float _scale);
+        virtual ~MovableEntity();
 
-    ~MovableEntity();
+        /// Spawns the Entity in the world
+        /// \param worldId the id to the physics world
+        /// \param position the starting position of the entity
+        /// \param scale scaling
+        void Spawn(b2WorldId worldId, b2Vec2 position);
 
-    /// Spawns the Entity in the world
-    /// \param worldId the id to the physics world
-    /// \param position the starting position of the entity
-    /// \param scale scaling
-    void Spawn(b2WorldId worldId, b2Vec2 position);
+        /// destroys the object and its childs
+        void Despawn();
 
+        /// get position of the physics body
+        /// \return position
+        b2Vec2 getPosition() const;
 
+        /// get linear velocity of the physics body
+        /// \return linear velocity
+        b2Vec2 getLinearVelocity() const;
 
-    /// destroys the object and its childs
-    void Despawn();
+        /// set linear velocity of the pyhsics body
+        /// \param new linear velocity
+        void setLinearVelocity(b2Vec2 velocity) const;
 
-    /// get position of the physics body
-    /// \return position
-    b2Vec2 getPosition() const;
+        /// set linear velocity of the pyhsics body
+        /// \param x new x-axis linear velocity
+        /// \param y new y-axis linear velocity
+        void setLinearVelocity(float x, float y) const;
 
-    /// get linear velocity of the physics body
-    /// \return linear velocity
-    b2Vec2 getLinearVelocity() const;
+        /// get rotation of the physics body
+        /// \return rotation. Get Angle of b2Rot with b2Rot_GetAngle(...) as radians.
+        b2Rot getRotation() const;
 
-    /// set linear velocity of the pyhsics body
-    /// \param new linear velocity
-    void setLinearVelocity(b2Vec2 velocity) const;
+        /// set rotation of the physics body
+        /// \param rotation new rotation, Convert radians to b2Rot with b2MakeRot(...).
+        void setRotation(b2Rot rotation) const;
 
-    /// set linear velocity of the pyhsics body
-    /// \param x new x-axis linear velocity
-    /// \param y new y-axis linear velocity
-    void setLinearVelocity(float x, float y) const;
+        /// get angular velocity of the pyhsics body
+        /// \return angular velocity in radians per second
+        float getAngularVelocity() const;
 
-    /// get rotation of the physics body
-    /// \return rotation. Get Angle of b2Rot with b2Rot_GetAngle(...) as radians.
-    b2Rot getRotation() const;
+        /// set angular velocity of the pyhsics body
+        /// \param a new angulat velocity in radians per second
+        void setAngularVelocity(float a) const;
 
-    /// set rotation of the physics body
-    /// \param rotation new rotation, Convert radians to b2Rot with b2MakeRot(...).
-    void setRotation(b2Rot rotation) const;
+        b2ShapeId getShapeId() const {
+            return m_shapeID;
+        }
 
-    /// get angular velocity of the pyhsics body
-    /// \return angular velocity in radians per second
-    float getAngularVelocity() const;
+        /// update physics. Call this before the render()
+        void update() const;
 
-    /// set angular velocity of the pyhsics body
-    /// \param a new angulat velocity in radians per second
-    void setAngularVelocity(float a) const;
+        /// render the object to the window
+        /// \param window the window, the object is drawn to
+        void render(sf::RenderWindow &window);
+        bool isSpawned() const {
+            return bm_isSpawned;
+        }
+        /// ostream
+        friend std::ostream &operator<<(std::ostream &os, MovableEntity const &d);
 
-    /// update physics. Call this before the render()
-    void update() const;
-
-    /// render the object to the window
-    /// \param window the window, the object is drawn to
-    void render(sf::RenderWindow &window);
-
-    /// ostream
-    friend std::ostream &operator<<(std::ostream &os, MovableEntity const &d);
-};
-
+        void onHit(int damage) const;
+    };
+}
 #endif //FH_PROJEKT_MOVABLEENTITY_H

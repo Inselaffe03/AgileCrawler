@@ -170,6 +170,7 @@ int main()
                 worldDef.enableSleep = false;
                 b2WorldId m_WorldId { b2CreateWorld(&worldDef) };
 
+                entityHandler::getInstance(m_WorldId);
                 //creating the default room
                 Room room(m_WorldId);
                 //calculate offset to center the room later
@@ -292,17 +293,18 @@ int main()
                 //Remove again if closed or call Destructor
                 //InventoryManager::removeInventory(INVENTORY_TYPES::OTHER);
 
-
                 sf::Vector2i mousePosition;
 
                 while (m_Window.isOpen())
                 {
+                    float deltaTime = m_GameClock.restart().asSeconds();
                     sf::Event event;
 
-                    ImGui::SFML::ProcessEvent(event);
 
                     while (m_Window.pollEvent(event))
                     {
+
+                    ImGui::SFML::ProcessEvent(event);
                         InputHandler::Instance()->updateReleases(event);
 
                         // close event
@@ -318,16 +320,12 @@ int main()
                     }
                     ImGui::SFML::Update(m_Window, m_GameClock.restart());
 
-
                     if (InputHandler::Instance()->keyDown(Settings::get().jumpKey)) {
                         if (!arrowSpawned) {
-                            auto newProjectile = Projectile::createAndFireFromPlayer(player.getPosition(),player.getRotation(), m_WorldId,"../../assets/Arrow_Sprite.png" , 52, 12, 0.8f);
-                            projectiles.push_back(std::move(newProjectile)); // zur Liste hinzufügen
+                            entityHandler::getInstance().createProjectile();
                             arrowSpawned = true;
                         }
                     }
-
-
 
                     auto player {entityHandler::getInstance().getPlayer()};
                     // Up-Down Movement
@@ -400,6 +398,7 @@ int main()
 
 
                     entityHandler::getInstance().removeEnemies();
+                    entityHandler::getInstance().removeProjectiles();
 
                     // Update loop
                     entityHandler::getInstance().updateEntities(deltaTime);
@@ -421,25 +420,8 @@ int main()
                         //Render the room with the offset to center it on screen
                         currentRoom.render(m_Window, offsetX, offsetY);
                     }
-                    player.render(m_Window);
 
                     entityHandler::getInstance().render(m_Window);
-
-                    for (auto& exp: experiences)
-                    {
-                        exp.render(m_Window);
-                    }
-
-
-
-
-
-
-                    for (const std::unique_ptr<Projectile>& projec : projectiles)
-                    {
-                        projec->update();
-                        projec->render(m_Window);
-                    }
 
                     if (ArrowCooldown > FPS*3)
                     {
@@ -449,9 +431,6 @@ int main()
 
                         ArrowCooldown++;
                     }
-
-
-
 
                     if (inventoryVisible) //Draw all open inventories
                     {
@@ -463,6 +442,7 @@ int main()
                         hotbar.drawItems(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                     }
 
+                    collisionHandler::handleCollision(m_WorldId, entityHandler::getInstance());
                     //render imgui
                     ImGui::SFML::Render(m_Window);
                     //display everything

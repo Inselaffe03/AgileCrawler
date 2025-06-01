@@ -38,28 +38,20 @@ void collisionHandler::handleCollision(const b2WorldId& world, entityHandler& en
 
         if (playerInvolved)
         {
-            // Iterate through all enemies to see if 'otherUserData' is a weapon of a meleeEnemy
-            for (auto& enemy: entityHandler.getEnemies()) // enemy_smart_ptr is likely std::unique_ptr<Enemy>
+            for (auto& enemy: entityHandler.getEnemies())
             {
-                // Attempt to cast the base Enemy pointer to a meleeEnemy pointer
                 Entity::meleeEnemy *meleeEnemy = dynamic_cast<Entity::meleeEnemy *>(enemy.get());
 
-                // Check if the cast was successful (i.e., if this enemy is indeed a meleeEnemy)
                 if (meleeEnemy)
                 {
-                    // Now we know melee_enemy_ptr is a valid meleeEnemy.
-                    // Check if it has a weapon and if that weapon is the 'otherUserData'.
                     if (meleeEnemy->m_weapon && otherUserData == meleeEnemy->m_weapon.get())
                     {
                         player_ptr->onHit(meleeEnemy->m_weapon->getDamage());
-                        // Depending on your game logic, you might want to 'return' or 'break' here.
-                        // For this example, we'll break the inner loop as we've identified the collision.
                         break;
                     }
                 }
             }
 
-            // If the collision involves the player and a static entity
             for ( auto& experience: entityHandler.getExperience() )
             {
                 if (otherUserData == experience.get()){

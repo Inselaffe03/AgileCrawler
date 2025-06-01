@@ -16,28 +16,8 @@ entityHandler::entityHandler(const b2WorldId worldId)
 
 entityHandler::~entityHandler()
 {
-    for (auto& enemy: enemies)
-    {
-        if (enemy->isSpawned())
-            enemy->Despawn();
-        enemy.reset();
-    }
-
-    for (auto& experience: experiences)
-    {
-        if (experience->isSpawned())
-            experience->Despawn();
-        experience.reset();
-    }
-
-    for (auto& fadingText: fadingTexts)
-    {
-        fadingText.reset();
-    }
-
-    if (player->isSpawned())
-        player->Despawn();
-    player.reset();
+    removeEnemies();
+    removeProjectiles();
 }
 
 void entityHandler::updateEntities(float deltaTime)
@@ -64,10 +44,18 @@ void entityHandler::updateEntities(float deltaTime)
         }
     }
 
+    for (auto& projectile: projectiles)
+    {
+        if (projectile->isSpawned())
+        {
+            projectile->update();
+        }
+    }
+
     player->update();
 }
 
-Player *entityHandler::getPlayer() const
+Entity::Player *entityHandler::getPlayer() const
 {
     return player.get();
 }
@@ -80,6 +68,11 @@ std::vector<std::unique_ptr<Entity::Enemy> >& entityHandler::getEnemies()
 std::vector<std::unique_ptr<FadingText> >& entityHandler::getFadingTexts()
 {
     return fadingTexts;
+}
+
+std::vector<std::unique_ptr<Projectile> >& entityHandler::getProjectiles()
+{
+    return projectiles;
 }
 
 std::vector<std::unique_ptr<Entity::Experience> >& entityHandler::getExperience()
@@ -137,6 +130,7 @@ void entityHandler::removeEnemies()
         }
     }
 }
+
 /*
 void entityHandler::removeEnemy(std::unique_ptr<Enemy> enemy)
 {
@@ -157,9 +151,10 @@ void entityHandler::removeEnemy(std::unique_ptr<Enemy> enemy)
 void entityHandler::removeExperience(Entity::Experience *experience)
 {
     auto it = std::find_if(experiences.begin(), experiences.end(),
-        [experience](const std::unique_ptr<Entity::Experience>& ptr){
-            return ptr.get() == experience;
-        });
+                           [experience](const std::unique_ptr<Entity::Experience>& ptr)
+                           {
+                               return ptr.get() == experience;
+                           });
 
     if (it != experiences.end())
     {
@@ -168,11 +163,13 @@ void entityHandler::removeExperience(Entity::Experience *experience)
         experiences.erase(it);
         experiences.shrink_to_fit();
     }
-}void entityHandler::render(sf::RenderWindow& window)
+}
+
+void entityHandler::render(sf::RenderWindow& window)
 {
     for (const auto& enemy: enemies)
     {
-        if (auto melee = dynamic_cast<meleeEnemy*>(enemy.get()))
+        if (auto melee = dynamic_cast<meleeEnemy *>(enemy.get()))
             melee->render(window);
         else
             enemy->render(window);
@@ -190,5 +187,36 @@ void entityHandler::removeExperience(Entity::Experience *experience)
         fadingText->render(window);
     }
 
+    for (auto& projectile: projectiles)
+    {
+        if (projectile->isSpawned())
+            projectile->render(window);
+    }
 }
 
+void entityHandler::createProjectile()
+{
+    projectiles.emplace_back(
+        Projectile::createAndFireFromPlayer(getPlayer()->getPosition(), getPlayer()->getRotation(), m_WorldId,
+                                            "../../assets/Arrow_Sprite.png", 52, 12, 0.8f)
+    );
+}
+
+void entityHandler::removeProjectiles()
+{
+    for (auto it = projectiles.begin(); it != projectiles.end();)
+    {
+        if (!(*it)->isSpawned() || (*it)->isTimeExceeded())
+        {
+            if ((*it)->isSpawned())
+            {
+                (*it)->Despawn();
+                it = projectiles.erase(it);
+            }
+        }
+        else
+        {
+            ++it;
+        }
+    }
+}

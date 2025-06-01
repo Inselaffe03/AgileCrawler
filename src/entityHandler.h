@@ -8,6 +8,7 @@
 
 #include "entities/movableEntities/Player.h"
 #include "entities/movableEntities/Enemies/Enemy.h"
+#include "entities/movableEntities/Projectile/Projectile.h"
 #include "entities/staticEntities/Experience/Experience.h"
 #include "entities/staticEntities/Experience/FadingText.h"
 
@@ -42,11 +43,15 @@ public:
     void createFadingText(const std::string& text, const sf::Vector2f& position,
                           const sf::Color& color);
 
+    void createProjectile();
+
     void updateEntities(float deltaTime);
+
     void removeEnemies();
-    void removeEnemy(std::unique_ptr<Entity::Enemy> enemy);
 
     void removeExperience(Entity::Experience *experience);
+
+    void removeProjectiles();
 
     void render(sf::RenderWindow& window);
 
@@ -58,6 +63,8 @@ public:
 
     std::vector<std::unique_ptr<FadingText> >& getFadingTexts();
 
+    std::vector<std::unique_ptr<Projectile>>& getProjectiles();
+
 private:
     explicit entityHandler(b2WorldId worldId);
     static std::unique_ptr<entityHandler> m_instance;
@@ -65,7 +72,7 @@ private:
     std::unique_ptr<Entity::Player> player;
     std::vector<std::unique_ptr<Entity::Enemy> > enemies;
     std::vector<std::unique_ptr<Entity::Experience> > experiences;
-
+    std::vector<std::unique_ptr<Projectile>> projectiles;
     std::vector<std::unique_ptr<FadingText> > fadingTexts;
 
     b2WorldId m_WorldId;

@@ -3,7 +3,7 @@
 //
 
 #include "meleeEnemy.h"
-using namespace Entity::Enemy;
+using namespace Entity;
 
 void meleeEnemy::move(const b2Vec2& target)
 {
@@ -26,38 +26,38 @@ void meleeEnemy::move(const b2Vec2& target)
     setLinearVelocity(direction.x * m_movementSpeed, direction.y * m_movementSpeed);
 }
 
-void meleeEnemy::doAttack(Player& player)
+void meleeEnemy::doAttack(Player* player, const b2WorldId& worldId)
 {
+    ++m_frameCounter;
     //auto target { findPlayerPos( /*EINE INSTANZ vom player*/) };
     //moving towards the player
     //if inReach(target) swing sword
-    move(player.getPosition());
-    if (inReach(player.getPosition()))
+    move(player->getPosition());
+    if (!m_weapon && inReach(player->getPosition()))
     {
-        if (m_weapon)
+        equipWeapon(worldId);
+    }
+
+    if (m_weapon)
+    {
+        if (m_frameCounter % 60 == 0 && inReach(player->getPosition()))
         {
             b2RevoluteJoint_EnableMotor(m_weaponJoint, true);
-            b2RevoluteJoint_SetMotorSpeed(m_weaponJoint, 0.5f);
+            if (b2RevoluteJoint_GetAngle(m_weaponJoint) <= -0.45 * PI)
+                m_weapon->attack(20);
+            else if (b2RevoluteJoint_GetAngle(m_weaponJoint) >= 0.45 * PI)
+                m_weapon->attack(-20);
         }
     }
-    else
-    {
-        b2RevoluteJoint_SetMotorSpeed(m_weaponJoint, 0.0f);
-        b2RevoluteJoint_EnableMotor(m_weaponJoint, false);
-    }
 }
+
+
 
 bool meleeEnemy::inReach(const b2Vec2& target) const
 {
     const auto distance { b2Distance(this->getPosition(), target) };
 
     return distance <= m_attackRange;
-}
-
-void meleeEnemy::update() const
-{
-    MovableEntity::update();
-    m_weapon->update();
 }
 
 void meleeEnemy::equipWeapon(const b2WorldId worldId)
@@ -67,26 +67,32 @@ void meleeEnemy::equipWeapon(const b2WorldId worldId)
 
     // Get enemy position and spawn weapon nearby
     b2Vec2 enemyPos = getPosition();
-    m_weapon->Spawn(worldId, { enemyPos.x + 0.5f, enemyPos.y });
+    b2Vec2 worldAnchor { enemyPos.x + 0.3f, enemyPos.y + 0.9f };
+    m_weapon->Spawn(worldId, worldAnchor);
 
     // Create joint configuration
     b2RevoluteJointDef jointDef = b2DefaultRevoluteJointDef();
     jointDef.bodyIdA = m_bodyId;
     jointDef.bodyIdB = m_weapon->m_bodyId;
-    jointDef.collideConnected = true;
+    jointDef.collideConnected = false;
+
 
     // Set anchor points (right hand of enemy)
-    jointDef.localAnchorA = { 0.3f, 0.1f }; // Relative to enemy center
-    jointDef.localAnchorB = { -0.2f, 0.0f }; // Relative to weapon center
+    jointDef.localAnchorA = b2Body_GetLocalPoint(m_bodyId, worldAnchor);
+
+    worldAnchor = { m_weapon->getPosition().x, m_weapon->getPosition().y + 0.9f };
+    jointDef.localAnchorB = b2Body_GetLocalPoint(m_weapon->m_bodyId, worldAnchor);
 
     // Configure joint limits and motor
     jointDef.enableLimit = true;
-    jointDef.lowerAngle = -0.25 * PI;
-    jointDef.upperAngle = 0.25 * PI;
+    jointDef.lowerAngle = -0.5 * PI;
+    jointDef.upperAngle = 0.5 * PI;
+
+    jointDef.referenceAngle = 180.f;
 
     jointDef.enableMotor = true;
     jointDef.motorSpeed = 0.0f;
-    jointDef.maxMotorTorque = 1.0f;
+    jointDef.maxMotorTorque = 20.0f;
 
     // Create joint
     m_weaponJoint = b2CreateRevoluteJoint(worldId, &jointDef);
@@ -96,7 +102,13 @@ void meleeEnemy::render(sf::RenderWindow& window)
 {
     MovableEntity::render(window);
     if (m_weapon)
+    {
         this->m_weapon->render(window);
+    }
+}
+
+void meleeEnemy::doAttack(Player& player)
+{
 }
 
 void meleeEnemy::Despawn()

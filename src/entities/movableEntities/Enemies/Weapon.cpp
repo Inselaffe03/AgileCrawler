@@ -11,7 +11,7 @@ Weapon::Weapon(int _damage)
 {
 }
 
-void Weapon::attack()
+void Weapon::attack(const float impulse)
 {
-    b2Body_ApplyAngularImpulse(this->m_bodyId, 0.5f, 0.f);
+    b2Body_ApplyAngularImpulse(this->m_bodyId, impulse, false);
 }

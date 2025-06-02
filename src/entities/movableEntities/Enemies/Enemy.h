@@ -6,22 +6,19 @@
 #define ENEMY_H
 
 #include <string>
-#include "../MovableEntity.h"
 #include "../Player.h"
-#include <utility>
 #include "../../staticEntities/Experience/Experience.h"
 
-namespace Entity::Enemy
+namespace Entity
 {
     class Enemy : public MovableEntity
     {
     public:
         Enemy() = delete;
 
-        Enemy(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth,
-              int _textureHeigth, float _scale, int damage, int experience, int maxHp, int currentHp, float attackRange,
-              float movementSpeed): MovableEntity(std::move(_texturePath), _textureTopPos, _textureLeftPos, _textureWidth,
-                                                  _textureHeigth, _scale), m_damage { damage }, m_experience { experience },
+        Enemy(int damage, int experience, int maxHp, int currentHp, float attackRange,
+              float movementSpeed): MovableEntity("../../assets/Char_Barb_Sprite.png", 0, 0, 128, 128, 1.5f),
+                                    m_damage { damage }, m_experience { experience },
                                     m_maxHp { maxHp }, m_currentHp { currentHp }, m_attackRange { attackRange },
                                     m_movementSpeed { movementSpeed }
         {
@@ -29,25 +26,21 @@ namespace Entity::Enemy
 
         ~Enemy() = default;
 
-        b2Vec2 findPlayerPos(const Player& player) const;
+        ///
+        /// @param target
+        /// update the enemy's position and rotation towards the target
+        void update(const b2Vec2& target);
 
-        void updateRot(const b2Vec2& target);
-
-        void drop(std::vector<Experience>& experiences, b2Vec2 startPos);
+        ///
+        /// @param expPos
+        /// drops experience at expPos
+        void drop(b2Vec2 expPos);
 
         virtual void doAttack(Player& player) = 0;
 
         virtual void move(const b2Vec2& target) = 0;
 
-        void damage(const int damage, std::vector<FadingText>& fadingTexts)
-        {
-            m_currentHp -= damage;
-            fadingTexts.emplace_back(
-                std::to_string(damage),
-                sf::Vector2f(getPosition().x * PPM, (getPosition().y * PPM) - m_sprite.getGlobalBounds().height),
-                sf::Color::Red
-            );
-        }
+        void onHit(int damage);
 
         /*get and setter*/
 
@@ -81,5 +74,6 @@ namespace Entity::Enemy
         float m_movementSpeed;
     };
 }
+
 
 #endif //ENEMY_H

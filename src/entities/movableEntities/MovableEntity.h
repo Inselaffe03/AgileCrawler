@@ -93,8 +93,13 @@ namespace Entity
         /// \param window the window, the object is drawn to
         virtual void render(sf::RenderWindow &window);
 
+        bool isSpawned() const {
+            return bm_isSpawned;
+        }
         /// ostream
         friend std::ostream &operator<<(std::ostream &os, MovableEntity const &d);
+
+        void onHit(int damage) const;
     };
 }
 #endif //FH_PROJEKT_MOVABLEENTITY_H

@@ -13,18 +13,22 @@ namespace Entity
     class Experience : public StaticEntity
     {
     public:
-        Experience(int amount, std::string texturePath, int textureTopPos, int textureLeftPos, int textureWidth,
-                   int textureHeigth)
-            : m_xpAmount(amount), StaticEntity(texturePath, textureTopPos, textureLeftPos, textureWidth, textureHeigth)
+        Experience() = delete;
+
+        Experience(int amount)
+            : m_xpAmount { amount },
+              StaticEntity("../../assets/experience_points.png", 0, 0, 52, 52)
         {
         };
 
         ~Experience() = default;
 
+        ///
+        /// @return the m_xpAmount
         int getExp() const;
 
     private:
-        int m_xpAmount { 0 };
+        int m_xpAmount;
     };
 }
 

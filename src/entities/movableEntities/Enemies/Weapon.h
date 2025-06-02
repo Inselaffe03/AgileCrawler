@@ -10,11 +10,22 @@ namespace Entity
 {
     class Weapon : public MovableEntity{
     public:
+        ///
+        /// @param _damage
         Weapon(int _damage);
-        void attack();
 
-        int getDamage(){ return m_damage;}
-        void setDamage(int damage){m_damage = damage;};
+        ///
+        /// @param impulse moves the weapon in the direction of the impulse
+        void attack(const float impulse);
+
+        ///
+        /// @return the damage of the weapon
+        int getDamage()const { return m_damage;}
+
+        ///
+        /// @param damage sets the damage of the weapon
+        void setDamage(int damage){m_damage = damage;}
+
     private:
         int m_damage;
         b2RevoluteJointDef m_jointToOwner;

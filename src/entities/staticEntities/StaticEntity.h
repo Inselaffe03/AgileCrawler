@@ -45,8 +45,13 @@ namespace Entity
         /// get position of the physics body
         /// \return position
         b2Vec2 getPosition() const;
-        void setPositionStart(b2Vec2 position);
-        b2Vec2 getPositionStart() const;
+
+        ///
+        /// @return true if it is spawned
+        bool isSpawned() const
+        {
+            return bm_isSpawned;
+        }
 
         /// render the object to the window
         /// \param window the window, the object is drawn to

@@ -62,7 +62,7 @@ void entityHandler::updateEntities(float deltaTime)
     }
 
     // update if a chest is in the players range to be opened with inventory
-    for (const auto& chest : chests)
+    for (const auto& chest : itemContainer)
     {
         if (chest->isSpawned() && b2Distance(chest->getPosition(), player->getPosition()) < CHEST_OPEN_DISTANCE)
         {
@@ -96,10 +96,11 @@ std::vector<std::unique_ptr<Projectile>>& entityHandler::getProjectiles()
     return projectiles;
 }
 
-std::vector<std::unique_ptr<Entity::Chest>>& entityHandler::getChests()
+std::vector<std::unique_ptr<Entity::ItemContainer>>& entityHandler::getItemContainer()
 {
-    return chests;
+    return itemContainer;
 }
+
 
 std::vector<std::unique_ptr<Entity::Experience>>& entityHandler::getExperience()
 {
@@ -198,9 +199,9 @@ void entityHandler::render(sf::RenderWindow& window)
         experience->render(window);
     }
 
-    for (const auto& chest : chests)
+    for (const auto& container : itemContainer)
     {
-        chest->render(window);
+        container->render(window);
     }
 
     player->render(window);
@@ -225,10 +226,14 @@ void entityHandler::createProjectile()
     );
 }
 
-void entityHandler::createChest(int _inventorySize, int _inventoryRowLength, const b2Vec2 _position, std::vector<Item> &_items, std::vector<int> amounts)
+void entityHandler::createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, const b2Vec2 _position, std::vector<Item> &_items, std::vector<int> amounts)
 {
-    chests.emplace_back(std::make_unique<Chest>(_inventorySize, _inventoryRowLength, _items, amounts));
-    chests[chests.size() - 1]->Spawn(m_WorldId, _position, 2);
+    itemContainer.emplace_back(std::make_unique<ItemContainer>(_inventorySize, _inventoryRowLength, _type));
+    for (int i = 0; i < _items.size(); i++)
+    {
+        itemContainer[itemContainer.size() - 1]->setItem(i, _items[i], amounts[i]);
+    }
+    itemContainer[itemContainer.size() - 1]->Spawn(m_WorldId, _position, 2);
 }
 
 void entityHandler::removeProjectiles()
@@ -251,7 +256,7 @@ void entityHandler::removeProjectiles()
     projectiles.shrink_to_fit();
 }
 
-void entityHandler::removeChests()
+void entityHandler::removeAllItemContainer()
 {
-    chests.clear();
+    itemContainer.clear();
 }

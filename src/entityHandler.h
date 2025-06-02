@@ -9,7 +9,7 @@
 #include "entities/movableEntities/Player.h"
 #include "entities/movableEntities/Enemies/Enemy.h"
 #include "entities/movableEntities/Projectile/Projectile.h"
-#include "entities/staticEntities/Chest.h"
+#include "entities/staticEntities/ItemContainer.h"
 #include "entities/staticEntities/Experience/Experience.h"
 #include "entities/staticEntities/Experience/FadingText.h"
 
@@ -66,12 +66,12 @@ public:
     void createProjectile();
 
     ///
-    /// @param _inventorySize size of the chests inventory
-    /// @param _inventoryRowLength rowLength of the chests inventory
-    /// @param _position spawn position of the chest in the world
+    /// @param _inventorySize size of the itemContainers inventory
+    /// @param _inventoryRowLength rowLength of the itemContainers inventory
+    /// @param _position spawn position of the itemContainers in the world
     /// @param _items
     /// @param amounts
-    void createChest(int _inventorySize, int _inventoryRowLength, b2Vec2 _position, std::vector<Item>& _items, std::vector<int> amounts);
+    void createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, b2Vec2 _position, std::vector<Item>& _items, std::vector<int> amounts);
 
     ///
     /// @param deltaTime
@@ -92,8 +92,8 @@ public:
     void removeProjectiles();
 
     ///
-    /// removes all chests from the world
-    void removeChests();
+    /// removes all itemContainers from the world
+    void removeAllItemContainer();
 
     ///
     /// @param window
@@ -110,7 +110,7 @@ public:
 
     std::vector<std::unique_ptr<Projectile>>& getProjectiles();
 
-    std::vector<std::unique_ptr<Entity::Chest>>& getChests();
+    std::vector<std::unique_ptr<Entity::ItemContainer>>& getItemContainer();
 
 private:
     explicit entityHandler(b2WorldId worldId);
@@ -122,7 +122,7 @@ private:
     std::vector<std::unique_ptr<Projectile>> projectiles;
     std::vector<std::unique_ptr<Entity::MovableEntity> > movableEntities;
     std::vector<std::unique_ptr<FadingText> > fadingTexts;
-    std::vector<std::unique_ptr<Entity::Chest> > chests;
+    std::vector<std::unique_ptr<Entity::ItemContainer> > itemContainer;
 
     b2WorldId m_WorldId;
 };

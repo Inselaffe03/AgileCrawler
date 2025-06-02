@@ -30,7 +30,6 @@
 #include "entities/movableEntities/Enemies/meleeEnemy.h"
 #include "Room.h"
 #include "entities/movableEntities/Projectile/Projectile.h"
-#include "entities/staticEntities/Chest.h"
 #include "Inventory/PlayerInventory.h"
 #include "Items/Item.h"
 #include "Inventory/Inventory.h"
@@ -250,7 +249,7 @@ int main()
                 ExampleChestItem item6{6, "chestItem3"};
                 std::vector<Item> items{item4, item5, item6};
                 std::vector<int> amounts {1, 2, 3};
-                entityHandler::getInstance().createChest(10, 5, {10, 10}, items, amounts);
+                entityHandler::getInstance().createItemContainer(CONTAINER_TYPE::CHEST, 10, 5, {10, 10}, items, amounts);
 
                 //creating a MovingItem a la manzke
                 b2Vec2 playerPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};

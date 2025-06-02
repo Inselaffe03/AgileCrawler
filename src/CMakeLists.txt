@@ -14,10 +14,8 @@ set( ENTITY_SOURCE
         entities/staticEntities/Experience/FadingText.cpp
         entities/movableEntities/Enemies/Weapon.h
         entities/movableEntities/Enemies/Weapon.cpp
-        entities/staticEntities/Chest.cpp
-        entities/staticEntities/Chest.h
-        entities/staticEntities/Lootbag.cpp
-        entities/staticEntities/Lootbag.h
+        entities/staticEntities/ItemContainer.cpp
+        entities/staticEntities/ItemContainer.h
 )
 
 set ( STARTMENU_SOURCE

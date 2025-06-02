@@ -4,6 +4,9 @@
 #include <SFML/Graphics/ConvexShape.hpp>
 #include "../../Constants.h"
 using namespace Entity;
+
+StaticEntity::StaticEntity() = default;
+
 StaticEntity::StaticEntity(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth,
                            int _textureHeight): texturePath(std::move(_texturePath)),
                                                 textureTopPos(_textureTopPos), textureLeftPos(_textureLeftPos),
@@ -24,6 +27,22 @@ StaticEntity::~StaticEntity()
     {
         Despawn();
     }
+}
+
+void StaticEntity::setTexture(std::string _texturePath, const int _textureTopPos, const int _textureLeftPos, const int _textureWidth,
+    const int _textureHeight)
+{
+    texturePath = std::move(_texturePath);
+    textureTopPos = _textureTopPos;
+    textureLeftPos = _textureLeftPos;
+    textureWidth = _textureWidth;
+    textureHeight = _textureHeight;
+
+    m_texture.loadFromFile(texturePath, sf::IntRect(textureLeftPos, textureTopPos, textureWidth, textureHeight));
+    m_texture.setSmooth(true);
+    m_sprite.setTexture(m_texture);
+    m_sprite.setScale(.5, .5);
+    m_sprite.setOrigin(m_sprite.getLocalBounds().width / 2.f, m_sprite.getLocalBounds().height / 2.f);
 }
 
 void StaticEntity::Spawn(b2WorldId worldId, b2Vec2 position, float scale)
@@ -66,9 +85,7 @@ b2Vec2 StaticEntity::getPosition() const
 
 void StaticEntity::render(sf::RenderWindow& window)
 {
-
     m_sprite.setTexture(m_texture);
     m_sprite.setPosition(getPosition().x * PPM, getPosition().y * PPM);
     window.draw(m_sprite);
-
 }

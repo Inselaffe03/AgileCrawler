@@ -145,52 +145,52 @@ int main()
                 break;
             }
 
-            case AppState::Game:
+        case AppState::Game:
             {
                 // Initialize Box2D world
                 b2WorldDef worldDef = b2DefaultWorldDef();
-                worldDef.gravity = b2Vec2 { 0, 0 };
+                worldDef.gravity = b2Vec2{0, 0};
                 worldDef.enableSleep = false;
-                b2WorldId m_WorldId { b2CreateWorld(&worldDef) };
+                b2WorldId m_WorldId{b2CreateWorld(&worldDef)};
 
                 entityHandler::getInstance(m_WorldId);
                 collisionHandler collisionHandler;
                 //creating the default room
                 Room room(m_WorldId);
                 //calculate offset to center the room later
-                int offsetX { (WINDOW_WIDTH - room.room_width * room.tile_size) / 2 };
-                int offsetY { (WINDOW_HEIGHT - room.room_height * room.tile_size) / 2 };
+                int offsetX{(WINDOW_WIDTH - room.room_width * room.tile_size) / 2};
+                int offsetY{(WINDOW_HEIGHT - room.room_height * room.tile_size) / 2};
                 //load the rooms collision with position based on the offset
                 room.load(offsetX, offsetY);
 
                 //creating custom room
                 int layout[ROOM_HEIGHT][ROOM_WIDTH] = {
-                { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
-                { 1, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1 },
-                { 1, 3, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 3, 1 },
-                { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-                { 1, 0, 4, 0, 0, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 0, 0, 4, 0, 1 },
-                { 1, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 1 },
-                { 1, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 1 },
-                { 1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-                { 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1 },
-                { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-                { 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2 },
-                { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-                { 1, 3, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 3, 1 },
-                { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1 },
-                { 1, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 4, 0, 1 },
-                { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 1 },
-                { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 1 },
-                { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-                { 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1 },
-                { 1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 1 },
-                { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
+                    {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
+                    {1, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1},
+                    {1, 3, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 3, 1},
+                    {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+                    {1, 0, 4, 0, 0, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 0, 0, 4, 0, 1},
+                    {1, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 1},
+                    {1, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 1},
+                    {1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+                    {1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1},
+                    {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+                    {2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2},
+                    {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+                    {1, 3, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 3, 1},
+                    {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1},
+                    {1, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 4, 0, 1},
+                    {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 1},
+                    {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 1},
+                    {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+                    {1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1},
+                    {1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 1},
+                    {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
                 };
-                Room customRoom { m_WorldId, layout };
+                Room customRoom{m_WorldId, layout};
 
                 //
-                Room currentRoom { customRoom };
+                Room currentRoom{customRoom};
 
                 // Calculate physics scaling
                 const float m_WidthBox2D = WINDOW_WIDTH / PPM;
@@ -200,31 +200,31 @@ int main()
                 auto createBoundaries = [&]()
                 {
                     b2BodyDef boundaryDef = b2DefaultBodyDef();
-                    boundaryDef.position = b2Vec2 { 0.0f, 0.0f };
+                    boundaryDef.position = b2Vec2{0.0f, 0.0f};
                     b2BodyId boundaryId = b2CreateBody(m_WorldId, &boundaryDef);
 
                     b2ShapeDef shapeDef = b2DefaultShapeDef();
                     shapeDef.material.friction = 0.3f;
 
                     std::array<b2Segment, 4> edges = {
-                    b2Segment {
-                    { 0, m_HeightBox2D },
-                    { m_WidthBox2D, m_HeightBox2D }
-                    },
-                    b2Segment {
-                    { 0, 0 },
-                    { m_WidthBox2D, 0 }
-                    },
-                    b2Segment {
-                    { 0, 0 },
-                    { 0, m_HeightBox2D }
-                    },
-                    b2Segment {
-                    { m_WidthBox2D, 0 },
-                    { m_WidthBox2D, m_HeightBox2D }
-                    }
+                        b2Segment{
+                            {0, m_HeightBox2D},
+                            {m_WidthBox2D, m_HeightBox2D}
+                        },
+                        b2Segment{
+                            {0, 0},
+                            {m_WidthBox2D, 0}
+                        },
+                        b2Segment{
+                            {0, 0},
+                            {0, m_HeightBox2D}
+                        },
+                        b2Segment{
+                            {m_WidthBox2D, 0},
+                            {m_WidthBox2D, m_HeightBox2D}
+                        }
                     };
-                    for (auto& e: edges)
+                    for (auto& e : edges)
                     {
                         b2CreateSegmentShape(boundaryId, &shapeDef, &e);
                     }
@@ -244,17 +244,18 @@ int main()
                 InputHandler::Instance()->bindKey(Settings::get().jumpKey);
 
                 // create a chest
-                std::vector<Item> chestItems;
-                chestItems.push_back(ExampleItem(0, "chestItem1"));
-                chestItems.push_back(ExampleItem(1, "chestItem2"));
-                chestItems.push_back(ExampleItem(2, "chestItem3"));
-                entityHandler::getInstance().createChest(10, 5, {10, 10}, chestItems);
+                ExampleItem item4{4, "chestItem1"};
+                ExampleItem item5{5, "chestItem2"};
+                ExampleItem item6{6, "chestItem3"};
+                std::vector<Item> items{item4, item5, item6};
+                std::vector<int> amounts {1, 2, 3};
+                entityHandler::getInstance().createChest(10, 5, {10, 10}, items, amounts);
 
                 //creating a MovingItem a la manzke
-                b2Vec2 playerPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
-               entityHandler::getInstance().createPlayer(playerPosition);
+                b2Vec2 playerPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
+                entityHandler::getInstance().createPlayer(playerPosition);
 
-                b2Vec2 enemyPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
+                b2Vec2 enemyPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
                 //creating a melee enemy
                 entityHandler::getInstance().createEnemy(enemyPosition);
 
@@ -262,19 +263,19 @@ int main()
                 //creating an Inventory
                 Inventory hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
 
-                PlayerInventory inventory(10, 5, INVENTORY_TYPES::PLAYER_INVENTORY);
+                PlayerInventory playerInventory(10, 5, INVENTORY_TYPES::PLAYER_INVENTORY);
                 bool inventoryVisible = false;
 
                 //Test Item for the inventory
-                ExampleItem item1 { 1, "item1" };
-                ExampleItem item2 { 1, "item2" };
-                ExampleItem item3 { 1, "item3" };
-                inventory.getSlot(0).setItem(item1);
-                inventory.getSlot(0).setAmount(1);
-                inventory.getSlot(1).setItem(item2);
-                inventory.getSlot(1).setAmount(2);
-                inventory.getSlot(2).setItem(item3);
-                inventory.getSlot(2).setAmount(3);
+                ExampleItem item1{1, "item1"};
+                ExampleItem item2{1, "item2"};
+                ExampleItem item3{1, "item3"};
+                playerInventory.getSlot(0).setItem(item1);
+                playerInventory.getSlot(0).setAmount(1);
+                playerInventory.getSlot(1).setItem(item2);
+                playerInventory.getSlot(1).setAmount(2);
+                playerInventory.getSlot(2).setItem(item3);
+                playerInventory.getSlot(2).setAmount(3);
 
                 sf::Vector2i mousePosition;
 
@@ -286,8 +287,7 @@ int main()
 
                     while (m_Window.pollEvent(event))
                     {
-
-                    ImGui::SFML::ProcessEvent(event);
+                        ImGui::SFML::ProcessEvent(event);
                         InputHandler::Instance()->updateReleases(event);
 
                         // close event
@@ -303,39 +303,41 @@ int main()
                     }
                     ImGui::SFML::Update(m_Window, m_GameClock.restart());
 
-                    if (InputHandler::Instance()->keyDown(Settings::get().jumpKey)) {
-                        if (!arrowSpawned) {
+                    if (InputHandler::Instance()->keyDown(Settings::get().jumpKey))
+                    {
+                        if (!arrowSpawned)
+                        {
                             entityHandler::getInstance().createProjectile();
                             arrowSpawned = true;
                         }
                     }
 
-                    auto player {entityHandler::getInstance().getPlayer()};
+                    auto player{entityHandler::getInstance().getPlayer()};
                     // Up-Down Movement
                     if (InputHandler::Instance()->keyDown(Settings::get().moveForwardKey))
                     {
-                        player->setLinearVelocity({ player->getLinearVelocity().x, -PLAYER_SPEED });
+                        player->setLinearVelocity({player->getLinearVelocity().x, -PLAYER_SPEED});
                     }
                     else if (InputHandler::Instance()->keyDown(Settings::get().moveBackwardKey))
                     {
-                        player->setLinearVelocity({ player->getLinearVelocity().x, PLAYER_SPEED });
+                        player->setLinearVelocity({player->getLinearVelocity().x, PLAYER_SPEED});
                     }
                     else
                     {
-                        player->setLinearVelocity({ player->getLinearVelocity().x, 0 });
+                        player->setLinearVelocity({player->getLinearVelocity().x, 0});
                     }
                     // Left-Right Movement
                     if (InputHandler::Instance()->keyDown(Settings::get().moveRightKey))
                     {
-                        player->setLinearVelocity({ PLAYER_SPEED, player->getLinearVelocity().y });
+                        player->setLinearVelocity({PLAYER_SPEED, player->getLinearVelocity().y});
                     }
                     else if (InputHandler::Instance()->keyDown(Settings::get().moveLeftKey))
                     {
-                        player->setLinearVelocity({ -PLAYER_SPEED, player->getLinearVelocity().y });
+                        player->setLinearVelocity({-PLAYER_SPEED, player->getLinearVelocity().y});
                     }
                     else
                     {
-                        player->setLinearVelocity({ 0, player->getLinearVelocity().y });
+                        player->setLinearVelocity({0, player->getLinearVelocity().y});
                     }
                     // Rotation
                     mousePosition = InputHandler::Instance()->getMousePosition(m_Window);
@@ -380,14 +382,13 @@ int main()
                     ImGui::End();
 
 
-
                     // Update loop
                     entityHandler::getInstance().updateEntities(deltaTime);
 
                     // update player rotation
-                    b2Vec2 relativePos {
-                    static_cast<float>(mousePosition.x) - player->getPosition().x * PPM,
-                    static_cast<float>(mousePosition.y) - player->getPosition().y * PPM
+                    b2Vec2 relativePos{
+                        static_cast<float>(mousePosition.x) - player->getPosition().x * PPM,
+                        static_cast<float>(mousePosition.y) - player->getPosition().y * PPM
                     };
                     float rotation = atan2(relativePos.y, relativePos.x);
                     player->setRotation(b2MakeRot(rotation - PI / 2));
@@ -404,12 +405,13 @@ int main()
 
                     entityHandler::getInstance().render(m_Window);
 
-                    if (ArrowCooldown > FPS*0.01)
+                    if (ArrowCooldown > FPS * 0.01)
                     {
                         arrowSpawned = false;
                         ArrowCooldown = 0;
-                    }else {
-
+                    }
+                    else
+                    {
                         ArrowCooldown++;
                     }
 
@@ -436,7 +438,6 @@ int main()
                     m_Window.display();
                     //simulate physics
                     b2World_Step(m_WorldId, timeStep, subStepCount);
-
                 }
 
                 //ending the program, destructing all objects
@@ -453,8 +454,8 @@ int main()
                     m_State = AppState::Menu;
                 break;
             }
-            default:
-                break;
+        default:
+            break;
         }
     }
 

@@ -70,7 +70,8 @@ public:
     /// @param _inventoryRowLength rowLength of the chests inventory
     /// @param _position spawn position of the chest in the world
     /// @param _items
-    void createChest(int _inventorySize, int _inventoryRowLength, b2Vec2 _position, std::vector<Item> &_items);
+    /// @param amounts
+    void createChest(int _inventorySize, int _inventoryRowLength, b2Vec2 _position, std::vector<Item>& _items, std::vector<int> amounts);
 
     ///
     /// @param deltaTime

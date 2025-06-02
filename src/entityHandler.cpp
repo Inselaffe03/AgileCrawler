@@ -225,9 +225,9 @@ void entityHandler::createProjectile()
     );
 }
 
-void entityHandler::createChest(int _inventorySize, int _inventoryRowLength, const b2Vec2 _position, std::vector<Item> &_items)
+void entityHandler::createChest(int _inventorySize, int _inventoryRowLength, const b2Vec2 _position, std::vector<Item> &_items, std::vector<int> amounts)
 {
-    chests.emplace_back(std::make_unique<Chest>(_inventorySize, _inventoryRowLength, _items));
+    chests.emplace_back(std::make_unique<Chest>(_inventorySize, _inventoryRowLength, _items, amounts));
     chests[chests.size() - 1]->Spawn(m_WorldId, _position, 2);
 }
 

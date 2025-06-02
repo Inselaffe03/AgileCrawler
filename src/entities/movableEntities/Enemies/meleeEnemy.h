@@ -5,24 +5,58 @@
 #ifndef MELEEENEMY_H
 #define MELEEENEMY_H
 
+#include <memory>
+
 #include "Enemy.h"
+#include "Weapon.h"
+#include "../../../../cmake-build-release-mingw/_deps/box2d-src/src/joint.h"
 
-class meleeEnemy : public Enemy
+namespace Entity
 {
-public:
-    using Enemy::Enemy;
-    ~meleeEnemy() override;
+    class meleeEnemy : public Enemy{
+    public:
+        using Enemy::Enemy;
 
-    void update(const Player& player);
+        ~meleeEnemy() = default;
 
-private:
-    void move(const b2Vec2& target);
-    void doAttack() override;
-    bool inReach(const b2Vec2& target);
+        ///aaaa
+        /// @param worldId
+        /// equip the weapon to the enemy
+        void equipWeapon(b2WorldId worldId);
 
-    float m_attackRange {3.f};
-    float m_movementSpeed {5.0f};
-};
+        ///
+        /// @param window
+        /// renders the enemy and its weapon
+        void render(sf::RenderWindow& window);
 
+        ///
+        /// @param player
+        ///
+        void doAttack(Player& player) override;
+
+        ///
+        /// @param player
+        /// @param worldId
+        /// attack the player with the weapon
+        void doAttack(Player *player, const b2WorldId& worldId);
+
+        const Weapon* getWeapon() const { return m_weapon.get(); }
+
+    private:
+        ///
+        /// @param target
+        /// moves the enemy towards the target position
+        void move(const b2Vec2& target) override;
+
+        ///
+        /// @param target
+        /// @return true if the target is in reach to the target
+        bool inReach(const b2Vec2& target) const;
+
+        b2JointId m_weaponJoint;
+        int m_frameCounter { 0 };
+        std::unique_ptr<Entity::Weapon> m_weapon;
+    };
+}
 
 #endif //MELEEENEMY_H

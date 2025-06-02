@@ -10,7 +10,15 @@ Item::Item(const int _id) : id(_id)
 
 void Item::setAttributesById(const int _id)
 {
-    texturePath = "../../assets/items_sprite.png";
+    if (_id <= 23) //Weapons
+    {
+        texturePath = "../../assets/items_sprite.png";
+    }
+    else if (_id <= 27) //Potions
+    {
+        texturePath = "../../assets/potions_sprite.png";
+    }
+
     if (_id == 1)
     {
         name = "Broad Sword";
@@ -19,6 +27,7 @@ void Item::setAttributesById(const int _id)
         textureWidth = 20;
         textureHeight = 88;
         maxStackSize = 1;
+        m_effects.emplace_back(effectType::EXTRA_DAMAGE, amountType::PERCENTAGE, 10);
     }
     else if (_id == 2)
     {
@@ -28,6 +37,7 @@ void Item::setAttributesById(const int _id)
         textureWidth = 24;
         textureHeight = 76;
         maxStackSize = 1;
+        m_effects.emplace_back(effectType::EXTRA_DAMAGE, amountType::PERCENTAGE, 10);
     }
     else if (_id == 3)
     {
@@ -46,6 +56,7 @@ void Item::setAttributesById(const int _id)
         textureWidth = 20;
         textureHeight = 88;
         maxStackSize = 1;
+        m_effects.emplace_back(effectType::POISON, amountType::CONSTANT, 5);
     }
     else if (_id == 5)
     {
@@ -55,6 +66,7 @@ void Item::setAttributesById(const int _id)
         textureWidth = 20;
         textureHeight = 88;
         maxStackSize = 1;
+        m_effects.emplace_back(effectType::LIFE_STEAL, amountType::PERCENTAGE, 10);
     }
     else if (_id == 6)
     {
@@ -64,6 +76,7 @@ void Item::setAttributesById(const int _id)
         textureWidth = 20;
         textureHeight = 88;
         maxStackSize = 1;
+        m_effects.emplace_back(effectType::LIFE_STEAL, amountType::PERCENTAGE, 20);
     }
     else if (_id == 7)
     {
@@ -73,6 +86,7 @@ void Item::setAttributesById(const int _id)
         textureWidth = 20;
         textureHeight = 88;
         maxStackSize = 1;
+        m_effects.emplace_back(effectType::POISON, amountType::CONSTANT, 10);
     }
     else if (_id == 9)
     {
@@ -91,6 +105,7 @@ void Item::setAttributesById(const int _id)
         textureWidth = 56;
         textureHeight = 56;
         maxStackSize = 1;
+        m_effects.emplace_back(effectType::RESISTANCE, amountType::PERCENTAGE, 10);
     }
     else if (_id == 11)
     {
@@ -100,6 +115,7 @@ void Item::setAttributesById(const int _id)
         textureWidth = 56;
         textureHeight = 56;
         maxStackSize = 1;
+        m_effects.emplace_back(effectType::RESISTANCE, amountType::PERCENTAGE, 15);
     }
     else if (_id == 12)
     {
@@ -109,6 +125,7 @@ void Item::setAttributesById(const int _id)
         textureWidth = 40;
         textureHeight = 56;
         maxStackSize = 1;
+        m_effects.emplace_back(effectType::RESISTANCE, amountType::PERCENTAGE, 20);
     }
     else if (_id == 13)
     {
@@ -127,6 +144,7 @@ void Item::setAttributesById(const int _id)
         textureWidth = 56;
         textureHeight = 56;
         maxStackSize = 1;
+        m_effects.emplace_back(effectType::THORNS, amountType::PERCENTAGE, 10);
     }
     else if (_id == 15)
     {
@@ -136,6 +154,7 @@ void Item::setAttributesById(const int _id)
         textureWidth = 56;
         textureHeight = 56;
         maxStackSize = 1;
+        m_effects.emplace_back(effectType::THORNS, amountType::PERCENTAGE, 15);
     }
     else if (_id == 16)
     {
@@ -145,6 +164,7 @@ void Item::setAttributesById(const int _id)
         textureWidth = 40;
         textureHeight = 56;
         maxStackSize = 1;
+        m_effects.emplace_back(effectType::THORNS, amountType::PERCENTAGE, 20);
     }
     else if (_id == 17)
     {
@@ -208,6 +228,46 @@ void Item::setAttributesById(const int _id)
         textureWidth = 40;
         textureHeight = 12;
         maxStackSize = 64;
+    }
+    else if (_id == 24)
+    {
+        name = "Regeneration Potion";
+        textureTopPos = 0;
+        textureLeftPos = 0;
+        textureWidth = 84;
+        textureHeight = 135;
+        maxStackSize = 16;
+        m_effects.emplace_back(effectType::REGENERATION, amountType::CONSTANT, 10);
+    }
+    else if (_id == 25)
+    {
+        name = "Instant Heal Potion";
+        textureTopPos = 0;
+        textureLeftPos = 108;
+        textureWidth = 84;
+        textureHeight = 135;
+        maxStackSize = 16;
+        m_effects.emplace_back(effectType::INSTANT_HEAL, amountType::CONSTANT, 40);
+    }
+    else if (_id == 26)
+    {
+        name = "Mana Regeneration Potion";
+        textureTopPos = 0;
+        textureLeftPos = 209;
+        textureWidth = 84;
+        textureHeight = 135;
+        maxStackSize = 16;
+        m_effects.emplace_back(effectType::MANA_REGENERATION, amountType::CONSTANT, 10);
+    }
+    else if (_id == 27)
+    {
+        name = "Luck Potion";
+        textureTopPos = 0;
+        textureLeftPos = 317;
+        textureWidth = 84;
+        textureHeight = 135;
+        maxStackSize = 16;
+        m_effects.emplace_back(effectType::LUCK, amountType::PERCENTAGE, 20);
     }
     else
     {

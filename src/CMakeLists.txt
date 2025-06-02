@@ -43,6 +43,8 @@ set ( ITEM_SOURCE
         Items/ExampleItem.h
         entities/movableEntities/Projectile/Projectile.cpp
         entities/movableEntities/Projectile/Projectile.h
+        Items/Effects.cpp
+        Items/Effects.h
 )
 
 add_executable(agilecrawler main.cpp

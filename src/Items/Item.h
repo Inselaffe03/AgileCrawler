@@ -1,7 +1,8 @@
 #ifndef ITEM_H
 #define ITEM_H
 #include <string>
-
+#include <vector>
+#include "Effects.h"
 #include "SFML/Graphics/RenderWindow.hpp"
 #include "SFML/Graphics/Sprite.hpp"
 #include "SFML/Graphics/Texture.hpp"
@@ -14,6 +15,7 @@ protected:
     int textureTopPos {}, textureLeftPos {}, textureWidth {}, textureHeight {};
     sf::Texture m_texture;
     sf::Sprite m_sprite;
+    std::vector<Effects> m_effects;
 
 public:
     int id { 0 }; //ID of the item

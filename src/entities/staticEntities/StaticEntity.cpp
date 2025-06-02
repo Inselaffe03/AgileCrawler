@@ -3,7 +3,7 @@
 #include <iostream>
 #include <SFML/Graphics/ConvexShape.hpp>
 #include "../../Constants.h"
-
+using namespace Entity;
 StaticEntity::StaticEntity(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth,
                            int _textureHeight): texturePath(std::move(_texturePath)),
                                                 textureTopPos(_textureTopPos), textureLeftPos(_textureLeftPos),
@@ -36,6 +36,8 @@ void StaticEntity::Spawn(b2WorldId worldId, b2Vec2 position, float scale)
     b2ShapeDef shapeDef = b2DefaultShapeDef();
     shapeDef.density = 1.0f / scale;
     shapeDef.material.friction = 0.2f;
+    shapeDef.enableContactEvents = true;
+    shapeDef.userData = this;
 
     //create a dynamic body
     b2BodyDef bodyDef { b2DefaultBodyDef() };
@@ -61,18 +63,12 @@ b2Vec2 StaticEntity::getPosition() const
 {
     return b2Body_GetPosition(m_bodyId);
 }
-void StaticEntity::setPositionStart(b2Vec2 position)
-{
-    m_startPos = position;
-}
-
-b2Vec2 StaticEntity::getPositionStart() const
-{
-    return m_startPos;
-}
 
 void StaticEntity::render(sf::RenderWindow& window)
 {
+
+    m_sprite.setTexture(m_texture);
     m_sprite.setPosition(getPosition().x * PPM, getPosition().y * PPM);
     window.draw(m_sprite);
+
 }

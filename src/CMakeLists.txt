@@ -6,7 +6,8 @@ set( ENTITY_SOURCE
         entities/movableEntities/Enemies/Enemy.cpp
         entities/movableEntities/Enemies/meleeEnemy.cpp
         entities/staticEntities/StaticEntity.cpp
-        entities/staticEntities/Experience.cpp
+        entities/staticEntities/Experience/Experience.cpp
+        entities/staticEntities/Experience/Experience.h
         entities/staticEntities/Chest.cpp
         entities/staticEntities/Chest.h
 )
@@ -34,6 +35,8 @@ set( INVENTORY_SOURCE
         Inventory/Inventory.h
         Inventory/PlayerInventory.cpp
         Inventory/PlayerInventory.h
+        Inventory/InventoryManager.cpp
+        Inventory/InventoryManager.h
 )
 
 set ( ITEM_SOURCE
@@ -41,7 +44,19 @@ set ( ITEM_SOURCE
         Items/Item.h
         Items/ExampleItem.cpp
         Items/ExampleItem.h
+        entities/movableEntities/Projectile/Projectile.cpp
+        entities/movableEntities/Projectile/Projectile.h
+        entities/staticEntities/Experience/FadingText.h
+        entities/staticEntities/Experience/FadingText.cpp
+        entities/movableEntities/Enemies/Weapon.h
+        entities/movableEntities/Enemies/Weapon.cpp
 )
+
+set(Utilities_SOURCE
+        entityHandler.h
+        entityHandler.cpp
+        collisionHandler.cpp
+        collisionHandler.h)
 
 add_executable(agilecrawler main.cpp
         Constants.h
@@ -50,6 +65,7 @@ add_executable(agilecrawler main.cpp
         ${ROOM_SOURCE}
         ${INVENTORY_SOURCE}
         ${ITEM_SOURCE}
+        ${Utilities_SOURCE}
 )
 
 target_link_libraries(agilecrawler PRIVATE sfml-graphics)

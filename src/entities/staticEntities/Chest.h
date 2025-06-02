@@ -7,7 +7,7 @@
 #include "StaticEntity.h"
 
 
-class Chest : public StaticEntity {
+class Chest : public Entity::StaticEntity {
     public:
     Chest();
 

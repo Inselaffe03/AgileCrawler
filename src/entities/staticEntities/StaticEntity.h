@@ -14,7 +14,7 @@ namespace Entity
 {
     class StaticEntity {
         std::string texturePath;
-        int textureTopPos, textureLeftPos, textureWidth, textureHeigth;
+        int textureTopPos, textureLeftPos, textureWidth, textureHeight;
         sf::Texture m_texture;
     public:
         b2BodyId m_bodyId;
@@ -29,7 +29,7 @@ namespace Entity
         /// \param _textureWidth width of the sprite to render
         /// \param _textureHeigth heigth of the sprite to render
         StaticEntity(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth,
-                      int _textureHeigth);
+                      int _textureHeight);
 
         virtual ~StaticEntity();
 

@@ -285,7 +285,14 @@ int main()
 
                     while (m_Window.pollEvent(event))
                     {
-                        ImGui::SFML::ProcessEvent(event);
+                        if (event.type == sf::Event::KeyPressed || event.type == sf::Event::KeyReleased) {
+                            if (event.key.code >= 0 && event.key.code < sf::Keyboard::KeyCount) {
+                                ImGui::SFML::ProcessEvent(event);
+                            }
+                        } else {
+                            ImGui::SFML::ProcessEvent(event);
+                        }
+
                         InputHandler::Instance()->updateReleases(event);
 
                         // close event

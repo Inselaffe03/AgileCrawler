@@ -30,6 +30,7 @@
 #include "entities/movableEntities/Enemies/meleeEnemy.h"
 #include "Room.h"
 #include "entities/movableEntities/Projectile/Projectile.h"
+#include "entities/staticEntities/Chest.h"
 #include "Inventory/PlayerInventory.h"
 #include "Items/Item.h"
 #include "Inventory/Inventory.h"
@@ -269,6 +270,8 @@ int main()
                 inventory.getSlot(2).setAmount(3);
 
                 //Example Chest
+                Chest chest {15, 5};
+                chest.Spawn(m_WorldId, {15, 15}, 1);
                 //Create Inventory as not opened
                 Inventory exampleChest(15, 5, INVENTORY_TYPES::NOT_OPENED);
                 //Change to OTHER if opened
@@ -401,6 +404,7 @@ int main()
                         //Render the room with the offset to center it on screen
                         currentRoom.render(m_Window, offsetX, offsetY);
                     }
+                    chest.render(m_Window);
 
                     entityHandler::getInstance().render(m_Window);
 
@@ -415,6 +419,7 @@ int main()
 
                     if (inventoryVisible) //Draw all open inventories
                     {
+                        chest.openInventory();
                         InventoryManager::drawAllOpenInventories(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                     }
                     else //Hotbar is always visible

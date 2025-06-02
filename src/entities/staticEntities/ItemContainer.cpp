@@ -3,7 +3,6 @@
 using namespace Entity;
 
 ItemContainer::ItemContainer(const int _inventorySize, const int _inventoryRowLength, const CONTAINER_TYPE _containerType) :
-    StaticEntity(),
     containerType(_containerType),
     inventory(_inventorySize, _inventoryRowLength, INVENTORY_TYPES::OTHER)
 {
@@ -26,7 +25,7 @@ CONTAINER_TYPE ItemContainer::getContainerType() const
     return containerType;
 }
 
-void ItemContainer::setItem(const int pos, const Item& item, const int amount)
+void ItemContainer::setItem(const int pos, const Item &item, const int amount)
 {
     inventory.getSlot(pos).setItem(item);
     inventory.getSlot(pos).setAmount(amount);

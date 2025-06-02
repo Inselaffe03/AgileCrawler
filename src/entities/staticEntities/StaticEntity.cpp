@@ -5,7 +5,11 @@
 #include "../../Constants.h"
 using namespace Entity;
 
-StaticEntity::StaticEntity() = default;
+StaticEntity::StaticEntity() :
+    m_bodyId({}),
+    bm_isSpawned(false)
+{
+};
 
 StaticEntity::StaticEntity(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth,
                            int _textureHeight): texturePath(std::move(_texturePath)),
@@ -29,8 +33,9 @@ StaticEntity::~StaticEntity()
     }
 }
 
-void StaticEntity::setTexture(std::string _texturePath, const int _textureTopPos, const int _textureLeftPos, const int _textureWidth,
-    const int _textureHeight)
+void StaticEntity::setTexture(std::string _texturePath, const int _textureTopPos, const int _textureLeftPos,
+                              const int _textureWidth,
+                              const int _textureHeight)
 {
     texturePath = std::move(_texturePath);
     textureTopPos = _textureTopPos;
@@ -50,7 +55,7 @@ void StaticEntity::Spawn(b2WorldId worldId, b2Vec2 position, float scale)
     assert(false == bm_isSpawned);
     assert(B2_IS_NULL(m_bodyId));
 
-    b2Polygon dynamicBox { b2MakeBox(.1f, .1f) };
+    b2Polygon dynamicBox{b2MakeBox(.1f, .1f)};
 
     b2ShapeDef shapeDef = b2DefaultShapeDef();
     shapeDef.density = 1.0f / scale;
@@ -59,7 +64,7 @@ void StaticEntity::Spawn(b2WorldId worldId, b2Vec2 position, float scale)
     shapeDef.userData = this;
 
     //create a dynamic body
-    b2BodyDef bodyDef { b2DefaultBodyDef() };
+    b2BodyDef bodyDef{b2DefaultBodyDef()};
     bodyDef.type = b2_staticBody;
     bodyDef.position = position;
     m_bodyId = b2CreateBody(worldId, &bodyDef);

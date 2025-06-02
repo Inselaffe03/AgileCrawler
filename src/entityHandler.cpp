@@ -231,9 +231,9 @@ void entityHandler::createItemContainer(Entity::CONTAINER_TYPE _type, int _inven
     itemContainer.emplace_back(std::make_unique<ItemContainer>(_inventorySize, _inventoryRowLength, _type));
     for (int i = 0; i < _items.size(); i++)
     {
-        itemContainer[itemContainer.size() - 1]->setItem(i, _items[i], amounts[i]);
+        itemContainer.back()->setItem(i, _items[i], amounts[i]);
     }
-    itemContainer[itemContainer.size() - 1]->Spawn(m_WorldId, _position, 2);
+    itemContainer.back()->Spawn(m_WorldId, _position, 2);
 }
 
 void entityHandler::removeProjectiles()

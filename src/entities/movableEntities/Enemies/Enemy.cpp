@@ -4,6 +4,7 @@
 
 #include "Enemy.h"
 #include "../../../entityHandler.h"
+#include "../../../Items/ExampleEnemyItem.h"
 
 using namespace Entity;
 
@@ -19,8 +20,11 @@ void Enemy::drop(b2Vec2 expPos)
 {
     if (m_currentHp <= 0)
     {
-        std::cout << "Enemy::drop: Dropped " << m_experience << " experience!" << std::endl;
+         std::cout << "Enemy::drop: Dropped " << m_experience << " experience!" << std::endl;
         entityHandler::getInstance().createExperience(expPos, m_experience);
+        const ExampleEnemyItem item1 {1, "enemyItem1"};
+        std::vector<Item> items = {item1};
+        entityHandler::getInstance().createItemContainer(CONTAINER_TYPE::LOOTBAG, 1, 1, expPos, items, {1});
     }
 }
 

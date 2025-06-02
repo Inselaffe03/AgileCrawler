@@ -27,7 +27,7 @@ namespace Entity
         /// \param _textureTopPos top pixel position of the sprite to render
         /// \param _textureLeftPos left pixel position of the sprite to render
         /// \param _textureWidth width of the sprite to render
-        /// \param _textureHeigth heigth of the sprite to render
+        /// \param _textureHeight height of the sprite to render
         StaticEntity(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth,
                       int _textureHeight);
 

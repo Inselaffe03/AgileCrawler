@@ -243,6 +243,13 @@ int main()
                 InputHandler::Instance()->bindKey(Settings::get().moveBackwardKey);
                 InputHandler::Instance()->bindKey(Settings::get().jumpKey);
 
+                // create a chest
+                std::vector<Item> chestItems;
+                chestItems.push_back(ExampleItem(0, "chestItem1"));
+                chestItems.push_back(ExampleItem(1, "chestItem2"));
+                chestItems.push_back(ExampleItem(2, "chestItem3"));
+                entityHandler::getInstance().createChest(10, 5, {10, 10}, chestItems);
+
                 //creating a MovingItem a la manzke
                 b2Vec2 playerPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
                entityHandler::getInstance().createPlayer(playerPosition);
@@ -268,16 +275,6 @@ int main()
                 inventory.getSlot(1).setAmount(2);
                 inventory.getSlot(2).setItem(item3);
                 inventory.getSlot(2).setAmount(3);
-
-                //Example Chest
-                Chest chest {15, 5};
-                chest.Spawn(m_WorldId, {15, 15}, 1);
-                //Create Inventory as not opened
-                Inventory exampleChest(15, 5, INVENTORY_TYPES::NOT_OPENED);
-                //Change to OTHER if opened
-                //InventoryManager::addOrSetInventory(&exampleChest, INVENTORY_TYPES::OTHER);
-                //Remove again if closed or call Destructor
-                //InventoryManager::removeInventory(INVENTORY_TYPES::OTHER);
 
                 sf::Vector2i mousePosition;
 
@@ -404,7 +401,6 @@ int main()
                         //Render the room with the offset to center it on screen
                         currentRoom.render(m_Window, offsetX, offsetY);
                     }
-                    chest.render(m_Window);
 
                     entityHandler::getInstance().render(m_Window);
 
@@ -419,7 +415,6 @@ int main()
 
                     if (inventoryVisible) //Draw all open inventories
                     {
-                        chest.openInventory();
                         InventoryManager::drawAllOpenInventories(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                     }
                     else //Hotbar is always visible

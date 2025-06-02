@@ -3,13 +3,24 @@
 #include "../../Inventory/InventoryManager.h"
 
 using namespace Entity;
-Chest::Chest(int _inventorySize, int _inventoryRowLength) :
+Chest::Chest(int _inventorySize, int _inventoryRowLength, std::vector<Item> &_items) :
     StaticEntity("../../assets/moving-items.png", 300, 20, 130, 130),
     inventory({_inventorySize, _inventoryRowLength, INVENTORY_TYPES::OTHER})
 {
+    for (int i = 0; i < _items.size(); i++)
+    {
+        inventory.getSlot(i).setItem(_items[i]);
+        inventory.getSlot(i).setAmount(1);
+    }
 }
 
 void Chest::openInventory()
 {
     InventoryManager::addOrSetInventory(&inventory, INVENTORY_TYPES::OTHER);
 }
+
+void Chest::closeInventory()
+{
+    InventoryManager::removeInventory(INVENTORY_TYPES::OTHER);
+}
+

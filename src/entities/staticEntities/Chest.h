@@ -10,11 +10,12 @@ namespace Entity
         Inventory inventory;
 
     public:
-        Chest(int _inventorySize, int _inventoryRowLength);
+        Chest(int _inventorySize, int _inventoryRowLength, std::vector<Item> &_items);
         Chest(const Chest& other) = delete;
         Chest& operator=(const Chest& other) = delete;
 
         void openInventory();
+        void closeInventory();
     };
 }
 

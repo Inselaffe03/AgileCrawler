@@ -6,6 +6,7 @@
 #include "entities/movableEntities/Player.h"
 #include "entities/movableEntities/Enemies/Enemy.h"
 #include "entities/movableEntities/Enemies/meleeEnemy.h"
+#include "Inventory/InventoryManager.h"
 using namespace Entity;
 std::unique_ptr<entityHandler> entityHandler::m_instance = nullptr;
 
@@ -22,11 +23,11 @@ entityHandler::~entityHandler()
 
 void entityHandler::updateEntities(float deltaTime)
 {
-    for (auto& enemy: enemies)
+    for (auto& enemy : enemies)
     {
         try
         {
-            auto meleeEnemy = dynamic_cast<Entity::meleeEnemy *>(enemy.get());
+            auto meleeEnemy = dynamic_cast<Entity::meleeEnemy*>(enemy.get());
 
             if (meleeEnemy->isSpawned() && meleeEnemy->getCurrentHp() > 0)
             {
@@ -52,7 +53,7 @@ void entityHandler::updateEntities(float deltaTime)
         }
     }
 
-    for (auto& projectile: projectiles)
+    for (auto& projectile : projectiles)
     {
         if (projectile->isSpawned())
         {
@@ -60,30 +61,47 @@ void entityHandler::updateEntities(float deltaTime)
         }
     }
 
+    // update if a chest is in the players range to be opened with inventory
+    for (const auto& chest : chests)
+    {
+        if (chest->isSpawned() && b2Distance(chest->getPosition(), player->getPosition()) < CHEST_OPEN_DISTANCE)
+        {
+            chest->openInventory();
+        } else
+        {
+            chest->closeInventory();
+        }
+    }
+
     player->update();
 }
 
-Entity::Player *entityHandler::getPlayer() const
+Entity::Player* entityHandler::getPlayer() const
 {
     return player.get();
 }
 
-std::vector<std::unique_ptr<Entity::Enemy> >& entityHandler::getEnemies()
+std::vector<std::unique_ptr<Entity::Enemy>>& entityHandler::getEnemies()
 {
     return enemies;
 }
 
-std::vector<std::unique_ptr<FadingText> >& entityHandler::getFadingTexts()
+std::vector<std::unique_ptr<FadingText>>& entityHandler::getFadingTexts()
 {
     return fadingTexts;
 }
 
-std::vector<std::unique_ptr<Projectile> >& entityHandler::getProjectiles()
+std::vector<std::unique_ptr<Projectile>>& entityHandler::getProjectiles()
 {
     return projectiles;
 }
 
-std::vector<std::unique_ptr<Entity::Experience> >& entityHandler::getExperience()
+std::vector<std::unique_ptr<Entity::Chest>>& entityHandler::getChests()
+{
+    return chests;
+}
+
+std::vector<std::unique_ptr<Entity::Experience>>& entityHandler::getExperience()
 {
     return experiences;
 }
@@ -148,7 +166,7 @@ void entityHandler::removeEnemies()
     }
 }
 
-void entityHandler::removeExperience(Entity::Experience *experience)
+void entityHandler::removeExperience(Entity::Experience* experience)
 {
     auto it = std::find_if(experiences.begin(), experiences.end(),
                            [experience](const std::unique_ptr<Entity::Experience>& ptr)
@@ -167,27 +185,32 @@ void entityHandler::removeExperience(Entity::Experience *experience)
 
 void entityHandler::render(sf::RenderWindow& window)
 {
-    for (const auto& enemy: enemies)
+    for (const auto& enemy : enemies)
     {
-        if (auto melee = dynamic_cast<meleeEnemy *>(enemy.get()))
+        if (auto melee = dynamic_cast<meleeEnemy*>(enemy.get()))
             melee->render(window);
         else
             enemy->render(window);
     }
 
-    for (const auto& experience: experiences)
+    for (const auto& experience : experiences)
     {
         experience->render(window);
     }
 
+    for (const auto& chest : chests)
+    {
+        chest->render(window);
+    }
+
     player->render(window);
 
-    for (const auto& fadingText: fadingTexts)
+    for (const auto& fadingText : fadingTexts)
     {
         fadingText->render(window);
     }
 
-    for (auto& projectile: projectiles)
+    for (auto& projectile : projectiles)
     {
         if (projectile->isSpawned())
             projectile->render(window);
@@ -200,6 +223,12 @@ void entityHandler::createProjectile()
         Projectile::createAndFireFromPlayer(getPlayer()->getPosition(), getPlayer()->getRotation(), m_WorldId,
                                             "../../assets/Arrow_Sprite.png", 52, 12, 0.8f)
     );
+}
+
+void entityHandler::createChest(int _inventorySize, int _inventoryRowLength, const b2Vec2 _position, std::vector<Item> &_items)
+{
+    chests.emplace_back(std::make_unique<Chest>(_inventorySize, _inventoryRowLength, _items));
+    chests[chests.size() - 1]->Spawn(m_WorldId, _position, 2);
 }
 
 void entityHandler::removeProjectiles()
@@ -220,4 +249,9 @@ void entityHandler::removeProjectiles()
         }
     }
     projectiles.shrink_to_fit();
+}
+
+void entityHandler::removeChests()
+{
+    chests.clear();
 }

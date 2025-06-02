@@ -39,6 +39,7 @@
 #include "Items/ExampleItem.h"
 #include "entities/staticEntities/Experience/Experience.h"
 #include "entities/staticEntities/Experience/FadingText.h"
+#include "Items/ExampleChestItem.h"
 
 using namespace Entity;
 
@@ -244,9 +245,9 @@ int main()
                 InputHandler::Instance()->bindKey(Settings::get().jumpKey);
 
                 // create a chest
-                ExampleItem item4{4, "chestItem1"};
-                ExampleItem item5{5, "chestItem2"};
-                ExampleItem item6{6, "chestItem3"};
+                ExampleChestItem item4{4, "chestItem1"};
+                ExampleChestItem item5{5, "chestItem2"};
+                ExampleChestItem item6{6, "chestItem3"};
                 std::vector<Item> items{item4, item5, item6};
                 std::vector<int> amounts {1, 2, 3};
                 entityHandler::getInstance().createChest(10, 5, {10, 10}, items, amounts);

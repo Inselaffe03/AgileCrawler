@@ -50,6 +50,8 @@ set ( ITEM_SOURCE
         entities/staticEntities/Experience/FadingText.cpp
         entities/movableEntities/Enemies/Weapon.h
         entities/movableEntities/Enemies/Weapon.cpp
+        Items/ExampleChestItem.cpp
+        Items/ExampleChestItem.h
 )
 
 set(Utilities_SOURCE

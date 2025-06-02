@@ -244,7 +244,7 @@ int main()
 
                 //creating a MovingItem a la manzke
                 b2Vec2 playerPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
-               entityHandler::getInstance().createPlayer(playerPosition);
+                entityHandler::getInstance().createPlayer(playerPosition);
 
                 b2Vec2 enemyPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
                 //creating a melee enemy
@@ -476,7 +476,7 @@ int main()
                     currentRoom.unload();
                 }
 
-                entityHandler::getInstance().~entityHandler();
+                entityHandler::getInstance().cleanup();
                 b2DestroyWorld(m_WorldId);
                 break;
             }

@@ -14,10 +14,14 @@ entityHandler::entityHandler(const b2WorldId worldId)
 {
 }
 
-entityHandler::~entityHandler()
+void entityHandler::cleanup()
 {
-    removeEnemies();
-    removeProjectiles();
+    enemies.clear();
+    projectiles.clear();
+    experiences.clear();
+    fadingTexts.clear();
+    movableEntities.clear();
+    player.reset();
 }
 
 void entityHandler::updateEntities(float deltaTime)

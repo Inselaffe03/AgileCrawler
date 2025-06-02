@@ -21,7 +21,12 @@ public:
     static entityHandler& getInstance(const b2WorldId worldId)
     {
         if (!m_instance)
+        {
             m_instance.reset(new entityHandler(worldId));
+        }else
+        {
+            m_instance->m_WorldId = worldId;
+        }
 
         return *m_instance;
     }
@@ -34,7 +39,10 @@ public:
         return *m_instance;
     }
 
-    ~entityHandler();
+    ///
+    /// Cleans up all attributes of this singleton instance.
+    ///
+    void cleanup();
 
     ///
     /// @param position

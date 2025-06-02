@@ -8,8 +8,16 @@ set( ENTITY_SOURCE
         entities/staticEntities/StaticEntity.cpp
         entities/staticEntities/Experience/Experience.cpp
         entities/staticEntities/Experience/Experience.h
+        entities/movableEntities/Projectile/Projectile.cpp
+        entities/movableEntities/Projectile/Projectile.h
+        entities/staticEntities/Experience/FadingText.h
+        entities/staticEntities/Experience/FadingText.cpp
+        entities/movableEntities/Enemies/Weapon.h
+        entities/movableEntities/Enemies/Weapon.cpp
         entities/staticEntities/Chest.cpp
         entities/staticEntities/Chest.h
+        entities/staticEntities/Lootbag.cpp
+        entities/staticEntities/Lootbag.h
 )
 
 set ( STARTMENU_SOURCE
@@ -44,21 +52,18 @@ set ( ITEM_SOURCE
         Items/Item.h
         Items/ExampleItem.cpp
         Items/ExampleItem.h
-        entities/movableEntities/Projectile/Projectile.cpp
-        entities/movableEntities/Projectile/Projectile.h
-        entities/staticEntities/Experience/FadingText.h
-        entities/staticEntities/Experience/FadingText.cpp
-        entities/movableEntities/Enemies/Weapon.h
-        entities/movableEntities/Enemies/Weapon.cpp
         Items/ExampleChestItem.cpp
         Items/ExampleChestItem.h
+        Items/ExampleEnemyItem.cpp
+        Items/ExampleEnemyItem.h
 )
 
 set(Utilities_SOURCE
         entityHandler.h
         entityHandler.cpp
         collisionHandler.cpp
-        collisionHandler.h)
+        collisionHandler.h
+)
 
 add_executable(agilecrawler main.cpp
         Constants.h

@@ -3,6 +3,7 @@
 #include <cassert>
 #include "StaticEntity.h"
 #include "../../Inventory/Inventory.h"
+#include "../../Inventory/InventoryManager.h"
 
 namespace Entity
 {

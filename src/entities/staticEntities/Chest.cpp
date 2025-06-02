@@ -1,7 +1,5 @@
 #include "Chest.h"
 
-#include "../../Inventory/InventoryManager.h"
-
 using namespace Entity;
 Chest::Chest(int _inventorySize, int _inventoryRowLength, std::vector<Item> &_items, std::vector<int> &_amounts) :
     StaticEntity("../../assets/moving-items.png", 300, 20, 130, 130),

@@ -2,7 +2,6 @@
 #define EXAMPLEITEM_H
 
 #include <string>
-
 #include "Item.h"
 
 class ExampleItem : public Item

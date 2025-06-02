@@ -26,7 +26,7 @@ namespace Entity
 
         ~Player() = default;
 
-        void damage(int damage, std::vector<FadingText>& fadingTexts);
+        void damage(int damage);
 
         int getHp();
 

@@ -283,9 +283,9 @@ int main()
                     float deltaTime { m_GameClock.restart().asSeconds() };
                     sf::Event event;
 
-
                     while (m_Window.pollEvent(event))
                     {
+                        ImGui::SFML::ProcessEvent(event);
                         InputHandler::Instance()->updateReleases(event);
 
                         // close event
@@ -309,6 +309,24 @@ int main()
                     }
 
                     auto player {entityHandler::getInstance().getPlayer()};
+
+                    // Death Screen
+                    if (player->getHp() <= 0)
+                    {
+                        int result = Entity::Player::renderDeathScreen(m_Window);
+                        if (result == 1)
+                        {
+                            m_State = AppState::Menu;
+                            break;
+                        }
+                        if (result == 2)
+                        {
+                            m_State = AppState::Game;
+                            break;
+                        }
+
+                        continue;
+                    }
 
                     // Up-Down Movement
                     if (InputHandler::Instance()->keyDown(Settings::get().moveForwardKey))
@@ -354,6 +372,12 @@ int main()
                                 enemy->onHit(20);
                             }
                         }
+                    }
+
+                    if (ImGui::Button("attack player"))
+                    {
+                        player->damage(10);
+                        std::cout << "Player HP: " << player->getHp() << std::endl;
                     }
 
                     if (ImGui::Button("Load Room"))

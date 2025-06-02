@@ -12,14 +12,10 @@ Player::Player(int _hp, int _hpMax, int _xp) : MovableEntity("../../assets/Char_
     font.loadFromFile("../../assets/fonts/arial.ttf");
 }
 
-void Player::damage(const int damage, std::vector<FadingText>& fadingTexts)
+void Player::damage(const int damage)
 {
     hp -= damage;
-    fadingTexts.emplace_back(
-        std::to_string(damage),
-        sf::Vector2f(getPosition().x * PPM, getPosition().y * PPM),
-        sf::Color::Red
-    );
+    onHit(damage);
 }
 
 void Player::render(sf::RenderWindow& window)

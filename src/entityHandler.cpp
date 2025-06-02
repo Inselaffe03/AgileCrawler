@@ -62,15 +62,21 @@ void entityHandler::updateEntities(float deltaTime)
     }
 
     // update if a chest is in the players range to be opened with inventory
-    for (const auto& chest : itemContainer)
+    int closestContainerIndex {-1};
+    float distanceToClosestContainer {CHEST_OPEN_DISTANCE};
+    for (int i = 0; i < itemContainer.size(); i++)
     {
-        if (chest->isSpawned() && b2Distance(chest->getPosition(), player->getPosition()) < CHEST_OPEN_DISTANCE)
+        if (itemContainer[i]->isSpawned() && b2Distance(itemContainer[i]->getPosition(), player->getPosition()) < distanceToClosestContainer)
         {
-            chest->openInventory();
-        } else
-        {
-            chest->closeInventory();
+            closestContainerIndex = i;
         }
+    }
+    if (-1 == closestContainerIndex)
+    {
+        InventoryManager::removeInventory(INVENTORY_TYPES::OTHER);
+    } else
+    {
+        itemContainer[closestContainerIndex]->openInventory();
     }
 
     player->update();

@@ -4,7 +4,6 @@
 
 #ifndef EXAMPLEENEMYITEM_H
 #define EXAMPLEENEMYITEM_H
-#include <complex.h>
 
 #include "Item.h"
 

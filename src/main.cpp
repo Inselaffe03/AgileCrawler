@@ -383,8 +383,7 @@ int main()
 
                     ImGui::End();
                     ImGui::End();
-
-
+                    /*
                     for (auto& exp : experiences)
                     {
                         if (!exp.bm_isSpawned)
@@ -393,7 +392,7 @@ int main()
                             exp.Spawn(m_WorldId, tmp, 10);
                         }
                     }
-
+*/
                     // Update loop
                     entityHandler::getInstance().updateEntities(deltaTime);
 
@@ -434,7 +433,7 @@ int main()
                     {
                         hotbar.drawSlots(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                         hotbar.drawItems(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
-                        inventory.updateView(m_Window);
+                        //inventory.updateView(m_Window);
                         inventory.drawSlots(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                     }
 
@@ -463,9 +462,10 @@ int main()
 
                 entityHandler::getInstance().~entityHandler();
                 b2DestroyWorld(m_WorldId);
+                /*
                 std::cout << "player: " << player.bm_isSpawned << std::endl;
                 player.Despawn();
-
+                */
                 // Return to menu if still open
                 if (m_Window.isOpen())
                     m_State = AppState::Menu;

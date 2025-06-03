@@ -242,6 +242,7 @@ int main()
                 InputHandler::Instance()->bindKey(Settings::get().moveLeftKey);
                 InputHandler::Instance()->bindKey(Settings::get().moveBackwardKey);
                 InputHandler::Instance()->bindKey(Settings::get().attackKey);
+                InputHandler::Instance()->bindKey(Settings::get().inventoryKey);
 
                 //creating a MovingItem a la manzke
                 b2Vec2 playerPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
@@ -323,12 +324,13 @@ int main()
                             m_State = AppState::Exit;
                             m_Window.close();
                         }
-                        if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::I)
-                        {
-                            inventoryVisible = !inventoryVisible;
-                        }
                     }
                     ImGui::SFML::Update(m_Window, m_GameClock.restart());
+
+                    if (InputHandler::Instance()->keyPress(Settings::get().inventoryKey))
+                    {
+                        inventoryVisible = !inventoryVisible;
+                    }
 
                     if (InputHandler::Instance()->keyDown(Settings::get().attackKey))
                     {

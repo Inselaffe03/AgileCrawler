@@ -35,7 +35,6 @@
 #include "Inventory/Inventory.h"
 #include "Inventory/InventoryManager.h"
 #include "Inventory/Slot.h"
-#include "Items/ExampleItem.h"
 #include "entities/staticEntities/Experience/Experience.h"
 #include "entities/staticEntities/Experience/FadingText.h"
 
@@ -58,7 +57,7 @@ int main() {
     // Create SFML window and initialize ImGui-SFML
     sf::RenderWindow m_Window(
             sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
-            "AgileCrawler", sf::Style::Close
+            "AgileCrawler"
     );
     m_Window.setFramerateLimit(FPS);
     ImGui::SFML::Init(m_Window);
@@ -365,6 +364,7 @@ int main() {
                     InputHandler::Instance()->update();
 
                     // render loop
+                    m_Window.setView(m_Window.getDefaultView());
                     m_Window.clear();
                     if (currentRoom.getIsRoomLoaded()) {
                         //Render the room with the offset to center it on screen

@@ -62,7 +62,7 @@ int main()
     // Create SFML window and initialize ImGui-SFML
     sf::RenderWindow m_Window(
         sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
-        "AgileCrawler", sf::Style::Close
+        "AgileCrawler"
     );
     m_Window.setFramerateLimit(FPS);
     ImGui::SFML::Init(m_Window);
@@ -121,6 +121,10 @@ int main()
                             m_State = AppState::Exit;
                             m_Window.close();
                             b_Back = true;
+                        }
+                        if (m_Event.type == sf::Event::Resized) {
+                            sf::FloatRect visibleArea(0, 0, m_Event.size.width, m_Event.size.height);
+                            m_Window.setView(sf::View(visibleArea));
                         }
                     }
 
@@ -457,6 +461,7 @@ int main()
                     InputHandler::Instance()->update();
 
                     // render loop
+                    m_Window.setView(m_Window.getDefaultView());
                     m_Window.clear();
                     if (currentRoom.getIsRoomLoaded())
                     {

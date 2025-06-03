@@ -57,6 +57,7 @@ private:
     void processEvents() override;   ///< Poll and handle SFML events
     void updateStates();    ///< Update hover and click state
     void renderMenu() override;      ///< Draw menu to window
+    void updateView();      ///< Resizes Elements and View
 };
 
 #endif // STARTMENU_H

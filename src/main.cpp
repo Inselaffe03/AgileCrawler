@@ -232,14 +232,11 @@ int main() {
                 InputHandler::Instance()->bindKey(Settings::get().moveBackwardKey);
                 InputHandler::Instance()->bindKey(Settings::get().jumpKey);
 
-                // create a chest
-                Item chestItem1{15};
-                Item chestItem2{18};
-                Item chestItem3{26};
+                // create a chestsa
                 entityHandler::getInstance().createItemContainer(
                         CONTAINER_TYPE::CHEST, 10, 5,
                         {10, 10},
-                        {chestItem1, chestItem2, chestItem3},
+                        {Item(15), Item(18), Item(26)},
                         {1, 2, 3}
                 );
 
@@ -259,14 +256,11 @@ int main() {
                 bool inventoryVisible = false;
 
                 //Test Item for the inventory
-                Item item1{15};
-                Item item2{18};
-                Item item3{26};
-                playerInventory.getSlot(0).setItem(item1);
+                playerInventory.getSlot(0).setItem(Item(15));
                 playerInventory.getSlot(0).setAmount(1);
-                playerInventory.getSlot(1).setItem(item2);
+                playerInventory.getSlot(1).setItem(Item(18));
                 playerInventory.getSlot(1).setAmount(2);
-                playerInventory.getSlot(2).setItem(item3);
+                playerInventory.getSlot(2).setItem(Item(26));
                 playerInventory.getSlot(2).setAmount(3);
 
                 sf::Vector2i mousePosition;

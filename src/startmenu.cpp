@@ -120,6 +120,11 @@ void StartMenu::processEvents() {
                 }
             }
         }
+        if (evt.type == sf::Event::Resized){
+            sf::FloatRect visibleArea(0, 0, evt.size.width, evt.size.height);
+            m_window.setView(sf::View(visibleArea));
+
+        }
         if (evt.type == sf::Event::Resized) {
             loadAssets();
             setupButtons();

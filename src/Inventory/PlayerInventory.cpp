@@ -36,9 +36,4 @@ int PlayerInventory::getGold() const
 {
     return gold;
 }
-/*
-void PlayerInventory::updateView(sf::RenderWindow& window) {
-    sf::FloatRect visibleArea(0, 0, window.getSize().x, window.getSize().y);
-    window.setView(sf::View(visibleArea));
-}
- */
+

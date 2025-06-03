@@ -383,16 +383,7 @@ int main()
 
                     ImGui::End();
                     ImGui::End();
-                    /*
-                    for (auto& exp : experiences)
-                    {
-                        if (!exp.bm_isSpawned)
-                        {
-                            auto tmp = exp.getPositionStart();
-                            exp.Spawn(m_WorldId, tmp, 10);
-                        }
-                    }
-*/
+
                     // Update loop
                     entityHandler::getInstance().updateEntities(deltaTime);
 
@@ -407,6 +398,7 @@ int main()
                     InputHandler::Instance()->update();
 
                     // render loop
+                    m_Window.setView(m_Window.getDefaultView());
                     m_Window.clear();
                     if (currentRoom.getIsRoomLoaded())
                     {
@@ -433,8 +425,6 @@ int main()
                     {
                         hotbar.drawSlots(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                         hotbar.drawItems(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
-                        //inventory.updateView(m_Window);
-                        inventory.drawSlots(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                     }
 
                     //handle collisions

@@ -43,8 +43,10 @@ using namespace Entity;
 
 /// Application states for main loop
 enum class AppState {
-    Menu, Settings, Credits, Game, Exit
+    Menu, Settings, Credits, Game, Exit , GameLoop
 };
+
+
 
 /**
  * @brief Entry point of the AgileCrawler application.
@@ -77,8 +79,10 @@ int main() {
                 // Map choices to states
                 // 0=NewGame,1=LoadGame -> Game
                 // 2=Settings -> Settings, 3=Credits -> Credits, else Exit
-                if (m_Choice == 0 || m_Choice == 1)
+                if (m_Choice == 0 )
                     m_State = AppState::Game;
+                else if (m_Choice ==1)
+                    m_State = AppState::Game; // Load game logic can be added later)
                 else if (m_Choice == 2)
                     m_State = AppState::Settings;
                 else if (m_Choice == 3)
@@ -136,6 +140,10 @@ int main() {
                 if (m_State != AppState::Exit)
                     m_State = AppState::Menu;
                 break;
+            }
+
+            case AppState::GameLoop: {
+
             }
 
             case AppState::Game: {

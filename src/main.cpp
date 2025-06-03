@@ -38,6 +38,7 @@
 #include "Items/ExampleItem.h"
 #include "entities/staticEntities/Experience/Experience.h"
 #include "entities/staticEntities/Experience/FadingText.h"
+#include "Menus/DeathMenu.h"
 
 using namespace Entity;
 
@@ -53,7 +54,7 @@ enum class AppState
  */
 int main()
 {
-    std::vector<std::unique_ptr<Projectile>> projectiles;
+    std::vector<std::unique_ptr<Projectile> > projectiles;
 
     bool arrowSpawned = false;
     int ArrowCooldown = 0;
@@ -73,7 +74,7 @@ int main()
     {
         switch (m_State)
         {
-        case AppState::Menu:
+            case AppState::Menu:
             {
                 // Display Start Menu and capture choice
                 StartMenu m_StartMenu(m_Window);
@@ -93,7 +94,7 @@ int main()
                 break;
             }
 
-        case AppState::Settings:
+            case AppState::Settings:
             {
                 SettingsMenu m_SettingsMenu(m_Window);
                 const int m_Choice = m_SettingsMenu.run();
@@ -102,7 +103,7 @@ int main()
                 break;
             }
 
-        case AppState::Credits:
+            case AppState::Credits:
             {
                 // Empty credits screen with back button
                 bool b_Back = false;
@@ -110,7 +111,7 @@ int main()
 
                 while (m_Window.isOpen() && !b_Back)
                 {
-                    sf::Event m_Event{};
+                    sf::Event m_Event {};
                     while (m_Window.pollEvent(m_Event))
                     {
                         ImGui::SFML::ProcessEvent(m_Event);
@@ -280,16 +281,37 @@ int main()
 
                 while (m_Window.isOpen())
                 {
+                    auto player { entityHandler::getInstance().getPlayer() };
+
+                    // Death Screen
+                    if (player->getHp() <= 0)
+                    {
+                        DeathMenu m_DeathMenu(m_Window);
+                        const int m_Choice = m_DeathMenu.run();
+
+                        if (m_Choice == 1)
+                            m_State = AppState::Menu;
+                        if (m_Choice == 2)
+                            m_State = AppState::Game;
+                        if (m_Choice == -1)
+                            m_State = AppState::Exit;
+                        break;
+                    }
+
                     float deltaTime { m_GameClock.restart().asSeconds() };
                     sf::Event event;
 
                     while (m_Window.pollEvent(event))
                     {
-                        if (event.type == sf::Event::KeyPressed || event.type == sf::Event::KeyReleased) {
-                            if (event.key.code >= 0 && event.key.code < sf::Keyboard::KeyCount) {
+                        if (event.type == sf::Event::KeyPressed || event.type == sf::Event::KeyReleased)
+                        {
+                            if (event.key.code >= 0 && event.key.code < sf::Keyboard::KeyCount)
+                            {
                                 ImGui::SFML::ProcessEvent(event);
                             }
-                        } else {
+                        }
+                        else
+                        {
                             ImGui::SFML::ProcessEvent(event);
                         }
 
@@ -308,31 +330,13 @@ int main()
                     }
                     ImGui::SFML::Update(m_Window, m_GameClock.restart());
 
-                    if (InputHandler::Instance()->keyDown(Settings::get().attackKey)) {
-                        if (!arrowSpawned) {
+                    if (InputHandler::Instance()->keyDown(Settings::get().attackKey))
+                    {
+                        if (!arrowSpawned)
+                        {
                             entityHandler::getInstance().createProjectile();
                             arrowSpawned = true;
                         }
-                    }
-
-                    auto player {entityHandler::getInstance().getPlayer()};
-
-                    // Death Screen
-                    if (player->getHp() <= 0)
-                    {
-                        int result = Entity::Player::renderDeathScreen(m_Window);
-                        if (result == 1)
-                        {
-                            m_State = AppState::Menu;
-                            break;
-                        }
-                        if (result == 2)
-                        {
-                            m_State = AppState::Game;
-                            break;
-                        }
-
-                        continue;
                     }
 
                     // Up-Down Movement
@@ -411,7 +415,6 @@ int main()
                     ImGui::End();
 
 
-
                     // Update loop
                     entityHandler::getInstance().updateEntities(deltaTime);
 
@@ -435,12 +438,13 @@ int main()
 
                     entityHandler::getInstance().render(m_Window);
 
-                    if (ArrowCooldown > FPS*0.01)
+                    if (ArrowCooldown > FPS * 0.01)
                     {
                         arrowSpawned = false;
                         ArrowCooldown = 0;
-                    }else {
-
+                    }
+                    else
+                    {
                         ArrowCooldown++;
                     }
 

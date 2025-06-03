@@ -6,7 +6,8 @@
 
 #include "Settings.h"
 
-SettingsMenu::SettingsMenu(sf::RenderWindow& window) : m_window(window), m_shouldExit(false), m_choice(0), m_waitingForKey(-1), settings(Settings::get())
+SettingsMenu::SettingsMenu(sf::RenderWindow& window)
+    : Menu(window), m_waitingForKey(-1), settings(Settings::get())
 {
     m_keybinds = {
     { "Walk Forwards", &settings.moveForwardKey, 0 },
@@ -73,27 +74,6 @@ std::string keyToString(const sf::Keyboard::Key key) {
 
         default: return "Unknown";
     }
-}
-
-int SettingsMenu::run()
-{
-    sf::Clock deltaClock;
-    while (m_window.isOpen() && !m_shouldExit)
-    {
-        processEvents();
-
-        sf::Time deltaTime = deltaClock.restart();
-        if (deltaTime.asSeconds() > 0.0f)
-        {
-            ImGui::SFML::Update(m_window, deltaTime);
-            renderMenu();
-
-            m_window.clear(sf::Color(30, 30, 30));
-            ImGui::SFML::Render(m_window);
-            m_window.display();
-        }
-    }
-    return m_choice;
 }
 
 void SettingsMenu::processEvents()

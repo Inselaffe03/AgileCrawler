@@ -20,7 +20,7 @@ namespace {
     constexpr float   c_Padding     = 10.f;                                   ///< Space between buttons.
 }
 
-StartMenu::StartMenu(sf::RenderWindow& window) : m_window(window), m_activeIndex(-1), m_choice(-1), m_shouldExit(false) {
+StartMenu::StartMenu(sf::RenderWindow& window) : Menu(window, -1), m_activeIndex(-1) {
     loadAssets();
     setupButtons();
 }

@@ -124,7 +124,7 @@ int main()
 
                     ImGui::SFML::Update(m_Window, m_CreditsClock.restart());
 
-                    constexpr float c_padding = 50.0f;
+                    constexpr float c_padding = 300.0f;
                     const sf::Vector2u c_winSize = m_Window.getSize();
 
                     ImGui::SetNextWindowPos(ImVec2(c_padding, c_padding), ImGuiCond_Always);

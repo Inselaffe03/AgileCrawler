@@ -7,6 +7,38 @@
 #include "SFML/Graphics/Sprite.hpp"
 #include "SFML/Graphics/Texture.hpp"
 
+
+enum class Items
+{
+    None = 0,
+    BroadSword,
+    GreatAxe,
+    HandAxe,
+    GreenStaff,
+    RedStaff,
+    AdvancedRedStaff,
+    AdvancedGreenStaff,
+    Gladius,
+    RoundWoodenShield,
+    OvalWoodenShield,
+    SquareWoodenShield,
+    BusterSword,
+    RoundMetalShield,
+    OvalMetalShield,
+    SquareMetalShield,
+    Ninjato,
+    Bow,
+    Arrow,
+    Rapier,
+    Longbow,
+    Crossbow,
+    CrossbowBolt,
+    RegenerationPotion,
+    InstantHealPotion,
+    ManaRegenerationPotion,
+    LuckPotion,
+};
+
 class Item
 {
 protected:
@@ -18,12 +50,12 @@ protected:
     std::vector<Effects> m_effects;
 
 public:
-    int id { 0 }; //ID of the item
+    Items id { Items::None }; //Enum ID of the item
     std::string name;
     int maxStackSize { 64 }; //Max stack size of the item
-    explicit Item(int _id);
+    explicit Item(Items _id);
 
-    void setAttributesById(int _id);
+    void setAttributesById(Items _id);
 
     Item() = default; //id 0 = empty slot
 

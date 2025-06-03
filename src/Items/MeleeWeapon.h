@@ -8,7 +8,7 @@ class MeleeWeapon : public Weapons
 public:
     MeleeWeapon() = delete;
 
-    MeleeWeapon(int _id, int damage, float range);
+    MeleeWeapon(Items _id, int damage, float range);
 
     const float range { 0.f }; // Range of the sword
 };

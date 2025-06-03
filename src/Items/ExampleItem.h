@@ -6,7 +6,7 @@
 class ExampleItem : public Item
 {
 public:
-    explicit ExampleItem(int _id);
+    explicit  ExampleItem(Items _id);
 };
 
 

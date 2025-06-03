@@ -6,11 +6,11 @@
 class Weapons : public Item
 {
 public:
-    explicit Weapons(int _id, int damage);
+    Weapons(Items _id, int damage);
 
     int getDamage() const;
 
-    void setTopDownViewSprite(int _id);
+    void setTopDownViewSprite(Items _id);
 
     int baseDamage { 0 }; // Damage dealt by the weapon
 protected:

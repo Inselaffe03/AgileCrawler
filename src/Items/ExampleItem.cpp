@@ -1,3 +1,4 @@
 #include "ExampleItem.h"
+#include "Item.h"
 
-ExampleItem::ExampleItem(const int _id) : Item(_id){}
+ExampleItem::ExampleItem(const Items _id) : Item(_id){}

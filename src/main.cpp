@@ -35,6 +35,7 @@
 #include "Inventory/InventoryManager.h"
 #include "Inventory/Slot.h"
 #include "Items/ExampleItem.h"
+#include "Items/Item.h"
 
 
 /// Application states for main loop
@@ -275,9 +276,9 @@ int main()
                 bool inventoryVisible = false;
 
                 //Test Item for the inventory
-                ExampleItem item1 { 15 };
-                ExampleItem item2 { 16 };
-                ExampleItem item3 { 14 };
+                ExampleItem item1 { Items::AdvancedGreenStaff };
+                ExampleItem item2 { Items::BroadSword };
+                ExampleItem item3 { Items::InstantHealPotion };
                 inventory.getSlot(1).setItem(item1);
                 inventory.getSlot(1).setAmount(1);
                 inventory.getSlot(2).setItem(item2);

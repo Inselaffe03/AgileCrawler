@@ -6,9 +6,10 @@
 class Potions : public Item
 {
 public:
-    explicit Potions(int _id);
 
-    Potions(int _id, int _duration);
+    Potions(Items _id, int _duration);
+
+     explicit Potions(Items _id);
 
     const int duration { 0 }; // Duration of the potion effect in seconds
 };

@@ -1,5 +1,6 @@
 #include "Slot.h"
 
+#include <iostream>
 #include <sstream>
 
 #include "InventoryManager.h"
@@ -8,7 +9,7 @@ void Slot::setItem(const Item& item)
 {
     //Set the item in the slot
     this->item = item;
-    if (item.id != 0) //Check if the item is empty
+    if (item.id != Items::None) //Check if the item is empty
     {
         hasItem = true;
     }

@@ -1,7 +1,8 @@
 #include "Weapons.h"
+#include <iostream>
 #include "Item.h"
 
-Weapons::Weapons(const int _id, const int damage) : Item(_id), baseDamage(damage)
+Weapons::Weapons(const Items _id, const int damage) : Item(_id), baseDamage(damage)
 {
     setTopDownViewSprite(_id);
 }
@@ -12,19 +13,26 @@ int Weapons::getDamage() const
     return baseDamage;
 }
 
-void Weapons::setTopDownViewSprite(const int _id)
+void Weapons::setTopDownViewSprite(const Items _id)
 {
-    if (_id == 1)
+    if (_id == Items::AdvancedGreenStaff)
     {
         topDownLeftPos = 0;
         topDownTopPos = 292;
         topDownWidth = 20;
         topDownHeight = 88;
         topDownTexturePath = "../../assets/items_sprite.png";
-        topDownTexture.loadFromFile(topDownTexturePath, sf::IntRect(topDownLeftPos, topDownTopPos, topDownWidth, topDownHeight));
+        topDownTexture.loadFromFile(topDownTexturePath,
+                                    sf::IntRect(topDownLeftPos, topDownTopPos, topDownWidth, topDownHeight));
         topDownTexture.setSmooth(true);
         topDownSprite.setTexture(topDownTexture);
         topDownSprite.setScale(.5f, .5f);
-        topDownSprite.setOrigin(topDownSprite.getLocalBounds().width / 2.f, topDownSprite.getLocalBounds().height / 2.f);
+        topDownSprite.setOrigin(topDownSprite.getLocalBounds().width / 2.f,
+                                topDownSprite.getLocalBounds().height / 2.f);
+    }
+    else
+    {
+        std::cerr << "Top Down View Sprite for Item ID " << static_cast<int>(_id) << " is not implemented yet." <<
+                std::endl;
     }
 }

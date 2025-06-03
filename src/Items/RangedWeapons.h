@@ -7,7 +7,9 @@ class RangedWeapons : public Weapons
 {
 public:
     RangedWeapons() = delete;
-    RangedWeapons(int _id, int damage, float velocity);
+
+    RangedWeapons(Items _id, int damage, float velocity);
+
     const float velocity { 0.f }; // Velocity of the projectile
 };
 

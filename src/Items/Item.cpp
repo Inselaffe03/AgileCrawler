@@ -3,23 +3,23 @@
 #include <iostream>
 
 
-Item::Item(const int _id) : id(_id)
+Item::Item(const Items _id) : id(_id)
 {
     setAttributesById(_id);
 }
 
-void Item::setAttributesById(const int _id)
+void Item::setAttributesById(const Items _id)
 {
-    if (_id <= 23) //Weapons
+    if (static_cast<int>(_id) <= 23) //Weapons
     {
         texturePath = "../../assets/items_sprite.png";
     }
-    else if (_id <= 27) //Potions
+    else if (static_cast<int>(_id) <= 27) //Potions
     {
         texturePath = "../../assets/potions_sprite.png";
     }
 
-    if (_id == 1)
+    if (_id == Items::BroadSword)
     {
         name = "Broad Sword";
         textureTopPos = 0;
@@ -29,7 +29,7 @@ void Item::setAttributesById(const int _id)
         maxStackSize = 1;
         m_effects.emplace_back(effectType::EXTRA_DAMAGE, amountType::PERCENTAGE, 10);
     }
-    else if (_id == 2)
+    else if (_id == Items::GreatAxe)
     {
         name = "Great Axe";
         textureTopPos = 8;
@@ -39,7 +39,7 @@ void Item::setAttributesById(const int _id)
         maxStackSize = 1;
         m_effects.emplace_back(effectType::EXTRA_DAMAGE, amountType::PERCENTAGE, 10);
     }
-    else if (_id == 3)
+    else if (_id == Items::HandAxe)
     {
         name = "Hand Axe";
         textureTopPos = 12;
@@ -48,7 +48,7 @@ void Item::setAttributesById(const int _id)
         textureHeight = 56;
         maxStackSize = 1;
     }
-    else if (_id == 4)
+    else if (_id == Items::GreenStaff)
     {
         name = "Green Staff";
         textureTopPos = 0;
@@ -58,7 +58,7 @@ void Item::setAttributesById(const int _id)
         maxStackSize = 1;
         m_effects.emplace_back(effectType::POISON, amountType::CONSTANT, 5);
     }
-    else if (_id == 5)
+    else if (_id == Items::RedStaff)
     {
         name = "Red Staff";
         textureTopPos = 0;
@@ -68,7 +68,7 @@ void Item::setAttributesById(const int _id)
         maxStackSize = 1;
         m_effects.emplace_back(effectType::LIFE_STEAL, amountType::PERCENTAGE, 10);
     }
-    else if (_id == 6)
+    else if (_id == Items::AdvancedRedStaff)
     {
         name = "Advanced Red Staff";
         textureTopPos = 0;
@@ -78,7 +78,7 @@ void Item::setAttributesById(const int _id)
         maxStackSize = 1;
         m_effects.emplace_back(effectType::LIFE_STEAL, amountType::PERCENTAGE, 20);
     }
-    else if (_id == 7)
+    else if (_id == Items::AdvancedGreenStaff)
     {
         name = "Advanced Green Staff";
         textureTopPos = 0;
@@ -88,7 +88,7 @@ void Item::setAttributesById(const int _id)
         maxStackSize = 1;
         m_effects.emplace_back(effectType::POISON, amountType::CONSTANT, 10);
     }
-    else if (_id == 9)
+    else if (_id == Items::Gladius)
     {
         name = "Gladius";
         textureTopPos = 148;
@@ -97,7 +97,7 @@ void Item::setAttributesById(const int _id)
         textureHeight = 60;
         maxStackSize = 1;
     }
-    else if (_id == 10)
+    else if (_id == Items::RoundWoodenShield)
     {
         name = "Round Wooden Shield";
         textureTopPos = 152;
@@ -107,7 +107,7 @@ void Item::setAttributesById(const int _id)
         maxStackSize = 1;
         m_effects.emplace_back(effectType::RESISTANCE, amountType::PERCENTAGE, 10);
     }
-    else if (_id == 11)
+    else if (_id == Items::OvalWoodenShield)
     {
         name = "Oval Wooden Shield";
         textureTopPos = 152;
@@ -117,7 +117,7 @@ void Item::setAttributesById(const int _id)
         maxStackSize = 1;
         m_effects.emplace_back(effectType::RESISTANCE, amountType::PERCENTAGE, 15);
     }
-    else if (_id == 12)
+    else if (_id == Items::SquareWoodenShield)
     {
         name = "Square Wooden Shield";
         textureTopPos = 152;
@@ -127,7 +127,7 @@ void Item::setAttributesById(const int _id)
         maxStackSize = 1;
         m_effects.emplace_back(effectType::RESISTANCE, amountType::PERCENTAGE, 20);
     }
-    else if (_id == 13)
+    else if (_id == Items::BusterSword)
     {
         name = "Buster Sword";
         textureTopPos = 228;
@@ -136,7 +136,7 @@ void Item::setAttributesById(const int _id)
         textureHeight = 60;
         maxStackSize = 1;
     }
-    else if (_id == 14)
+    else if (_id == Items::RoundMetalShield)
     {
         name = "Round Metal Shield";
         textureTopPos = 220;
@@ -146,7 +146,7 @@ void Item::setAttributesById(const int _id)
         maxStackSize = 1;
         m_effects.emplace_back(effectType::THORNS, amountType::PERCENTAGE, 10);
     }
-    else if (_id == 15)
+    else if (_id == Items::OvalMetalShield)
     {
         name = "Oval Metal Shield";
         textureTopPos = 220;
@@ -156,7 +156,7 @@ void Item::setAttributesById(const int _id)
         maxStackSize = 1;
         m_effects.emplace_back(effectType::THORNS, amountType::PERCENTAGE, 15);
     }
-    else if (_id == 16)
+    else if (_id == Items::SquareMetalShield)
     {
         name = "Square Metal Shield";
         textureTopPos = 220;
@@ -166,7 +166,7 @@ void Item::setAttributesById(const int _id)
         maxStackSize = 1;
         m_effects.emplace_back(effectType::THORNS, amountType::PERCENTAGE, 20);
     }
-    else if (_id == 17)
+    else if (_id == Items::Ninjato)
     {
         name = "Ninjato";
         textureTopPos = 308;
@@ -175,7 +175,7 @@ void Item::setAttributesById(const int _id)
         textureHeight = 60;
         maxStackSize = 1;
     }
-    else if (_id == 18)
+    else if (_id == Items::Bow)
     {
         name = "Bow";
         textureTopPos = 312;
@@ -184,7 +184,7 @@ void Item::setAttributesById(const int _id)
         textureHeight = 52;
         maxStackSize = 1;
     }
-    else if (_id == 19)
+    else if (_id == Items::Arrow)
     {
         name = "Arrow";
         textureTopPos = 320;
@@ -193,7 +193,7 @@ void Item::setAttributesById(const int _id)
         textureHeight = 12;
         maxStackSize = 64;
     }
-    else if (_id == 20)
+    else if (_id == Items::Rapier)
     {
         name = "Rapier";
         textureTopPos = 388;
@@ -202,7 +202,7 @@ void Item::setAttributesById(const int _id)
         textureHeight = 60;
         maxStackSize = 1;
     }
-    else if (_id == 21)
+    else if (_id == Items::Longbow)
     {
         name = "Longbow";
         textureTopPos = 388;
@@ -211,7 +211,7 @@ void Item::setAttributesById(const int _id)
         textureHeight = 68;
         maxStackSize = 1;
     }
-    else if (_id == 22)
+    else if (_id == Items::Crossbow)
     {
         name = "Crossbow";
         textureTopPos = 488;
@@ -220,7 +220,7 @@ void Item::setAttributesById(const int _id)
         textureHeight = 46;
         maxStackSize = 1;
     }
-    else if (_id == 23)
+    else if (_id == Items::CrossbowBolt)
     {
         name = "Crossbow Bolt";
         textureTopPos = 504;
@@ -229,7 +229,7 @@ void Item::setAttributesById(const int _id)
         textureHeight = 12;
         maxStackSize = 64;
     }
-    else if (_id == 24)
+    else if (_id == Items::RegenerationPotion)
     {
         name = "Regeneration Potion";
         textureTopPos = 0;
@@ -239,7 +239,7 @@ void Item::setAttributesById(const int _id)
         maxStackSize = 16;
         m_effects.emplace_back(effectType::REGENERATION, amountType::CONSTANT, 10);
     }
-    else if (_id == 25)
+    else if (_id == Items::InstantHealPotion)
     {
         name = "Instant Heal Potion";
         textureTopPos = 0;
@@ -249,7 +249,7 @@ void Item::setAttributesById(const int _id)
         maxStackSize = 16;
         m_effects.emplace_back(effectType::INSTANT_HEAL, amountType::CONSTANT, 40);
     }
-    else if (_id == 26)
+    else if (_id == Items::ManaRegenerationPotion)
     {
         name = "Mana Regeneration Potion";
         textureTopPos = 0;
@@ -259,7 +259,7 @@ void Item::setAttributesById(const int _id)
         maxStackSize = 16;
         m_effects.emplace_back(effectType::MANA_REGENERATION, amountType::CONSTANT, 10);
     }
-    else if (_id == 27)
+    else if (_id == Items::LuckPotion)
     {
         name = "Luck Potion";
         textureTopPos = 0;
@@ -271,7 +271,7 @@ void Item::setAttributesById(const int _id)
     }
     else
     {
-        std::cerr << "Item ID " << _id << " is invalid." << std::endl;
+        std::cerr << "Item Index " << static_cast<int>(_id) << " is invalid." << std::endl;
     }
 
     m_texture.loadFromFile(texturePath, sf::IntRect(textureLeftPos, textureTopPos, textureWidth, textureHeight));

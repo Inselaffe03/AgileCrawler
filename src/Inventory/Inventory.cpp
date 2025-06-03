@@ -51,7 +51,7 @@ void Inventory::moveSlot(const Inventory& fromInventory, const int fromIndex, co
     Slot& currentSlot = const_cast<Inventory&>(fromInventory).getSlot(fromIndex); //Get the current slot (Start)
     Slot& targetSlot = const_cast<Inventory&>(toInventory).getSlot(toIndex); //Target slot (End)
 
-    if (targetSlot.getItem().id == currentSlot.getItem().id && targetSlot.getItem().id != 0)
+    if (targetSlot.getItem().id == currentSlot.getItem().id && targetSlot.getItem().id != Items::None)
     { //Checking if both items are the same type and stack them if possible
         const int maxStack { currentSlot.getItem().maxStackSize };
         const int totalAmount { targetSlot.getAmount() + currentSlot.getAmount() };

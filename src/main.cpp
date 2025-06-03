@@ -25,6 +25,7 @@
 #include "startmenu.h"
 #include "Settings/SettingsMenu.h"
 #include "InputHandler.h"
+#include "Level.h"
 #include "entities/movableEntities/Enemies/meleeEnemy.h"
 #include "Room.h"
 #include "Inventory/PlayerInventory.h"
@@ -196,7 +197,11 @@ int main()
                 std::vector<Room> room_list = readRoomData("../../assets/rooms/roomlist.txt", m_WorldId);
 
                 //Choosing the current room
-                Room currentRoom{room_list[1]};
+                Level tempRoom {static_cast<int>(room_list.size()),0};
+                tempRoom.setLevelIndex(0);
+                std::vector<Level> currentRoom {tempRoom};
+                int level_index {0};
+                int room_index {currentRoom[0].getRoom()};
 
                 // Calculate physics scaling
                 const float m_WidthBox2D = WINDOW_WIDTH / PPM;
@@ -334,22 +339,20 @@ int main()
                         std::cout << "Enemy HP: " << meleeEnemy.getCurrentHp() << std::endl;
                     }
 
-                    if (ImGui::Button("Load Room"))
+                    if (ImGui::Button("Go North"))
                     {
-                        if (!currentRoom.getIsRoomLoaded())
+                        if (room_list[room_index].getIsRoomLoaded())
                         {
-                            currentRoom.load(offsetX, offsetY);
-                            currentRoom.setIsRoomLoaded(true);
+                            room_list[room_index].unload();
+                            room_list[room_index].setIsRoomLoaded(false);
+                            tempRoom = Level(room_list.size(), &currentRoom[level_index], 0);
+                            tempRoom.setLevelIndex(currentRoom.size());
+                            currentRoom[level_index].setNorth(&tempRoom);
+                            currentRoom.push_back(tempRoom);
+                            room_index = tempRoom.getRoom();
                         }
-                    }
-
-                    if (ImGui::Button("Unload Room"))
-                    {
-                        if (currentRoom.getIsRoomLoaded())
-                        {
-                            currentRoom.unload();
-                            currentRoom.setIsRoomLoaded(false);
-                        }
+                        room_list[room_index].load(offsetX, offsetY);
+                        room_list[room_index].setIsRoomLoaded(true);
                     }
 
                     // Display enemy health
@@ -397,10 +400,10 @@ int main()
 
                     // render loop
                     m_Window.clear();
-                    if (currentRoom.getIsRoomLoaded())
+                    if (room_list[room_index].getIsRoomLoaded())
                     {
                         //Render the room with the offset to center it on screen
-                        currentRoom.render(m_Window, offsetX, offsetY);
+                        room_list[room_index].render(m_Window, offsetX, offsetY);
                     }
                     player.render(m_Window);
 
@@ -425,9 +428,9 @@ int main()
 
                 //ending the program, destructing all objects
                 //destroying the created world
-                if (currentRoom.getIsRoomLoaded())
+                if (room_list[room_index].getIsRoomLoaded())
                 {
-                    currentRoom.unload();
+                    room_list[room_index].unload();
                 }
                 b2DestroyWorld(m_WorldId);
                 std::cout << "player: " << player.bm_isSpawned << std::endl;

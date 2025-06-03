@@ -3,7 +3,6 @@
 /*includes*/
 //c++
 #include <stdexcept>
-#include <vector>
 #include <sstream>
 #include <iomanip>
 #include <fstream>
@@ -39,7 +38,7 @@ Room::Room(b2WorldId myWorldId) : room_layout {
   {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
   {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
   {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-  {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+  {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
   {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
   {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
   {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
@@ -52,6 +51,7 @@ Room::Room(b2WorldId myWorldId) : room_layout {
   {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
 }, worldId {myWorldId}
 {
+  setSpawnVectors();
   loadSprites();
 }
 
@@ -61,6 +61,7 @@ Room::Room(b2WorldId myWorldId, int layout[ROOM_HEIGHT][ROOM_WIDTH]) : worldId {
       room_layout[y][x] = layout[y][x];
     }
   }
+  setSpawnVectors();
   loadSprites();
 }
 
@@ -177,6 +178,23 @@ void Room::setIsRoomLoaded(bool value) {
   isRoomLoaded = value;
 }
 
+bool Room::getIsRoomCleared() {
+  return isRoomCleared;
+}
+
+void Room::setIsRoomCleared(bool value) {
+  if (value == true) {
+    for (int y {0}; y<room_height; y++) {
+      for (int x {0}; x<room_width; x++) {
+        if (room_layout[y][x] == 4) {
+          room_layout[y][x] = 0;
+        }
+      }
+    } enemy_spawns.clear();
+  }
+  isRoomCleared = value;
+}
+
 std::vector<Room> readRoomData(const char* fileName, b2WorldId myWorldId) {
   std::vector<Room> returnVector;
   std::vector<int> lineData;
@@ -188,8 +206,6 @@ std::vector<Room> readRoomData(const char* fileName, b2WorldId myWorldId) {
     std::ifstream FileReader(fileName);
 
     if (!FileReader) {
-      std::cerr << "Failed to open file: " << fileName << std::endl;
-      perror("C++ error");
       throw 404;
     }
 
@@ -214,7 +230,7 @@ std::vector<Room> readRoomData(const char* fileName, b2WorldId myWorldId) {
       returnVector.push_back(input);
     }
   } catch (int e) {
-    std::cout << "Error " << e << ": File does not exist.\n";
+    std::cout << "Error " << e << ": File '" << fileName << "' does not exist.\n";
   }
 
   return returnVector;
@@ -237,4 +253,91 @@ void Room::loadSprites() {
   floor_sprite.setTexture(floor_texture);
   door_sprite.setTexture(door_texture);
   rock_sprite.setTexture(rock_texture);
+}
+
+int Room::getNumberOfEnemySpawns() {
+  int number {0};
+  for (int y {0}; y<room_height; y++) {
+    for (int x {0}; x<room_width; x++) {
+      if (room_layout[y][x] == 4) {
+        number++;
+      }
+    }
+  } return number;
+}
+
+int Room::getNumberOfChestSpawns() {
+  int number {0};
+  for (int y {0}; y<room_height; y++) {
+    for (int x {0}; x<room_width; x++) {
+      if (room_layout[y][x] == 5) {
+        number++;
+      }
+    }
+  } return number;
+}
+
+int Room::getNumberOfTraderSpawns() {
+  int number {0};
+  for (int y {0}; y<room_height; y++) {
+    for (int x {0}; x<room_width; x++) {
+      if (room_layout[y][x] == 6) {
+        number++;
+      }
+    }
+  } return number;
+}
+
+int Room::getNumberOfTrainerSpawns() {
+  int number {0};
+  for (int y {0}; y<room_height; y++) {
+    for (int x {0}; x<room_width; x++) {
+      if (room_layout[y][x] == 7) {
+        number++;
+      }
+    }
+  } return number;
+}
+
+void Room::setSpawnVectors() {
+  for (int y {0}; y<room_height; y++) {
+    for (int x {0}; x<room_width; x++) {
+      if (room_layout[y][x] == 4) {
+        enemy_spawns.push_back({getPositionInMeters(x, y)});
+      } else if (room_layout[y][x] == 5) {
+        chest_spawns.push_back({getPositionInMeters(x, y)});
+      } else if (room_layout[y][x] == 6) {
+        trader_spawns.push_back({getPositionInMeters(x, y)});
+      } else if (room_layout[y][x] == 7) {
+        trainer_spawns.push_back({getPositionInMeters(x, y)});
+      } else if (room_layout[y][x] == 8) {
+        player_spawn = getPositionInMeters(x, y);
+      }
+    }
+  }
+}
+
+b2Vec2 Room::getPositionInMeters(int x, int y) {
+  float offsetXinMeter {(WINDOW_WIDTH - room_width * TILE_SIZE) / 2 / PPM};
+  float offsetYinMeter {(WINDOW_HEIGHT - room_height * TILE_SIZE) / 2 / PPM};
+  return {offsetXinMeter + x * TILE_SIZE + TILE_SIZE/2, offsetYinMeter + y * TILE_SIZE + TILE_SIZE/2};
+}
+
+void writeRoomData(Room room, const char* fileName) {
+  try {
+    std::ofstream saveFile(fileName, std::ios::app);
+
+    if (!saveFile) {
+      throw 404;
+    }
+
+    for (int y {0}; y<room.room_height; y++) {
+      for (int x {0}; x<room.room_width; x++) {
+        saveFile << room.room_layout[y][x] << " ";
+      } saveFile << std::endl;
+    }
+    saveFile.close();
+  } catch (int e) {
+    std::cout << "Error " << e << ": File '" << fileName << "' does not exist.\n";
+  }
 }

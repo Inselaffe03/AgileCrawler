@@ -48,8 +48,6 @@ set( INVENTORY_SOURCE
 set ( ITEM_SOURCE
         Items/Item.cpp
         Items/Item.h
-        Items/ExampleItem.cpp
-        Items/ExampleItem.h
         entities/movableEntities/Projectile/Projectile.cpp
         entities/movableEntities/Projectile/Projectile.h
         Items/Effects.cpp

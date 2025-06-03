@@ -43,8 +43,10 @@ using namespace Entity;
 
 /// Application states for main loop
 enum class AppState {
-    Menu, Settings, Credits, Game, Exit
+    Menu, Settings, Credits, Game, Exit , GameLoop
 };
+
+
 
 /**
  * @brief Entry point of the AgileCrawler application.
@@ -77,8 +79,10 @@ int main() {
                 // Map choices to states
                 // 0=NewGame,1=LoadGame -> Game
                 // 2=Settings -> Settings, 3=Credits -> Credits, else Exit
-                if (m_Choice == 0 || m_Choice == 1)
+                if (m_Choice == 0 )
                     m_State = AppState::Game;
+                else if (m_Choice ==1)
+                    m_State = AppState::Game; // Load game logic can be added later)
                 else if (m_Choice == 2)
                     m_State = AppState::Settings;
                 else if (m_Choice == 3)
@@ -136,6 +140,10 @@ int main() {
                 if (m_State != AppState::Exit)
                     m_State = AppState::Menu;
                 break;
+            }
+
+            case AppState::GameLoop: {
+
             }
 
             case AppState::Game: {
@@ -365,9 +373,38 @@ int main() {
 
                     InputHandler::Instance()->update();
 
+                    // =======================Test Code=======================
+
+
+                    // Lade die Schriftart
+                    sf::Font font;
+                    if (!font.loadFromFile("../../assets/fonts/arial.ttf"))
+                    {
+                        std::cerr << "Fehler beim Laden der Schriftart!" << std::endl;
+                        return -1;
+                    }
+
+                    // Erstelle das Text-Objekt für die XP-Anzeige
+                    sf::Text xpText;
+                    xpText.setFont(font);
+                    xpText.setCharacterSize(24); // Textgröße
+                    xpText.setFillColor(sf::Color::White); // Textfarbe
+                    xpText.setPosition(10.f, 10.f); // Position in der oberen linken Ecke
+
+                    // Beispiel-XP des Spielers (normalerweise kommt dies aus der Player-Klasse)
+                    int playerXP = entityHandler::getInstance().getPlayer()->getExp();
+
+                    // Im Spiel-Loop, direkt nach m_Window.clear():
+                    xpText.setString("XP: " + std::to_string(playerXP));
+
+
+                    //========================================================
+
                     // render loop
                     m_Window.setView(m_Window.getDefaultView());
                     m_Window.clear();
+
+                    m_Window.draw(xpText);
                     if (currentRoom.getIsRoomLoaded()) {
                         //Render the room with the offset to center it on screen
                         currentRoom.render(m_Window, offsetX, offsetY);

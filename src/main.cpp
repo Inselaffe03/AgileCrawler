@@ -221,12 +221,7 @@ int main() {
                 InputHandler::Instance()->bindKey(Settings::get().jumpKey);
 
                 // create a chestsa
-                entityHandler::getInstance().createItemContainer(
-                        CONTAINER_TYPE::CHEST, 10, 5,
-                        {10, 10},
-                        {Item(15), Item(18), Item(26)},
-                        {1, 2, 3}
-                );
+                entityHandler::getInstance().createItemContainer(CONTAINER_TYPE::CHEST, 10, 5,{10, 10});
 
                 //creating a MovingItem a la manzke
                 b2Vec2 playerPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};

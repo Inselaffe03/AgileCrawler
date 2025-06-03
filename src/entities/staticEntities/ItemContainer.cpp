@@ -63,3 +63,10 @@ bool ItemContainer::isEmpty() {
     }
     return true;
 }
+
+void ItemContainer::setAllItems(std::vector<Item> _items, std::vector<int> _amounts) {
+    clearAllItems();
+    for (int i = 0; i < _items.size(); i++) {
+        setItem(i, _items[i], _amounts[i]);
+    }
+}

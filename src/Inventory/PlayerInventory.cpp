@@ -1,4 +1,6 @@
 #include "PlayerInventory.h"
+//Derived from Inventory.
+//Additional functionality:
 #include "InventoryManager.h"
 
 void PlayerInventory::drawGold(sf::RenderWindow& window, const int windowHeight, const int windowWidth)
@@ -34,3 +36,4 @@ int PlayerInventory::getGold() const
 {
     return gold;
 }
+

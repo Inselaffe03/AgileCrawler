@@ -60,7 +60,7 @@ int main()
     // Create SFML window and initialize ImGui-SFML
     sf::RenderWindow m_Window(
         sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
-        "AgileCrawler", sf::Style::Close
+        "AgileCrawler"
     );
     m_Window.setFramerateLimit(FPS);
     ImGui::SFML::Init(m_Window);
@@ -119,6 +119,10 @@ int main()
                             m_State = AppState::Exit;
                             m_Window.close();
                             b_Back = true;
+                        }
+                        if (m_Event.type == sf::Event::Resized) {
+                            sf::FloatRect visibleArea(0, 0, m_Event.size.width, m_Event.size.height);
+                            m_Window.setView(sf::View(visibleArea));
                         }
                     }
 
@@ -283,6 +287,7 @@ int main()
                     float deltaTime = m_GameClock.restart().asSeconds();
                     sf::Event event;
 
+                    ImGui::SFML::ProcessEvent(event);
 
                     while (m_Window.pollEvent(event))
                     {
@@ -379,8 +384,6 @@ int main()
                     ImGui::End();
                     ImGui::End();
 
-
-
                     // Update loop
                     entityHandler::getInstance().updateEntities(deltaTime);
 
@@ -422,6 +425,7 @@ int main()
                     //========================================================
 
                     // render loop
+                    m_Window.setView(m_Window.getDefaultView());
                     m_Window.clear();
 
                     // Zeichne den XP-Text
@@ -479,6 +483,10 @@ int main()
 
                 entityHandler::getInstance().~entityHandler();
                 b2DestroyWorld(m_WorldId);
+                /*
+                std::cout << "player: " << player.bm_isSpawned << std::endl;
+                player.Despawn();
+                */
                 // Return to menu if still open
                 if (m_Window.isOpen())
                     m_State = AppState::Menu;

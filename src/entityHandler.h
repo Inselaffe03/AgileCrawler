@@ -71,7 +71,7 @@ public:
     /// @param _position spawn position of the itemContainers in the world
     /// @param _items
     /// @param _amounts
-    void createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, b2Vec2 _position, std::vector<Item>& _items, std::vector<int> &_amounts);
+    void createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, b2Vec2 _position, std::vector<Item> _items, std::vector<int> _amounts);
 
     ///
     /// @param deltaTime

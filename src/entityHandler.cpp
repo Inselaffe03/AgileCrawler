@@ -233,7 +233,7 @@ void entityHandler::createProjectile()
     );
 }
 
-void entityHandler::createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, const b2Vec2 _position, std::vector<Item> &_items, std::vector<int> &_amounts)
+void entityHandler::createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, const b2Vec2 _position, std::vector<Item> _items, std::vector<int> _amounts)
 {
     itemContainer.emplace_back(std::make_unique<ItemContainer>(_inventorySize, _inventoryRowLength, _type));
     for (int i = 0; i < _items.size(); i++)

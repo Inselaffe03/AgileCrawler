@@ -43,8 +43,7 @@
 using namespace Entity;
 
 /// Application states for main loop
-enum class AppState
-{
+enum class AppState {
     Menu, Settings, Credits, Game, Exit
 };
 
@@ -52,16 +51,15 @@ enum class AppState
  * @brief Entry point of the AgileCrawler application.
  * @return Exit status code (0 for success).
  */
-int main()
-{
+int main() {
     std::vector<std::unique_ptr<Projectile>> projectiles;
 
     bool arrowSpawned = false;
     int ArrowCooldown = 0;
     // Create SFML window and initialize ImGui-SFML
     sf::RenderWindow m_Window(
-        sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
-        "AgileCrawler", sf::Style::Close
+            sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
+            "AgileCrawler", sf::Style::Close
     );
     m_Window.setFramerateLimit(FPS);
     ImGui::SFML::Init(m_Window);
@@ -70,12 +68,9 @@ int main()
     AppState m_State = AppState::Menu;
 
     // Main state machine loop
-    while (m_State != AppState::Exit)
-    {
-        switch (m_State)
-        {
-        case AppState::Menu:
-            {
+    while (m_State != AppState::Exit) {
+        switch (m_State) {
+            case AppState::Menu: {
                 // Display Start Menu and capture choice
                 StartMenu m_StartMenu(m_Window);
                 const int m_Choice = m_StartMenu.run();
@@ -94,8 +89,7 @@ int main()
                 break;
             }
 
-        case AppState::Settings:
-            {
+            case AppState::Settings: {
                 SettingsMenu m_SettingsMenu(m_Window);
                 const int m_Choice = m_SettingsMenu.run();
 
@@ -103,20 +97,16 @@ int main()
                 break;
             }
 
-        case AppState::Credits:
-            {
+            case AppState::Credits: {
                 // Empty credits screen with back button
                 bool b_Back = false;
                 sf::Clock m_CreditsClock;
 
-                while (m_Window.isOpen() && !b_Back)
-                {
+                while (m_Window.isOpen() && !b_Back) {
                     sf::Event m_Event{};
-                    while (m_Window.pollEvent(m_Event))
-                    {
+                    while (m_Window.pollEvent(m_Event)) {
                         ImGui::SFML::ProcessEvent(m_Event);
-                        if (m_Event.type == sf::Event::Closed)
-                        {
+                        if (m_Event.type == sf::Event::Closed) {
                             m_State = AppState::Exit;
                             m_Window.close();
                             b_Back = true;
@@ -145,8 +135,7 @@ int main()
                 break;
             }
 
-        case AppState::Game:
-            {
+            case AppState::Game: {
                 // Initialize Box2D world
                 b2WorldDef worldDef = b2DefaultWorldDef();
                 worldDef.gravity = b2Vec2{0, 0};
@@ -165,27 +154,27 @@ int main()
 
                 //creating custom room
                 int layout[ROOM_HEIGHT][ROOM_WIDTH] = {
-                    {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
-                    {1, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1},
-                    {1, 3, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 3, 1},
-                    {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                    {1, 0, 4, 0, 0, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 0, 0, 4, 0, 1},
-                    {1, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 1},
-                    {1, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 1},
-                    {1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                    {1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1},
-                    {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                    {2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2},
-                    {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                    {1, 3, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 3, 1},
-                    {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1},
-                    {1, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 4, 0, 1},
-                    {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 1},
-                    {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 1},
-                    {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                    {1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1},
-                    {1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 1},
-                    {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
+                        {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
+                        {1, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1},
+                        {1, 3, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 3, 1},
+                        {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+                        {1, 0, 4, 0, 0, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 0, 0, 4, 0, 1},
+                        {1, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 1},
+                        {1, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 1},
+                        {1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+                        {1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1},
+                        {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+                        {2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2},
+                        {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+                        {1, 3, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 3, 1},
+                        {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1},
+                        {1, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 4, 0, 1},
+                        {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 1},
+                        {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 1},
+                        {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+                        {1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1},
+                        {1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 1},
+                        {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
                 };
                 Room customRoom{m_WorldId, layout};
 
@@ -197,8 +186,7 @@ int main()
                 const float m_HeightBox2D = WINDOW_HEIGHT / PPM;
 
                 // Setup screen boundaries
-                auto createBoundaries = [&]()
-                {
+                auto createBoundaries = [&]() {
                     b2BodyDef boundaryDef = b2DefaultBodyDef();
                     boundaryDef.position = b2Vec2{0.0f, 0.0f};
                     b2BodyId boundaryId = b2CreateBody(m_WorldId, &boundaryDef);
@@ -207,25 +195,24 @@ int main()
                     shapeDef.material.friction = 0.3f;
 
                     std::array<b2Segment, 4> edges = {
-                        b2Segment{
-                            {0, m_HeightBox2D},
-                            {m_WidthBox2D, m_HeightBox2D}
-                        },
-                        b2Segment{
-                            {0, 0},
-                            {m_WidthBox2D, 0}
-                        },
-                        b2Segment{
-                            {0, 0},
-                            {0, m_HeightBox2D}
-                        },
-                        b2Segment{
-                            {m_WidthBox2D, 0},
-                            {m_WidthBox2D, m_HeightBox2D}
-                        }
+                            b2Segment{
+                                    {0,            m_HeightBox2D},
+                                    {m_WidthBox2D, m_HeightBox2D}
+                            },
+                            b2Segment{
+                                    {0,            0},
+                                    {m_WidthBox2D, 0}
+                            },
+                            b2Segment{
+                                    {0, 0},
+                                    {0, m_HeightBox2D}
+                            },
+                            b2Segment{
+                                    {m_WidthBox2D, 0},
+                                    {m_WidthBox2D, m_HeightBox2D}
+                            }
                     };
-                    for (auto& e : edges)
-                    {
+                    for (auto &e: edges) {
                         b2CreateSegmentShape(boundaryId, &shapeDef, &e);
                     }
                 };
@@ -244,12 +231,16 @@ int main()
                 InputHandler::Instance()->bindKey(Settings::get().jumpKey);
 
                 // create a chest
-                ExampleChestItem item4{4, "chestItem1"};
-                ExampleChestItem item5{5, "chestItem2"};
-                ExampleChestItem item6{6, "chestItem3"};
-                std::vector<Item> items{item4, item5, item6};
-                std::vector<int> amounts {1, 2, 3};
-                entityHandler::getInstance().createItemContainer(CONTAINER_TYPE::CHEST, 10, 5, {10, 10}, items, amounts);
+                entityHandler::getInstance().createItemContainer(
+                        CONTAINER_TYPE::CHEST, 10, 5,
+                        {10, 10},
+                        {
+                                ExampleChestItem(4, "chestItem1"),
+                                ExampleChestItem(5, "chestItem2"),
+                                ExampleChestItem(6, "chestItem3")
+                        },
+                        {1, 2, 3}
+                );
 
                 //creating a MovingItem a la manzke
                 b2Vec2 playerPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
@@ -279,34 +270,28 @@ int main()
 
                 sf::Vector2i mousePosition;
 
-                while (m_Window.isOpen())
-                {
+                while (m_Window.isOpen()) {
                     float deltaTime = m_GameClock.restart().asSeconds();
                     sf::Event event;
 
 
-                    while (m_Window.pollEvent(event))
-                    {
+                    while (m_Window.pollEvent(event)) {
                         ImGui::SFML::ProcessEvent(event);
                         InputHandler::Instance()->updateReleases(event);
 
                         // close event
-                        if (event.type == sf::Event::Closed)
-                        {
+                        if (event.type == sf::Event::Closed) {
                             m_State = AppState::Exit;
                             m_Window.close();
                         }
-                        if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::I)
-                        {
+                        if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::I) {
                             inventoryVisible = !inventoryVisible;
                         }
                     }
                     ImGui::SFML::Update(m_Window, m_GameClock.restart());
 
-                    if (InputHandler::Instance()->keyDown(Settings::get().jumpKey))
-                    {
-                        if (!arrowSpawned)
-                        {
+                    if (InputHandler::Instance()->keyDown(Settings::get().jumpKey)) {
+                        if (!arrowSpawned) {
                             entityHandler::getInstance().createProjectile();
                             arrowSpawned = true;
                         }
@@ -314,29 +299,19 @@ int main()
 
                     auto player{entityHandler::getInstance().getPlayer()};
                     // Up-Down Movement
-                    if (InputHandler::Instance()->keyDown(Settings::get().moveForwardKey))
-                    {
+                    if (InputHandler::Instance()->keyDown(Settings::get().moveForwardKey)) {
                         player->setLinearVelocity({player->getLinearVelocity().x, -PLAYER_SPEED});
-                    }
-                    else if (InputHandler::Instance()->keyDown(Settings::get().moveBackwardKey))
-                    {
+                    } else if (InputHandler::Instance()->keyDown(Settings::get().moveBackwardKey)) {
                         player->setLinearVelocity({player->getLinearVelocity().x, PLAYER_SPEED});
-                    }
-                    else
-                    {
+                    } else {
                         player->setLinearVelocity({player->getLinearVelocity().x, 0});
                     }
                     // Left-Right Movement
-                    if (InputHandler::Instance()->keyDown(Settings::get().moveRightKey))
-                    {
+                    if (InputHandler::Instance()->keyDown(Settings::get().moveRightKey)) {
                         player->setLinearVelocity({PLAYER_SPEED, player->getLinearVelocity().y});
-                    }
-                    else if (InputHandler::Instance()->keyDown(Settings::get().moveLeftKey))
-                    {
+                    } else if (InputHandler::Instance()->keyDown(Settings::get().moveLeftKey)) {
                         player->setLinearVelocity({-PLAYER_SPEED, player->getLinearVelocity().y});
-                    }
-                    else
-                    {
+                    } else {
                         player->setLinearVelocity({0, player->getLinearVelocity().y});
                     }
                     // Rotation
@@ -344,33 +319,26 @@ int main()
 
                     ImGui::Begin("Hello, world!");
                     ImGui::Begin("Hello, world!", nullptr, ImGuiWindowFlags_None);
-                    if (ImGui::Button("attack enemy"))
-                    {
-                        auto& enemies = entityHandler::getInstance().getEnemies();
-                        if (!enemies.empty())
-                        {
-                            auto& enemy = enemies.front();
-                            if (enemy->isSpawned())
-                            {
+                    if (ImGui::Button("attack enemy")) {
+                        auto &enemies = entityHandler::getInstance().getEnemies();
+                        if (!enemies.empty()) {
+                            auto &enemy = enemies.front();
+                            if (enemy->isSpawned()) {
                                 enemy->setCurrentHp(enemy->getCurrentHp() - 20);
                                 enemy->onHit(20);
                             }
                         }
                     }
 
-                    if (ImGui::Button("Load Room"))
-                    {
-                        if (!currentRoom.getIsRoomLoaded())
-                        {
+                    if (ImGui::Button("Load Room")) {
+                        if (!currentRoom.getIsRoomLoaded()) {
                             currentRoom.load(offsetX, offsetY);
                             currentRoom.setIsRoomLoaded(true);
                         }
                     }
 
-                    if (ImGui::Button("Unload Room"))
-                    {
-                        if (currentRoom.getIsRoomLoaded())
-                        {
+                    if (ImGui::Button("Unload Room")) {
+                        if (currentRoom.getIsRoomLoaded()) {
                             currentRoom.unload();
                             currentRoom.setIsRoomLoaded(false);
                         }
@@ -387,8 +355,8 @@ int main()
 
                     // update player rotation
                     b2Vec2 relativePos{
-                        static_cast<float>(mousePosition.x) - player->getPosition().x * PPM,
-                        static_cast<float>(mousePosition.y) - player->getPosition().y * PPM
+                            static_cast<float>(mousePosition.x) - player->getPosition().x * PPM,
+                            static_cast<float>(mousePosition.y) - player->getPosition().y * PPM
                     };
                     float rotation = atan2(relativePos.y, relativePos.x);
                     player->setRotation(b2MakeRot(rotation - PI / 2));
@@ -397,29 +365,24 @@ int main()
 
                     // render loop
                     m_Window.clear();
-                    if (currentRoom.getIsRoomLoaded())
-                    {
+                    if (currentRoom.getIsRoomLoaded()) {
                         //Render the room with the offset to center it on screen
                         currentRoom.render(m_Window, offsetX, offsetY);
                     }
 
                     entityHandler::getInstance().render(m_Window);
 
-                    if (ArrowCooldown > FPS * 0.01)
-                    {
+                    if (ArrowCooldown > FPS * 0.01) {
                         arrowSpawned = false;
                         ArrowCooldown = 0;
-                    }
-                    else
-                    {
+                    } else {
                         ArrowCooldown++;
                     }
 
                     if (inventoryVisible) //Draw all open inventories
                     {
                         InventoryManager::drawAllOpenInventories(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
-                    }
-                    else //Hotbar is always visible
+                    } else //Hotbar is always visible
                     {
                         hotbar.drawSlots(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                         hotbar.drawItems(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
@@ -442,8 +405,7 @@ int main()
 
                 //ending the program, destructing all objects
                 //destroying the created world
-                if (currentRoom.getIsRoomLoaded())
-                {
+                if (currentRoom.getIsRoomLoaded()) {
                     currentRoom.unload();
                 }
 
@@ -454,8 +416,8 @@ int main()
                     m_State = AppState::Menu;
                 break;
             }
-        default:
-            break;
+            default:
+                break;
         }
     }
 

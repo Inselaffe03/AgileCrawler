@@ -1,12 +1,14 @@
 #include "Slot.h"
 
+#include <sstream>
+
 #include "InventoryManager.h"
 
-void Slot::setItem(const Item& item)
+void Slot::setItem(Item _item)
 {
-    //Set the item in the slot
-    this->item = item;
-    if (item.id != 0) //Check if the item is empty
+    //Set the _item in the slot
+    item = _item;
+    if (item.id != 0) //Check if the _item is empty
     {
         hasItem = true;
     }
@@ -16,16 +18,16 @@ void Slot::setItem(const Item& item)
     }
 }
 
-void Slot::setAmount(const int amount)
+void Slot::setAmount(const int _amount)
 {
-    //Set the amount of the item in the slot
-    if (amount <= this->item.maxStackSize)
+    //Set the _amount of the item in the slot
+    if (_amount <= item.maxStackSize)
     {
-        this->amount = amount;
+        amount = _amount;
     }
     else
     {
-        this->amount = this->item.maxStackSize;
+        amount = this->item.maxStackSize;
     }
 }
 
@@ -93,22 +95,45 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
                 if (hoverClock.getElapsedTime().asSeconds() > 1.0f)
                 {
                     //Drawing Item Info
-                    constexpr int hoverHeight { 40 };
-                    sf::RectangleShape hoverRect(sf::Vector2f(100, hoverHeight));
+                    std::string itemInfo = item.name + "\n" +item.getDisplayEffects() + "Amount: " + std::to_string(amount);
+                    // Calculating the size of the background rectangle by counting the lines
+                    std::istringstream iss(itemInfo);
+                    std::string line;
+                    int lineCounter = 0;
+                    float maxLineWidth = 0.0f;
+                    font.loadFromFile("../../assets/fonts/arial.ttf");
+                    label.setFont(font);
+                    label.setCharacterSize(16);
+                    label.setFillColor(sf::Color::Black);
+                    while (std::getline(iss, line)) {
+                        label.setString(line);
+                        if (float lineWidth = label.getLocalBounds().width; lineWidth > maxLineWidth)
+                            maxLineWidth = lineWidth;
+                        ++lineCounter;
+                    }
+                    constexpr int lineHeight = 20;
+                    constexpr int horizontalPadding = 16;
+                    constexpr int verticalPadding = 8;
+
+                    float hoverWidth = maxLineWidth + horizontalPadding;
+                    float hoverHeight = lineCounter * lineHeight + verticalPadding;
+
+                    sf::RectangleShape hoverRect(sf::Vector2f(hoverWidth, hoverHeight));
                     hoverRect.setFillColor(sf::Color(220, 220, 220, 220));
                     hoverRect.setOutlineThickness(1.f);
                     hoverRect.setOutlineColor(sf::Color::Black);
                     hoverRect.setPosition(x, y - hoverHeight);
                     window.draw(hoverRect);
 
-                    font.loadFromFile("../../assets/fonts/arial.ttf");
-                    label.setFont(font);
-                    label.setString("Name / ID: " + std::to_string(item.id) + "\nAmount: " + std::to_string(amount));
-                    label.setCharacterSize(16);
-                    label.setFillColor(sf::Color::Black);
-                    label.setPosition(x, y - hoverHeight);
-
-                    window.draw(label);
+                    iss.clear();
+                    iss.seekg(0);
+                    int currentLineHeight = 0;
+                    while (std::getline(iss, line)) {
+                        label.setString(line);
+                        label.setPosition(x + horizontalPadding / 2, y - hoverHeight + verticalPadding / 2 + currentLineHeight);
+                        window.draw(label);
+                        currentLineHeight += lineHeight;
+                    }
                 }
             }
         }

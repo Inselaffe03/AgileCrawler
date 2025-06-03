@@ -19,8 +19,9 @@ void Enemy::drop(b2Vec2 expPos)
 {
     if (m_currentHp <= 0)
     {
-        std::cout << "Enemy::drop: Dropped " << m_experience << " experience!" << std::endl;
+         std::cout << "Enemy::drop: Dropped " << m_experience << " experience!" << std::endl;
         entityHandler::getInstance().createExperience(expPos, m_experience);
+        entityHandler::getInstance().createItemContainer(CONTAINER_TYPE::LOOTBAG, 1, 1, expPos, dropItems, dropItemAmounts);
     }
 }
 
@@ -30,6 +31,11 @@ void Enemy::onHit(int damage)
     m_currentHp -= damage;
     MovableEntity::onHit(damage);
 
+}
+
+void Enemy::setDropItems(std::vector<Item> &_dropItems, std::vector<int> &_amounts) {
+    dropItems = std::move(_dropItems);
+    dropItemAmounts = std::move(_amounts);
 }
 
 

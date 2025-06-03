@@ -9,12 +9,16 @@
 #include <SFML/Graphics/Sprite.hpp>
 #include <box2d/box2d.h>
 #include <SFML/Graphics/RenderWindow.hpp>
+#include <cassert>
+#include <iostream>
+#include <SFML/Graphics/ConvexShape.hpp>
+#include "../../Constants.h"
 
 namespace Entity
 {
     class StaticEntity {
         std::string texturePath;
-        int textureTopPos, textureLeftPos, textureWidth, textureHeigth;
+        int textureTopPos, textureLeftPos, textureWidth, textureHeight;
         sf::Texture m_texture;
     public:
         b2BodyId m_bodyId;
@@ -22,16 +26,29 @@ namespace Entity
         sf::Sprite m_sprite;
         b2Vec2 m_startPos { };
 
-        /// ctor
+        /// ctor without setting the texture
+        ///
+        StaticEntity();
+
+        /// ctor with setting the texture
         /// \param _texturePath path to the combined sprite
         /// \param _textureTopPos top pixel position of the sprite to render
         /// \param _textureLeftPos left pixel position of the sprite to render
         /// \param _textureWidth width of the sprite to render
-        /// \param _textureHeigth heigth of the sprite to render
+        /// \param _textureHeight height of the sprite to render
         StaticEntity(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth,
-                      int _textureHeigth);
+                      int _textureHeight);
 
         virtual ~StaticEntity();
+
+        ///
+        /// \param _texturePath path to the combined sprite
+        /// \param _textureTopPos top pixel position of the sprite to render
+        /// \param _textureLeftPos left pixel position of the sprite to render
+        /// \param _textureWidth width of the sprite to render
+        /// \param _textureHeight height of the sprite to render
+        void setTexture(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth,
+                        int _textureHeight);
 
         /// Spawns the Entity in the world
         /// \param worldId the id to the physics world

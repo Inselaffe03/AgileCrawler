@@ -38,15 +38,16 @@ void DeathMenu::renderMenu()
     ImGui::PopFont();
     ImGui::PopStyleColor();
 
-    float buttonWidth = 200;
-    float buttonHeight = 40;
-    float spacing = 20;
+    constexpr float buttonWidth { 200 };
+    constexpr float buttonHeight { 40 };
+    constexpr float spacing { 20 };
 
     ImGui::SetCursorPos(ImVec2(WINDOW_WIDTH / 2 - buttonWidth - spacing / 2, WINDOW_HEIGHT * 2 / 3));
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.2f, 0.6f, 0.2f, 1.0f));
     ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.3f, 0.7f, 0.3f, 1.0f));
     ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.1f, 0.5f, 0.1f, 1.0f));
-    if (ImGui::Button("Respawn", ImVec2(buttonWidth, buttonHeight))) {
+    if (ImGui::Button("Respawn", ImVec2(buttonWidth, buttonHeight)))
+    {
         m_choice = 2;
         m_shouldExit = true;
     }
@@ -56,7 +57,8 @@ void DeathMenu::renderMenu()
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.8f, 0.1f, 0.1f, 1.0f));
     ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.9f, 0.2f, 0.2f, 1.0f));
     ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.7f, 0.0f, 0.0f, 1.0f));
-    if (ImGui::Button("Main Menu", ImVec2(buttonWidth, buttonHeight))) {
+    if (ImGui::Button("Main Menu", ImVec2(buttonWidth, buttonHeight)))
+    {
         m_choice = 1;
         m_shouldExit = true;
     }
@@ -64,4 +66,3 @@ void DeathMenu::renderMenu()
 
     ImGui::End();
 }
-

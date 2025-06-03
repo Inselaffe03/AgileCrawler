@@ -5,6 +5,7 @@
 #include "SFML/Window/Event.hpp"
 
 #include "Settings.h"
+#include "../InputHandler.h"
 
 SettingsMenu::SettingsMenu(sf::RenderWindow& window)
     : Menu(window), m_waitingForKey(-1), settings(Settings::get())
@@ -96,9 +97,7 @@ void SettingsMenu::processEvents()
         if (evt.type == sf::Event::Closed)
         {
             m_window.close();
-            m_choice = -1;
-            m_shouldExit = true;
-            return;
+            exit(0);
         }
 
         if (m_waitingForKey != -1 && evt.type == sf::Event::KeyPressed)
@@ -110,6 +109,7 @@ void SettingsMenu::processEvents()
                     if (keybind.id == m_waitingForKey)
                     {
                         *keybind.keyCode = evt.key.code;
+                        InputHandler::Instance()->bindKey(evt.key.code);
                         m_waitingForKey = -1;
                         break;
                     }

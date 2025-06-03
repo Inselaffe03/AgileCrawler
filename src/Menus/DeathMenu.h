@@ -15,7 +15,7 @@ public:
 
 private:
     /**
-     * @brief Renders the settings menu interface.
+     * @brief Renders the death menu interface.
      */
     void renderMenu() override;
 };

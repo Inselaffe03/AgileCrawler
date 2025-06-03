@@ -39,6 +39,7 @@
 #include "entities/staticEntities/Experience/Experience.h"
 #include "entities/staticEntities/Experience/FadingText.h"
 #include "Menus/DeathMenu.h"
+#include "Menus/PauseMenu.h"
 
 using namespace Entity;
 
@@ -243,6 +244,7 @@ int main()
                 InputHandler::Instance()->bindKey(Settings::get().moveBackwardKey);
                 InputHandler::Instance()->bindKey(Settings::get().attackKey);
                 InputHandler::Instance()->bindKey(Settings::get().inventoryKey);
+                InputHandler::Instance()->bindKey(sf::Keyboard::Escape);
 
                 //creating a MovingItem a la manzke
                 b2Vec2 playerPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
@@ -278,6 +280,8 @@ int main()
                 //Remove again if closed or call Destructor
                 //InventoryManager::removeInventory(INVENTORY_TYPES::OTHER);
 
+                bool m_GamePaused {false};
+
                 sf::Vector2i mousePosition;
 
                 while (m_Window.isOpen())
@@ -292,11 +296,35 @@ int main()
 
                         if (m_Choice == 1)
                             m_State = AppState::Menu;
-                        if (m_Choice == 2)
+                        else if (m_Choice == 2)
                             m_State = AppState::Game;
-                        if (m_Choice == -1)
+                        else if (m_Choice == -1)
                             m_State = AppState::Exit;
                         break;
+                    }
+
+                    if (m_GamePaused)
+                    {
+                        PauseMenu m_PauseMenu(m_Window);
+                        const int m_Choice = m_PauseMenu.run();
+                        if (m_Choice == 1)
+                        {
+                            m_GamePaused = false;
+                        }
+                        else if (m_Choice == 2)
+                        {
+                            SettingsMenu m_SettingsMenu(m_Window);
+                            m_SettingsMenu.run();
+                            continue;
+                        }else if (m_Choice == 3)
+                        {
+                            m_State = AppState::Menu;
+                            break;
+                        }else if (m_Choice == -1)
+                        {
+                            m_State = AppState::Exit;
+                            break;
+                        }
                     }
 
                     float deltaTime { m_GameClock.restart().asSeconds() };
@@ -326,6 +354,9 @@ int main()
                         }
                     }
                     ImGui::SFML::Update(m_Window, m_GameClock.restart());
+
+                    if (InputHandler::Instance()->keyPress(sf::Keyboard::Escape))
+                        m_GamePaused = !m_GamePaused;
 
                     if (InputHandler::Instance()->keyPress(Settings::get().inventoryKey))
                     {

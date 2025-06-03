@@ -58,7 +58,9 @@ set(Utilities_SOURCE
         Menus/Menu.cpp
         Menus/Menu.h
         Menus/DeathMenu.cpp
-        Menus/DeathMenu.h)
+        Menus/DeathMenu.h
+        Menus/PauseMenu.cpp
+        Menus/PauseMenu.h)
 
 add_executable(agilecrawler main.cpp
         Constants.h

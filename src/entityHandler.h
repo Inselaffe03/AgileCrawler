@@ -45,7 +45,7 @@ public:
     ///
     /// @param position
     /// creates an enemy at the given position
-    void createEnemy(const b2Vec2& position);
+    void createEnemy(const b2Vec2& position, std::vector<Item> _items, std::vector<int> _amounts);
 
     ///
     /// @param position
@@ -70,8 +70,8 @@ public:
     /// @param _inventoryRowLength rowLength of the itemContainers inventory
     /// @param _position spawn position of the itemContainers in the world
     /// @param _items
-    /// @param amounts
-    void createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, b2Vec2 _position, std::vector<Item>& _items, std::vector<int> amounts);
+    /// @param _amounts
+    void createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, b2Vec2 _position, std::vector<Item>& _items, std::vector<int> &_amounts);
 
     ///
     /// @param deltaTime

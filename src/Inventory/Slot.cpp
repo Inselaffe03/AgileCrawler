@@ -2,11 +2,11 @@
 
 #include "InventoryManager.h"
 
-void Slot::setItem(const Item& item)
+void Slot::setItem(Item _item)
 {
-    //Set the item in the slot
-    this->item = item;
-    if (item.id != 0) //Check if the item is empty
+    //Set the _item in the slot
+    this->item = std::move(_item);
+    if (item.id != 0) //Check if the _item is empty
     {
         hasItem = true;
     }

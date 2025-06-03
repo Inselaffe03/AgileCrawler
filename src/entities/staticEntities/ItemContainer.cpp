@@ -1,5 +1,7 @@
 #include "ItemContainer.h"
 
+#include <utility>
+
 using namespace Entity;
 
 ItemContainer::ItemContainer(const int _inventorySize, const int _inventoryRowLength, const CONTAINER_TYPE _containerType) :
@@ -25,7 +27,7 @@ CONTAINER_TYPE ItemContainer::getContainerType() const
     return containerType;
 }
 
-void ItemContainer::setItem(const int pos, const Item &item, const int amount)
+void ItemContainer::setItem(const int pos, Item &item, int &amount)
 {
     inventory.getSlot(pos).setItem(item);
     inventory.getSlot(pos).setAmount(amount);

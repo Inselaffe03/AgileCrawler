@@ -21,7 +21,7 @@ namespace Entity
     public:
         ItemContainer(int _inventorySize, int _inventoryRowLength, CONTAINER_TYPE _containerType);
         CONTAINER_TYPE getContainerType() const;
-        void setItem(int pos, const Item& item, int amount);
+        void setItem(int pos, Item &item, int &amount);
         void clearItem(int pos);
         void clearAllItems();
         void openInventory();

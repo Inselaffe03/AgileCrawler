@@ -133,7 +133,7 @@ void entityHandler::createPlayer(const b2Vec2& position)
     }
 }
 
-void entityHandler::createEnemy(const b2Vec2& position)
+void entityHandler::createEnemy(const b2Vec2& position, std::vector<Item> _items, std::vector<int> _amounts)
 {
     enemies.emplace_back(
         std::make_unique<meleeEnemy>(
@@ -141,6 +141,7 @@ void entityHandler::createEnemy(const b2Vec2& position)
     );
 
     enemies.back()->Spawn(m_WorldId, position);
+    enemies.back()->setDropItems(_items, _amounts);
 }
 
 void entityHandler::createExperience(const b2Vec2& position, int expAmount)
@@ -232,12 +233,12 @@ void entityHandler::createProjectile()
     );
 }
 
-void entityHandler::createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, const b2Vec2 _position, std::vector<Item> &_items, std::vector<int> amounts)
+void entityHandler::createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, const b2Vec2 _position, std::vector<Item> &_items, std::vector<int> &_amounts)
 {
     itemContainer.emplace_back(std::make_unique<ItemContainer>(_inventorySize, _inventoryRowLength, _type));
     for (int i = 0; i < _items.size(); i++)
     {
-        itemContainer.back()->setItem(i, _items[i], amounts[i]);
+        itemContainer.back()->setItem(i, _items[i], _amounts[i]);
     }
     itemContainer.back()->Spawn(m_WorldId, _position, 2);
 }

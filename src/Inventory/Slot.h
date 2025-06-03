@@ -17,7 +17,7 @@ public:
     {
     }
 
-    void setItem(const Item& item); //Set the item in the slot
+    void setItem(Item _item); //Set the _item in the slot
     void setAmount(int amount); //Set the amount of the item in the slot
     Item getItem() const; //Get the item in the slot
     int getAmount() const; //Get the amount of the item in the slot

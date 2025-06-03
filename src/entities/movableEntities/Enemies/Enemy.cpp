@@ -23,7 +23,7 @@ void Enemy::drop(b2Vec2 expPos)
         entityHandler::getInstance().createExperience(expPos, m_experience);
         const ExampleItem item1 {25, "enemyItem1"};
         std::vector<Item> items = {item1};
-        entityHandler::getInstance().createItemContainer(CONTAINER_TYPE::LOOTBAG, 1, 1, expPos, items, {1});
+        entityHandler::getInstance().createItemContainer(CONTAINER_TYPE::LOOTBAG, 1, 1, expPos, dropItems, dropItemAmounts);
     }
 }
 
@@ -33,6 +33,11 @@ void Enemy::onHit(int damage)
     m_currentHp -= damage;
     MovableEntity::onHit(damage);
 
+}
+
+void Enemy::setDropItems(std::vector<Item> &_dropItems, std::vector<int> &_amounts) {
+    dropItems = std::move(_dropItems);
+    dropItemAmounts = std::move(_amounts);
 }
 
 

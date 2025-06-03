@@ -109,7 +109,6 @@ void SettingsMenu::processEvents()
                     if (keybind.id == m_waitingForKey)
                     {
                         *keybind.keyCode = evt.key.code;
-                        InputHandler::Instance()->bindKey(evt.key.code);
                         m_waitingForKey = -1;
                         break;
                     }
@@ -201,6 +200,7 @@ void SettingsMenu::renderMenu()
     if (ImGui::Button("<< Save & Back", ImVec2(c_buttonWidth, 40)))
     {
         settings.save();
+        settings.bindKeys();
         m_choice = 0;
         m_shouldExit = true;
     }

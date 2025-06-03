@@ -4,6 +4,7 @@
 #include <sstream>
 
 #include "SFML/Window/Keyboard.hpp"
+#include "../InputHandler.h"
 
 Settings& Settings::get()
 {
@@ -16,6 +17,17 @@ Settings::Settings()
     loadDefaults();
     load();
 }
+
+void Settings::bindKeys() const
+{
+    InputHandler::Instance()->bindKey(moveForwardKey);
+    InputHandler::Instance()->bindKey(moveRightKey);
+    InputHandler::Instance()->bindKey(moveLeftKey);
+    InputHandler::Instance()->bindKey(moveBackwardKey);
+    InputHandler::Instance()->bindKey(attackKey);
+    InputHandler::Instance()->bindKey(inventoryKey);
+}
+
 
 void Settings::loadDefaults()
 {

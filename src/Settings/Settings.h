@@ -49,6 +49,11 @@ public:
      */
     void save() const;
 
+    /**
+     * @brief Binds all keys for the Inputhandler
+     */
+    void bindKeys() const;
+
 private:
     /**
      * @brief Constructs a new Settings object.

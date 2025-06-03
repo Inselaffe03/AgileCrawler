@@ -7,7 +7,7 @@
 void Slot::setItem(Item _item)
 {
     //Set the _item in the slot
-    this->item = std::move(_item);
+    item = _item;
     if (item.id != 0) //Check if the _item is empty
     {
         hasItem = true;
@@ -18,16 +18,16 @@ void Slot::setItem(Item _item)
     }
 }
 
-void Slot::setAmount(const int amount)
+void Slot::setAmount(const int _amount)
 {
-    //Set the amount of the item in the slot
-    if (amount <= this->item.maxStackSize)
+    //Set the _amount of the item in the slot
+    if (_amount <= item.maxStackSize)
     {
-        this->amount = amount;
+        amount = _amount;
     }
     else
     {
-        this->amount = this->item.maxStackSize;
+        amount = this->item.maxStackSize;
     }
 }
 

@@ -220,14 +220,13 @@ int main() {
                 InputHandler::Instance()->bindKey(Settings::get().jumpKey);
 
                 // create a chest
+                Item chestItem1{15};
+                Item chestItem2{18};
+                Item chestItem3{26};
                 entityHandler::getInstance().createItemContainer(
                         CONTAINER_TYPE::CHEST, 10, 5,
                         {10, 10},
-                        {
-                                Item(4),
-                                Item(5),
-                                Item(6)
-                        },
+                        {chestItem1, chestItem2, chestItem3},
                         {1, 2, 3}
                 );
 
@@ -237,7 +236,7 @@ int main() {
 
                 b2Vec2 enemyPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
                 //creating a melee enemy
-                entityHandler::getInstance().createEnemy(enemyPosition, {Item(42)}, {1});
+                entityHandler::getInstance().createEnemy(enemyPosition, {Item(15)}, {1});
 
 
                 //creating an Inventory
@@ -247,9 +246,9 @@ int main() {
                 bool inventoryVisible = false;
 
                 //Test Item for the inventory
-                Item item1{1};
-                Item item2{1};
-                Item item3{1};
+                Item item1{15};
+                Item item2{18};
+                Item item3{26};
                 playerInventory.getSlot(0).setItem(item1);
                 playerInventory.getSlot(0).setAmount(1);
                 playerInventory.getSlot(1).setItem(item2);

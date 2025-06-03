@@ -25,7 +25,7 @@ CONTAINER_TYPE ItemContainer::getContainerType() const
     return containerType;
 }
 
-void ItemContainer::setItem(const int pos, Item &item, int &amount)
+void ItemContainer::setItem(const int pos, Item item, int amount)
 {
     inventory.getSlot(pos).setItem(item);
     inventory.getSlot(pos).setAmount(amount);

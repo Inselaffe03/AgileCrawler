@@ -42,9 +42,9 @@ public:
     }
 
     ///
-    /// Cleans up all attributes of this singleton instance.
+    /// Destroys the singleton instance and releases all resources.
     ///
-    void cleanup();
+    static void destroyInstance();
 
     ///
     /// @param position

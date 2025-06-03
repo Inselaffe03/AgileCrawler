@@ -16,14 +16,9 @@ entityHandler::entityHandler(const b2WorldId worldId)
 {
 }
 
-void entityHandler::cleanup()
+void entityHandler::destroyInstance()
 {
-    enemies.clear();
-    projectiles.clear();
-    experiences.clear();
-    fadingTexts.clear();
-    movableEntities.clear();
-    player.reset();
+    m_instance.reset();
 }
 
 void entityHandler::updateEntities(float deltaTime)

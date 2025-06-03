@@ -554,7 +554,7 @@ int main()
                     currentRoom.unload();
                 }
 
-                entityHandler::getInstance().cleanup();
+                entityHandler::destroyInstance();
                 b2DestroyWorld(m_WorldId);
                 break;
             }

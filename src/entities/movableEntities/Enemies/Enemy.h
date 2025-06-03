@@ -8,6 +8,7 @@
 #include <string>
 #include "../Player.h"
 #include "../../staticEntities/Experience/Experience.h"
+#include "../../../Items/Item.h"
 
 namespace Entity
 {
@@ -17,7 +18,7 @@ namespace Entity
         Enemy() = delete;
 
         Enemy(int damage, int experience, int maxHp, int currentHp, float attackRange,
-              float movementSpeed): MovableEntity("../../assets/Char_Barb_Sprite.png", 0, 0, 128, 128, 1.5f),
+              float movementSpeed): MovableEntity("../../assets/Skeleton_Enemy.png", 0, 0, 128, 128, 1.5f),
                                     m_damage { damage }, m_experience { experience },
                                     m_maxHp { maxHp }, m_currentHp { currentHp }, m_attackRange { attackRange },
                                     m_movementSpeed { movementSpeed }
@@ -64,6 +65,8 @@ namespace Entity
             return m_maxHp;
         }
 
+        void setDropItems(std::vector<Item> &_dropItems, std::vector<int> &_amounts);
+
     protected:
         int m_currentHp;
         int m_maxHp;
@@ -72,6 +75,9 @@ namespace Entity
 
         float m_attackRange;
         float m_movementSpeed;
+
+        std::vector<Item> dropItems;
+        std::vector<int> dropItemAmounts;
     };
 }
 

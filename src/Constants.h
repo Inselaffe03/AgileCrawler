@@ -25,4 +25,6 @@
 #define ROOM_WIDTH 31
 #define TILE_SIZE 32
 
+#define CHEST_OPEN_DISTANCE 4
+
 #endif //FH_PROJEKT_CONSTANTS_H

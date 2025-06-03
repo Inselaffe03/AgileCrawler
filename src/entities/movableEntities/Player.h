@@ -15,11 +15,16 @@ namespace Entity
 {
     class Player : public MovableEntity
     {
+        int m_level { 0 };
         int hp;
         int hpMax;
         int m_xpAmount;
         sf::Texture heartTexture;
         sf::Font font;
+
+        std::map<std::string, int> m_traits {
+        { "Strength", 0 }, { "Dexterity", 0 }, { "Vigor", 0 }, { "Charisma", 0 }
+        };
 
     public:
         Player(int _hp, int _hpMax, int _xp);
@@ -41,6 +46,11 @@ namespace Entity
         int getExp() const { return m_xpAmount; }
 
         void render(sf::RenderWindow& window) override;
+
+        auto getTraits() const { return m_traits; }
+        int getLevel() const { return m_level; }
+
+        void increaseTraits(std::string trait);
     };
 }
 

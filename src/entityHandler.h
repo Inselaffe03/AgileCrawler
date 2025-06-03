@@ -9,8 +9,10 @@
 #include "entities/movableEntities/Player.h"
 #include "entities/movableEntities/Enemies/Enemy.h"
 #include "entities/movableEntities/Projectile/Projectile.h"
+#include "entities/staticEntities/ItemContainer.h"
 #include "entities/staticEntities/Experience/Experience.h"
 #include "entities/staticEntities/Experience/FadingText.h"
+#include "entities/staticEntities/NPC/neutralNPC.h"
 
 ///
 /// @brief entityHandler is a singleton class which manages all entities
@@ -51,8 +53,8 @@ public:
 
     ///
     /// @param position
-    /// creates a enemy at the given position
-    void createEnemy(const b2Vec2& position);
+    /// creates an enemy at the given position
+    void createEnemy(const b2Vec2& position, std::vector<Item> _items, std::vector<int> _amounts);
 
     ///
     /// @param position
@@ -61,7 +63,7 @@ public:
     void createExperience(const b2Vec2& position, int expAmount);
 
     ///
-    /// @param text
+    /// @param textd
     /// @param position
     /// @param color
     /// creates a fading text at the given position with the given color
@@ -71,6 +73,17 @@ public:
     ///
     ///creates a projectile at the players position
     void createProjectile();
+
+    ///
+    /// @param _inventorySize size of the itemContainers inventory
+    /// @param _inventoryRowLength rowLength of the itemContainers inventory
+    /// @param _position spawn position of the itemContainers in the world
+    /// @param _items
+    /// @param _amounts
+    void createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, b2Vec2 _position, std::vector<Item> _items, std::vector<int> _amounts);
+
+    void createExpNPC(const b2Vec2& position, std::string name);
+    void createItemNPC(const b2Vec2& position, std::string name);
 
     ///
     /// @param deltaTime
@@ -91,6 +104,12 @@ public:
     void removeProjectiles();
 
     ///
+    /// removes all itemContainers from the world
+    void removeAllItemContainer();
+
+    void removeNPC(const Entity::neutralNPC& npc);
+
+    ///
     /// @param window
     /// calls the render function of all entities
     void render(sf::RenderWindow& window);
@@ -104,6 +123,9 @@ public:
     std::vector<std::unique_ptr<FadingText> >& getFadingTexts();
 
     std::vector<std::unique_ptr<Projectile>>& getProjectiles();
+    std::vector<std::unique_ptr<Entity::neutralNPC> >& getNPCs();
+
+    std::vector<std::unique_ptr<Entity::ItemContainer>>& getItemContainer();
 
 private:
     explicit entityHandler(b2WorldId worldId);
@@ -115,6 +137,8 @@ private:
     std::vector<std::unique_ptr<Projectile>> projectiles;
     std::vector<std::unique_ptr<Entity::MovableEntity> > movableEntities;
     std::vector<std::unique_ptr<FadingText> > fadingTexts;
+    std::vector<std::unique_ptr<Entity::ItemContainer> > itemContainer;
+    std::vector<std::unique_ptr<Entity::neutralNPC>> npcs;
 
     b2WorldId m_WorldId;
 };

@@ -8,6 +8,7 @@
 #include "../../Items/Item.h"
 #include "../../Inventory/Inventory.h"
 #include "../../Inventory/InventoryManager.h"
+#include <utility>
 
 namespace Entity
 {

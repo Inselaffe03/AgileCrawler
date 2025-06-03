@@ -1,8 +1,5 @@
 #include "StaticEntity.h"
-#include <cassert>
-#include <iostream>
-#include <SFML/Graphics/ConvexShape.hpp>
-#include "../../Constants.h"
+
 using namespace Entity;
 
 StaticEntity::StaticEntity() :

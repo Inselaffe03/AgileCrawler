@@ -1,7 +1,5 @@
 #include "ItemContainer.h"
 
-#include <utility>
-
 using namespace Entity;
 
 ItemContainer::ItemContainer(const int _inventorySize, const int _inventoryRowLength, const CONTAINER_TYPE _containerType) :

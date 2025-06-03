@@ -9,6 +9,10 @@
 #include <SFML/Graphics/Sprite.hpp>
 #include <box2d/box2d.h>
 #include <SFML/Graphics/RenderWindow.hpp>
+#include <cassert>
+#include <iostream>
+#include <SFML/Graphics/ConvexShape.hpp>
+#include "../../Constants.h"
 
 namespace Entity
 {

@@ -61,8 +61,8 @@ int main()
     int ArrowCooldown = 0;
     // Create SFML window and initialize ImGui-SFML
     sf::RenderWindow m_Window(
-            sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
-            "AgileCrawler"
+        sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
+        "AgileCrawler"
     );
     m_Window.setFramerateLimit(FPS);
     ImGui::SFML::Init(m_Window);
@@ -71,9 +71,12 @@ int main()
     AppState m_State = AppState::Menu;
 
     // Main state machine loop
-    while (m_State != AppState::Exit) {
-        switch (m_State) {
-            case AppState::Menu: {
+    while (m_State != AppState::Exit)
+    {
+        switch (m_State)
+        {
+            case AppState::Menu:
+            {
                 // Display Start Menu and capture choice
                 StartMenu m_StartMenu(m_Window);
                 const int m_Choice = m_StartMenu.run();
@@ -81,9 +84,9 @@ int main()
                 // Map choices to states
                 // 0=NewGame,1=LoadGame -> Game
                 // 2=Settings -> Settings, 3=Credits -> Credits, else Exit
-                if (m_Choice == 0 )
+                if (m_Choice == 0)
                     m_State = AppState::Game;
-                else if (m_Choice ==1)
+                else if (m_Choice == 1)
                     m_State = AppState::Game; // Load game logic can be added later)
                 else if (m_Choice == 2)
                     m_State = AppState::Settings;
@@ -94,7 +97,8 @@ int main()
                 break;
             }
 
-            case AppState::Settings: {
+            case AppState::Settings:
+            {
                 SettingsMenu m_SettingsMenu(m_Window);
                 const int m_Choice = m_SettingsMenu.run();
 
@@ -102,21 +106,26 @@ int main()
                 break;
             }
 
-            case AppState::Credits: {
+            case AppState::Credits:
+            {
                 // Empty credits screen with back button
                 bool b_Back = false;
                 sf::Clock m_CreditsClock;
 
-                while (m_Window.isOpen() && !b_Back) {
-                    sf::Event m_Event{};
-                    while (m_Window.pollEvent(m_Event)) {
+                while (m_Window.isOpen() && !b_Back)
+                {
+                    sf::Event m_Event {};
+                    while (m_Window.pollEvent(m_Event))
+                    {
                         ImGui::SFML::ProcessEvent(m_Event);
-                        if (m_Event.type == sf::Event::Closed) {
+                        if (m_Event.type == sf::Event::Closed)
+                        {
                             m_State = AppState::Exit;
                             m_Window.close();
                             b_Back = true;
                         }
-                        if (m_Event.type == sf::Event::Resized) {
+                        if (m_Event.type == sf::Event::Resized)
+                        {
                             sf::FloatRect visibleArea(0, 0, m_Event.size.width, m_Event.size.height);
                             m_Window.setView(sf::View(visibleArea));
                         }
@@ -144,88 +153,91 @@ int main()
                 break;
             }
 
-            case AppState::GameLoop: {
-
+            case AppState::GameLoop:
+            {
             }
 
-            case AppState::Game: {
+            case AppState::Game:
+            {
                 // Initialize Box2D world
                 b2WorldDef worldDef = b2DefaultWorldDef();
-                worldDef.gravity = b2Vec2{0, 0};
+                worldDef.gravity = b2Vec2 { 0, 0 };
                 worldDef.enableSleep = false;
-                b2WorldId m_WorldId{b2CreateWorld(&worldDef)};
+                b2WorldId m_WorldId { b2CreateWorld(&worldDef) };
 
                 entityHandler::getInstance(m_WorldId);
                 collisionHandler collisionHandler;
                 //creating the default room
                 Room room(m_WorldId);
                 //calculate offset to center the room later
-                int offsetX{(WINDOW_WIDTH - room.room_width * room.tile_size) / 2};
-                int offsetY{(WINDOW_HEIGHT - room.room_height * room.tile_size) / 2};
+                int offsetX { (WINDOW_WIDTH - room.room_width * room.tile_size) / 2 };
+                int offsetY { (WINDOW_HEIGHT - room.room_height * room.tile_size) / 2 };
                 //load the rooms collision with position based on the offset
                 room.load(offsetX, offsetY);
 
                 //creating custom room
                 int layout[ROOM_HEIGHT][ROOM_WIDTH] = {
-                        {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
-                        {1, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1},
-                        {1, 3, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 3, 1},
-                        {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                        {1, 0, 4, 0, 0, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 0, 0, 4, 0, 1},
-                        {1, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 1},
-                        {1, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 1},
-                        {1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                        {1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1},
-                        {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                        {2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2},
-                        {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                        {1, 3, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 3, 1},
-                        {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1},
-                        {1, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 4, 0, 1},
-                        {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 1},
-                        {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 1},
-                        {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                        {1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1},
-                        {1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 1},
-                        {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
+                { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
+                { 1, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1 },
+                { 1, 3, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 3, 1 },
+                { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+                { 1, 0, 4, 0, 0, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 0, 0, 4, 0, 1 },
+                { 1, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 1 },
+                { 1, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 1 },
+                { 1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+                { 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1 },
+                { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+                { 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2 },
+                { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+                { 1, 3, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 3, 1 },
+                { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1 },
+                { 1, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 4, 0, 1 },
+                { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 1 },
+                { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 1 },
+                { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+                { 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1 },
+                { 1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 1 },
+                { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
                 };
-                Room customRoom{m_WorldId, layout};
+                Room customRoom { m_WorldId, layout };
 
                 //
-                Room currentRoom{customRoom};
+                Room currentRoom { customRoom };
 
                 // Calculate physics scaling
                 const float m_WidthBox2D = WINDOW_WIDTH / PPM;
                 const float m_HeightBox2D = WINDOW_HEIGHT / PPM;
 
                 // Setup screen boundaries
-                auto createBoundaries = [&]() {
+                auto createBoundaries = [&]()
+                {
                     b2BodyDef boundaryDef = b2DefaultBodyDef();
-                    boundaryDef.position = b2Vec2{0.0f, 0.0f};
+                    boundaryDef.position = b2Vec2 { 0.0f, 0.0f };
                     b2BodyId boundaryId = b2CreateBody(m_WorldId, &boundaryDef);
 
                     b2ShapeDef shapeDef = b2DefaultShapeDef();
                     shapeDef.material.friction = 0.3f;
 
                     std::array<b2Segment, 4> edges = {
-                            b2Segment{
-                                    {0,            m_HeightBox2D},
-                                    {m_WidthBox2D, m_HeightBox2D}
-                            },
-                            b2Segment{
-                                    {0,            0},
-                                    {m_WidthBox2D, 0}
-                            },
-                            b2Segment{
-                                    {0, 0},
-                                    {0, m_HeightBox2D}
-                            },
-                            b2Segment{
-                                    {m_WidthBox2D, 0},
-                                    {m_WidthBox2D, m_HeightBox2D}
-                            }
+                    b2Segment {
+                    { 0, m_HeightBox2D },
+                    { m_WidthBox2D, m_HeightBox2D }
+                    },
+                    b2Segment {
+                    { 0, 0 },
+                    { m_WidthBox2D, 0 }
+                    },
+                    b2Segment {
+                    { 0, 0 },
+                    { 0, m_HeightBox2D }
+                    },
+                    b2Segment {
+                    { m_WidthBox2D, 0 },
+                    { m_WidthBox2D, m_HeightBox2D }
+                    }
                     };
-                    for (auto &e: edges) {
+                    for (auto& e: edges)
+                    {
                         b2CreateSegmentShape(boundaryId, &shapeDef, &e);
                     }
                 };
@@ -242,10 +254,10 @@ int main()
 
                 // create a chestsa
                 entityHandler::getInstance().createItemContainer(
-                        CONTAINER_TYPE::CHEST, 10, 5,
-                        {10, 10},
-                        {Item(15), Item(18), Item(26)},
-                        {1, 2, 3}
+                    CONTAINER_TYPE::CHEST, 10, 5,
+                    { 10, 10 },
+                    { Item(15), Item(18), Item(26) },
+                    { 1, 2, 3 }
                 );
 
                 //creating a MovingItem a la manzke
@@ -254,7 +266,7 @@ int main()
 
                 b2Vec2 enemyPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
                 //creating a melee enemy
-                entityHandler::getInstance().createEnemy(enemyPosition, {Item(15)}, {1});
+                entityHandler::getInstance().createEnemy(enemyPosition, { Item(15) }, { 1 });
 
                 b2Vec2 npcPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
                 entityHandler::getInstance().createExpNPC(npcPosition, "Achilles");
@@ -273,7 +285,7 @@ int main()
                 playerInventory.getSlot(2).setItem(Item(26));
                 playerInventory.getSlot(2).setAmount(3);
 
-                bool m_GamePaused {false};
+                bool m_GamePaused { false };
 
                 sf::Vector2i mousePosition;
 
@@ -309,11 +321,13 @@ int main()
                             SettingsMenu m_SettingsMenu(m_Window);
                             m_SettingsMenu.run();
                             continue;
-                        }else if (m_Choice == 3)
+                        }
+                        else if (m_Choice == 3)
                         {
                             m_State = AppState::Menu;
                             break;
-                        }else if (m_Choice == -1)
+                        }
+                        else if (m_Choice == -1)
                         {
                             m_State = AppState::Exit;
                             break;
@@ -426,8 +440,10 @@ int main()
                         }
                     }
 
-                    if (ImGui::Button("Unload Room")) {
-                        if (currentRoom.getIsRoomLoaded()) {
+                    if (ImGui::Button("Unload Room"))
+                    {
+                        if (currentRoom.getIsRoomLoaded())
+                        {
                             currentRoom.unload();
                             currentRoom.setIsRoomLoaded(false);
                         }
@@ -488,7 +504,8 @@ int main()
                     m_Window.clear();
 
                     m_Window.draw(xpText);
-                    if (currentRoom.getIsRoomLoaded()) {
+                    if (currentRoom.getIsRoomLoaded())
+                    {
                         //Render the room with the offset to center it on screen
                         currentRoom.render(m_Window, offsetX, offsetY);
                     }
@@ -528,7 +545,6 @@ int main()
                     m_Window.display();
                     //simulate physics
                     b2World_Step(m_WorldId, timeStep, subStepCount);
-
                 }
 
                 //ending the program, destructing all objects

@@ -192,13 +192,13 @@ int main()
                 };
                 Room customRoom{m_WorldId, layout};
 
-                writeRoomData(customRoom, "../../assets/rooms/savedRooms.txt");
                 //Reading a list of rooms from a file and saving them in a vector
                 std::vector<Room> room_list = readRoomData("../../assets/rooms/roomlist.txt", m_WorldId);
 
-                std::vector<Room> savedRooms = readRoomData("../../assets/rooms/savedRooms.txt", m_WorldId);
                 //Choosing the current room
-                Room currentRoom{savedRooms[0]};
+                Room* currentRoom{new Room{m_WorldId}};
+                currentRoom->setIsRoomLoaded(true);
+                currentRoom->load(offsetX, offsetY);
 
                 // Calculate physics scaling
                 const float m_WidthBox2D = WINDOW_WIDTH / PPM;
@@ -252,7 +252,7 @@ int main()
 
                 //creating a MovingItem a la manzke
                 Player player = Player(100, 100, 0);
-                player.Spawn(m_WorldId, {rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM});
+                player.Spawn(m_WorldId, currentRoom->player_spawn);
 
                 meleeEnemy meleeEnemy{"../../assets/testsprite_player.png", 0, 0, 82, 34, 1.5f, 10, 100, 100};
                 meleeEnemy.Spawn(m_WorldId, {rand() % 640 / 30.0f, rand() % 480 / 30.0f});
@@ -338,19 +338,19 @@ int main()
 
                     if (ImGui::Button("Load Room"))
                     {
-                        if (!currentRoom.getIsRoomLoaded())
+                        if (!currentRoom->getIsRoomLoaded())
                         {
-                            currentRoom.load(offsetX, offsetY);
-                            currentRoom.setIsRoomLoaded(true);
+                            currentRoom->load(offsetX, offsetY);
+                            currentRoom->setIsRoomLoaded(true);
                         }
                     }
 
                     if (ImGui::Button("Unload Room"))
                     {
-                        if (currentRoom.getIsRoomLoaded())
+                        if (currentRoom->getIsRoomLoaded())
                         {
-                            currentRoom.unload();
-                            currentRoom.setIsRoomLoaded(false);
+                            currentRoom->unload();
+                            currentRoom->setIsRoomLoaded(false);
                         }
                     }
 
@@ -399,10 +399,10 @@ int main()
 
                     // render loop
                     m_Window.clear();
-                    if (currentRoom.getIsRoomLoaded())
+                    if (currentRoom->getIsRoomLoaded())
                     {
                         //Render the room with the offset to center it on screen
-                        currentRoom.render(m_Window, offsetX, offsetY);
+                        currentRoom->render(m_Window, offsetX, offsetY);
                     }
                     player.render(m_Window);
 
@@ -427,9 +427,9 @@ int main()
 
                 //ending the program, destructing all objects
                 //destroying the created world
-                if (currentRoom.getIsRoomLoaded())
+                if (currentRoom->getIsRoomLoaded())
                 {
-                    currentRoom.unload();
+                    currentRoom->unload();
                 }
                 b2DestroyWorld(m_WorldId);
                 std::cout << "player: " << player.bm_isSpawned << std::endl;

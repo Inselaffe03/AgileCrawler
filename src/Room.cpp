@@ -79,7 +79,7 @@ Room::~Room() {
   unload();
 }
 
-void Room::render(sf::RenderWindow &window, int offsetX, int offsetY) {
+void Room::render(sf::RenderWindow &window) {
   sf::RectangleShape debugBox;
   for (int y {0}; y < room_height; ++y) {
     for (int x {0}; x < room_width; ++x) {
@@ -89,7 +89,7 @@ void Room::render(sf::RenderWindow &window, int offsetX, int offsetY) {
         spriteToDraw = &wall_sprite;
         if(showCollisionBox) {
           debugBox.setSize(sf::Vector2f(tile_size, tile_size));
-          debugBox.setPosition(x * tile_size + offsetX, y * tile_size + offsetY);
+          debugBox.setPosition(x * tile_size + OFFSETX, y * tile_size + OFFSETY);
           debugBox.setFillColor(sf::Color::Transparent);
           debugBox.setOutlineThickness(1.f);
           debugBox.setOutlineColor(sf::Color::Red);
@@ -101,7 +101,7 @@ void Room::render(sf::RenderWindow &window, int offsetX, int offsetY) {
         spriteToDraw = &rock_sprite;
         if(showCollisionBox) {
           debugBox.setSize(sf::Vector2f(tile_size, tile_size));
-          debugBox.setPosition(x * tile_size + offsetX, y * tile_size + offsetY);
+          debugBox.setPosition(x * tile_size + OFFSETX, y * tile_size + OFFSETY);
           debugBox.setFillColor(sf::Color::Transparent);
           debugBox.setOutlineThickness(1.f);
           debugBox.setOutlineColor(sf::Color::Red);
@@ -111,15 +111,15 @@ void Room::render(sf::RenderWindow &window, int offsetX, int offsetY) {
         spriteToDraw = &floor_sprite;
       }
 
-      spriteToDraw->setPosition(x * tile_size + offsetX, y * tile_size + offsetY);
+      spriteToDraw->setPosition(x * tile_size + OFFSETX, y * tile_size + OFFSETY);
       window.draw(*spriteToDraw);
     }
   }
 }
 
-void Room::load(int offsetX, int offsetY) {
-  float offsetXinMeter {offsetX / PPM};
-  float offsetYinMeter {offsetY / PPM};
+void Room::load() {
+  float offsetXinMeter {OFFSETX / PPM};
+  float offsetYinMeter {OFFSETY / PPM};
   float tileWidth {TILE_SIZE / PPM};
   float tileHeight {TILE_SIZE / PPM};
 
@@ -318,8 +318,8 @@ void Room::setSpawnVectors() {
 }
 
 b2Vec2 Room::getPositionInMeters(int x, int y) {
-  float offsetXinMeter {(WINDOW_WIDTH - room_width * TILE_SIZE) / 2 / PPM};
-  float offsetYinMeter {(WINDOW_HEIGHT - room_height * TILE_SIZE) / 2 / PPM};
+  float offsetXinMeter {OFFSETX / PPM};
+  float offsetYinMeter {OFFSETY / PPM};
   return {offsetXinMeter + x * TILE_SIZE/PPM + TILE_SIZE/2/PPM, offsetYinMeter + y * TILE_SIZE/PPM + TILE_SIZE/2/PPM};
 }
 

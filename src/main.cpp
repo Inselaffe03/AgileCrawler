@@ -394,8 +394,39 @@ int main()
 
                     InputHandler::Instance()->update();
 
+                    // =======================Test Code=======================
+
+
+                    // Lade die Schriftart
+                    sf::Font font;
+                    if (!font.loadFromFile("../../assets/fonts/arial.ttf")) {
+                        std::cerr << "Fehler beim Laden der Schriftart!" << std::endl;
+                        return -1;
+                    }
+
+                    // Erstelle das Text-Objekt für die XP-Anzeige
+                    sf::Text xpText;
+                    xpText.setFont(font);
+                    xpText.setCharacterSize(24); // Textgröße
+                    xpText.setFillColor(sf::Color::White); // Textfarbe
+                    xpText.setPosition(10.f, 10.f); // Position in der oberen linken Ecke
+
+                    // Beispiel-XP des Spielers (normalerweise kommt dies aus der Player-Klasse)
+                    int playerXP = entityHandler::getInstance().getPlayer()->getExp();
+
+                    // Im Spiel-Loop, direkt nach m_Window.clear():
+                    xpText.setString("XP: " + std::to_string(playerXP));
+
+
+
+                    //========================================================
+
                     // render loop
                     m_Window.clear();
+
+                    // Zeichne den XP-Text
+                    m_Window.draw(xpText);
+
                     if (currentRoom.getIsRoomLoaded())
                     {
                         //Render the room with the offset to center it on screen

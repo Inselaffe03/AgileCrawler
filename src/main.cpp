@@ -1,8 +1,6 @@
 // main.cpp
 
 /*includes*/
-//c++
-#include <iostream>
 
 //imgui-SFML integration
 #include "imgui.h"
@@ -13,16 +11,12 @@
 #include <SFML/System/Clock.hpp>
 #include <SFML/Window/Event.hpp>
 
-// Box2D physics engine
-#include "SFML/Graphics/Sprite.hpp"
-#include <numbers>
 
 //box2d
 #include "box2d/box2d.h"
 
 //custom
 #include "collisionHandler.h"
-#include "entities/movableEntities/Player.h"
 #include "Constants.h"
 #include "startmenu.h"
 #include "Settings/SettingsMenu.h"
@@ -34,11 +28,6 @@
 #include "Items/Item.h"
 #include "Inventory/Inventory.h"
 #include "Inventory/InventoryManager.h"
-#include "Inventory/Slot.h"
-#include "Items/ExampleItem.h"
-#include "entities/staticEntities/Experience/Experience.h"
-#include "entities/staticEntities/Experience/FadingText.h"
-#include "Items/ExampleChestItem.h"
 
 using namespace Entity;
 
@@ -235,9 +224,9 @@ int main() {
                         CONTAINER_TYPE::CHEST, 10, 5,
                         {10, 10},
                         {
-                                ExampleChestItem(4, "chestItem1"),
-                                ExampleChestItem(5, "chestItem2"),
-                                ExampleChestItem(6, "chestItem3")
+                                Item(4),
+                                Item(5),
+                                Item(6)
                         },
                         {1, 2, 3}
                 );
@@ -248,7 +237,7 @@ int main() {
 
                 b2Vec2 enemyPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
                 //creating a melee enemy
-                entityHandler::getInstance().createEnemy(enemyPosition, {ExampleEnemyItem(42, "enemyItem1")}, {1});
+                entityHandler::getInstance().createEnemy(enemyPosition, {Item(42)}, {1});
 
 
                 //creating an Inventory
@@ -258,9 +247,9 @@ int main() {
                 bool inventoryVisible = false;
 
                 //Test Item for the inventory
-                ExampleItem item1{1, "item1"};
-                ExampleItem item2{1, "item2"};
-                ExampleItem item3{1, "item3"};
+                Item item1{1};
+                Item item2{1};
+                Item item3{1};
                 playerInventory.getSlot(0).setItem(item1);
                 playerInventory.getSlot(0).setAmount(1);
                 playerInventory.getSlot(1).setItem(item2);

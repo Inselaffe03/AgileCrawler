@@ -1,6 +1,9 @@
 //Room.h
 
 /*includes*/
+//c++
+#include <vector>
+
 //SFML
 #include <SFML/Graphics/Texture.hpp>
 #include <SFML/Graphics/Sprite.hpp>
@@ -17,7 +20,6 @@
 
 class Room {
 private:
-    int room_layout[ROOM_HEIGHT][ROOM_WIDTH];
     sf::Texture wall_texture;
     sf::Sprite wall_sprite;
     sf::Texture floor_texture;
@@ -30,22 +32,38 @@ private:
     std::vector<b2BodyId> collisionBodies;
     bool showCollisionBox {false};
     bool isRoomLoaded {false};
+    bool isRoomCleared {false};
 public:
+    int room_layout[ROOM_HEIGHT][ROOM_WIDTH];
     const int tile_size {TILE_SIZE};
     const int room_width {ROOM_WIDTH};
     const int room_height {ROOM_HEIGHT};
+    std::vector<b2Vec2> enemy_spawns;
+    std::vector<b2Vec2> chest_spawns;
+    std::vector<b2Vec2> trader_spawns;
+    std::vector<b2Vec2> trainer_spawns;
+    b2Vec2 player_spawn;
     Room(b2WorldId myWorldId);
     Room(b2WorldId myWorldId, int layout[ROOM_HEIGHT][ROOM_WIDTH]);
     Room(const Room& copy);
     ~Room();
-    void render(sf::RenderWindow &window, int offsetX, int offsetY);
-    void load(int offsetX, int offsetY);
+    void render(sf::RenderWindow &window);
+    void load();
     void unload();
     bool getIsRoomLoaded();
     void setIsRoomLoaded(bool value);
+    bool getIsRoomCleared();
+    void setIsRoomCleared(bool value);
     void loadSprites();
+    void setSpawnVectors();
+    b2Vec2 getPositionInMeters(int x, int y);
+    int getNumberOfEnemySpawns();
+    int getNumberOfChestSpawns();
+    int getNumberOfTraderSpawns();
+    int getNumberOfTrainerSpawns();
 };
 
 std::vector<Room> readRoomData(const char* fileName, b2WorldId myWorldId);
+void writeRoomData(Room room, const char* fileName);
 
 #endif //ROOM_H

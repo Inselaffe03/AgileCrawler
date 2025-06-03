@@ -6,6 +6,8 @@
 #include "entities/movableEntities/Player.h"
 #include "entities/movableEntities/Enemies/Enemy.h"
 #include "entities/movableEntities/Enemies/meleeEnemy.h"
+#include "entities/staticEntities/NPC/experienceNPC.h"
+#include "entities/staticEntities/NPC/itemNPC.h"
 using namespace Entity;
 std::unique_ptr<entityHandler> entityHandler::m_instance = nullptr;
 

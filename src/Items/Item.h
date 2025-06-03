@@ -30,6 +30,8 @@ public:
     sf::Vector2f getPosition() const;
 
     void render(sf::RenderWindow& window, float posX, float posY);
+
+    std::string getDisplayEffects() const;
 };
 
 #endif

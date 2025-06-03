@@ -295,3 +295,47 @@ void Item::render(sf::RenderWindow& window, const float posX, const float posY)
     m_sprite.setPosition(posX, posY);
     window.draw(m_sprite);
 }
+
+
+std::string Item::getDisplayEffects() const
+{
+    std::string displayEffects;
+    for (const auto& effect: m_effects)
+    {
+        switch (effect.m_effectType)
+        {
+            case effectType::THORNS:
+                displayEffects += "Thorns: " + std::to_string(effect.m_amount) + "%\n";
+                break;
+            case effectType::POISON:
+                displayEffects += "Poison: " + std::to_string(effect.m_amount) + "\n";
+                break;
+            case effectType::RESISTANCE:
+                displayEffects += "Resistance: " + std::to_string(effect.m_amount) + "%\n";
+                break;
+            case effectType::LUCK:
+                displayEffects += "Luck: " + std::to_string(effect.m_amount) + "%\n";
+                break;
+            case effectType::REGENERATION:
+                displayEffects += "Regeneration: " + std::to_string(effect.m_amount) + "\n";
+                break;
+            case effectType::INSTANT_HEAL:
+                displayEffects += "Instant Heal: " + std::to_string(effect.m_amount) + "\n";
+                break;
+            case effectType::EXTRA_DAMAGE:
+                displayEffects += "Extra Damage: " + std::to_string(effect.m_amount) + "%\n";
+                break;
+            case effectType::MANA_REGENERATION:
+                displayEffects += "Mana Regeneration: " + std::to_string(effect.m_amount) + "\n";
+                break;
+            case effectType::LIFE_STEAL:
+                displayEffects += "Life Steal: " + std::to_string(effect.m_amount) + "%\n";
+                break;
+            default:
+                std::cerr << "Effect Type not in Display Function: " << static_cast<int>(effect.m_effectType) <<
+                        std::endl;
+                break;
+        }
+    }
+    return displayEffects;
+}

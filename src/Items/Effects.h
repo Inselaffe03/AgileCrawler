@@ -23,6 +23,7 @@ enum class amountType
 
 class Effects
 {
+    friend class Item; // Allows Item to access private members
 public:
     Effects(effectType effect, amountType amount, int amountValue);
 

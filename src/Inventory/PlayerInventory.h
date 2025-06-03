@@ -15,6 +15,8 @@ public:
 
     int getGold() const;
 
+    void updateView(sf::RenderWindow& window);
+
 private:
     int gold { 100 };
     sf::Font font;

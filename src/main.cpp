@@ -1,6 +1,8 @@
 // main.cpp
 
 /*includes*/
+//c++
+#include <iostream>
 
 //imgui-SFML integration
 #include "imgui.h"
@@ -11,12 +13,16 @@
 #include <SFML/System/Clock.hpp>
 #include <SFML/Window/Event.hpp>
 
+// Box2D physics engine
+#include "SFML/Graphics/Sprite.hpp"
+#include <numbers>
 
 //box2d
 #include "box2d/box2d.h"
 
 //custom
 #include "collisionHandler.h"
+#include "entities/movableEntities/Player.h"
 #include "Constants.h"
 #include "startmenu.h"
 #include "Settings/SettingsMenu.h"
@@ -28,6 +34,10 @@
 #include "Items/Item.h"
 #include "Inventory/Inventory.h"
 #include "Inventory/InventoryManager.h"
+#include "Inventory/Slot.h"
+#include "Items/ExampleItem.h"
+#include "entities/staticEntities/Experience/Experience.h"
+#include "entities/staticEntities/Experience/FadingText.h"
 
 using namespace Entity;
 
@@ -99,6 +109,10 @@ int main() {
                             m_State = AppState::Exit;
                             m_Window.close();
                             b_Back = true;
+                        }
+                        if (m_Event.type == sf::Event::Resized) {
+                            sf::FloatRect visibleArea(0, 0, m_Event.size.width, m_Event.size.height);
+                            m_Window.setView(sf::View(visibleArea));
                         }
                     }
 
@@ -337,7 +351,6 @@ int main() {
                     ImGui::End();
                     ImGui::End();
 
-
                     // Update loop
                     entityHandler::getInstance().updateEntities(deltaTime);
 
@@ -399,6 +412,10 @@ int main() {
 
                 entityHandler::getInstance().~entityHandler();
                 b2DestroyWorld(m_WorldId);
+                /*
+                std::cout << "player: " << player.bm_isSpawned << std::endl;
+                player.Despawn();
+                */
                 // Return to menu if still open
                 if (m_Window.isOpen())
                     m_State = AppState::Menu;

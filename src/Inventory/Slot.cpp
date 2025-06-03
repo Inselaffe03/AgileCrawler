@@ -66,7 +66,8 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
         }
         // Drag-and-Drop-Logic
         const sf::Vector2i mousePos = sf::Mouse::getPosition(window);
-        if (inventorySlot.getGlobalBounds().contains(static_cast<float>(mousePos.x), static_cast<float>(mousePos.y)))
+        const sf::Vector2f mouseWorldPos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
+        if (inventorySlot.getGlobalBounds().contains(mouseWorldPos))
         {
             if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left)
             {
@@ -74,8 +75,8 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
                 {
                     isDragging = true;
                     dragOffset = {
-                    mousePos.x - static_cast<int>(item.getPosition().x),
-                    mousePos.y - static_cast<int>(item.getPosition().y)
+                            static_cast<int>(mouseWorldPos.x - item.getPosition().x),
+                            static_cast<int>(mouseWorldPos.y - item.getPosition().y)
                     };
                 }
             }
@@ -139,8 +140,8 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
 
         if (isDragging)
         {
-            item.render(window, static_cast<float>(mousePos.x),
-                        static_cast<float>(mousePos.y));
+            item.render(window, static_cast<float>(mouseWorldPos.x),
+                        static_cast<float>(mouseWorldPos.y));
         }
         else
         {
@@ -160,7 +161,7 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
                     {
                         inv->getSlot(i).isDragging = false;
                         if (inv->getSlot(i).inventorySlot.getGlobalBounds().contains(
-                            static_cast<float>(mousePos.x), static_cast<float>(mousePos.y)))
+                            static_cast<float>(mouseWorldPos.x), static_cast<float>(mouseWorldPos.y)))
                         {
                             Inventory::moveSlot(inventory, startSlot, *inv, i);
                             break;

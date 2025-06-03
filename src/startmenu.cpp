@@ -4,6 +4,7 @@
 #include "startmenu.h"
 #include <SFML/Graphics.hpp>
 #include <array>
+#include <iostream>
 
 namespace {
     constexpr std::size_t c_ButtonCount = 5; ///< Number of menu options.
@@ -23,6 +24,7 @@ namespace {
 StartMenu::StartMenu(sf::RenderWindow& window) : m_window(window), m_activeIndex(-1), m_choice(-1), m_shouldExit(false) {
     loadAssets();
     setupButtons();
+    updateView();
 }
 
 int StartMenu::run() {
@@ -82,6 +84,18 @@ void StartMenu::setupButtons() {
     }
 }
 
+void StartMenu::updateView(){
+    sf::FloatRect visibleArea(0, 0, m_window.getSize().x, m_window.getSize().y);
+    m_window.setView(sf::View(visibleArea));
+    float targetWidth = m_window.getSize().x * 0.75f;
+    float targetHeight = m_window.getSize().y;
+    sf::Vector2u textureSize = m_backgroundSprite.getTexture()->getSize();
+    float scaleX = targetWidth / textureSize.x;
+    float scaleY = targetHeight / textureSize.y;
+    m_backgroundSprite.setScale(scaleX, scaleY);
+    m_backgroundSprite.setPosition(0.f, 0.f);
+}
+
 void StartMenu::processEvents() {
     sf::Event evt{};
     while (m_window.pollEvent(evt)) {
@@ -102,6 +116,16 @@ void StartMenu::processEvents() {
                     break;
                 }
             }
+        }
+        if (evt.type == sf::Event::Resized){
+            sf::FloatRect visibleArea(0, 0, evt.size.width, evt.size.height);
+            m_window.setView(sf::View(visibleArea));
+
+        }
+        if (evt.type == sf::Event::Resized) {
+            loadAssets();
+            setupButtons();
+            updateView();
         }
     }
 }

@@ -4,39 +4,27 @@
 //c++
 #include <iostream>
 
-//imgui-SFML integration
+// libs
 #include "imgui.h"
 #include "imgui-SFML.h"
-
-// SFML for rendering and window management
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/System/Clock.hpp>
 #include <SFML/Window/Event.hpp>
-
-// Box2D physics engine
 #include "SFML/Graphics/Sprite.hpp"
-#include <numbers>
-
-//box2d
 #include "box2d/box2d.h"
 
-//custom
+// custom
 #include "collisionHandler.h"
-#include "entities/movableEntities/Player.h"
 #include "Constants.h"
 #include "startmenu.h"
 #include "Settings/SettingsMenu.h"
 #include "InputHandler.h"
-#include "entities/movableEntities/Enemies/meleeEnemy.h"
 #include "Room.h"
 #include "entities/movableEntities/Projectile/Projectile.h"
 #include "Inventory/PlayerInventory.h"
 #include "Items/Item.h"
 #include "Inventory/Inventory.h"
 #include "Inventory/InventoryManager.h"
-#include "Inventory/Slot.h"
-#include "entities/staticEntities/Experience/Experience.h"
-#include "entities/staticEntities/Experience/FadingText.h"
 
 using namespace Entity;
 

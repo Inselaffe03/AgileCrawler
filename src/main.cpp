@@ -37,6 +37,7 @@
 #include "Inventory/Slot.h"
 #include "entities/staticEntities/Experience/Experience.h"
 #include "entities/staticEntities/Experience/FadingText.h"
+#include "entityHandler.h"
 
 using namespace Entity;
 
@@ -241,13 +242,15 @@ int main() {
                 );
 
                 //creating a MovingItem a la manzke
-                b2Vec2 playerPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
-                entityHandler::getInstance().createPlayer(playerPosition);
+                b2Vec2 playerPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
+               entityHandler::getInstance().createPlayer(playerPosition);
 
-                b2Vec2 enemyPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
+                b2Vec2 enemyPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
                 //creating a melee enemy
                 entityHandler::getInstance().createEnemy(enemyPosition, {Item(15)}, {1});
 
+                b2Vec2 npcPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
+                entityHandler::getInstance().createExpNPC(npcPosition, "Achilles");
 
                 //creating an Inventory
                 Inventory hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
@@ -292,7 +295,7 @@ int main() {
                         }
                     }
 
-                    auto player{entityHandler::getInstance().getPlayer()};
+                    auto player {entityHandler::getInstance().getPlayer()};
                     // Up-Down Movement
                     if (InputHandler::Instance()->keyDown(Settings::get().moveForwardKey)) {
                         player->setLinearVelocity({player->getLinearVelocity().x, -PLAYER_SPEED});
@@ -343,6 +346,11 @@ int main() {
 
                     ImGui::End();
                     ImGui::End();
+
+                    for (auto& npc: entityHandler::getInstance().getNPCs())
+                    {
+                        npc->openShop();
+                    }
 
                     // Update loop
                     entityHandler::getInstance().updateEntities(deltaTime);
@@ -396,6 +404,7 @@ int main() {
                     m_Window.display();
                     //simulate physics
                     b2World_Step(m_WorldId, timeStep, subStepCount);
+
                 }
 
                 //ending the program, destructing all objects
@@ -406,10 +415,6 @@ int main() {
 
                 entityHandler::getInstance().~entityHandler();
                 b2DestroyWorld(m_WorldId);
-                /*
-                std::cout << "player: " << player.bm_isSpawned << std::endl;
-                player.Despawn();
-                */
                 // Return to menu if still open
                 if (m_Window.isOpen())
                     m_State = AppState::Menu;

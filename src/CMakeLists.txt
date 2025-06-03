@@ -8,6 +8,12 @@ set( ENTITY_SOURCE
         entities/staticEntities/StaticEntity.cpp
         entities/staticEntities/Experience/Experience.cpp
         entities/staticEntities/Experience/Experience.h
+        entities/staticEntities/NPC/neutralNPC.h
+        entities/staticEntities/NPC/neutralNPC.cpp
+        entities/staticEntities/NPC/experienceNPC.h
+        entities/staticEntities/NPC/experienceNPC.cpp
+        entities/staticEntities/NPC/itemNPC.h
+        entities/staticEntities/NPC/itemNPC.cpp
         entities/movableEntities/Projectile/Projectile.cpp
         entities/movableEntities/Projectile/Projectile.h
         entities/staticEntities/Experience/FadingText.h

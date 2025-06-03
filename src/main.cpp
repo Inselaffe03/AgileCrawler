@@ -38,6 +38,7 @@
 #include "Items/ExampleItem.h"
 #include "entities/staticEntities/Experience/Experience.h"
 #include "entities/staticEntities/Experience/FadingText.h"
+#include "entityHandler.h"
 
 using namespace Entity;
 
@@ -53,7 +54,7 @@ enum class AppState
  */
 int main()
 {
-    std::vector<std::unique_ptr<Projectile>> projectiles;
+    std::vector<std::unique_ptr<Projectile> > projectiles;
 
     bool arrowSpawned = false;
     int ArrowCooldown = 0;
@@ -73,7 +74,7 @@ int main()
     {
         switch (m_State)
         {
-        case AppState::Menu:
+            case AppState::Menu:
             {
                 // Display Start Menu and capture choice
                 StartMenu m_StartMenu(m_Window);
@@ -93,7 +94,7 @@ int main()
                 break;
             }
 
-        case AppState::Settings:
+            case AppState::Settings:
             {
                 SettingsMenu m_SettingsMenu(m_Window);
                 const int m_Choice = m_SettingsMenu.run();
@@ -102,7 +103,7 @@ int main()
                 break;
             }
 
-        case AppState::Credits:
+            case AppState::Credits:
             {
                 // Empty credits screen with back button
                 bool b_Back = false;
@@ -110,7 +111,7 @@ int main()
 
                 while (m_Window.isOpen() && !b_Back)
                 {
-                    sf::Event m_Event{};
+                    sf::Event m_Event {};
                     while (m_Window.pollEvent(m_Event))
                     {
                         ImGui::SFML::ProcessEvent(m_Event);
@@ -244,12 +245,14 @@ int main()
 
                 //creating a MovingItem a la manzke
                 b2Vec2 playerPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
-               entityHandler::getInstance().createPlayer(playerPosition);
+                entityHandler::getInstance().createPlayer(playerPosition);
 
                 b2Vec2 enemyPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
                 //creating a melee enemy
                 entityHandler::getInstance().createEnemy(enemyPosition);
 
+                b2Vec2 npcPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
+                entityHandler::getInstance().createExpNPC(npcPosition, "Achilles");
 
                 //creating an Inventory
                 Inventory hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
@@ -286,8 +289,7 @@ int main()
 
                     while (m_Window.pollEvent(event))
                     {
-
-                    ImGui::SFML::ProcessEvent(event);
+                        ImGui::SFML::ProcessEvent(event);
                         InputHandler::Instance()->updateReleases(event);
 
                         // close event
@@ -303,14 +305,16 @@ int main()
                     }
                     ImGui::SFML::Update(m_Window, m_GameClock.restart());
 
-                    if (InputHandler::Instance()->keyDown(Settings::get().jumpKey)) {
-                        if (!arrowSpawned) {
+                    if (InputHandler::Instance()->keyDown(Settings::get().jumpKey))
+                    {
+                        if (!arrowSpawned)
+                        {
                             entityHandler::getInstance().createProjectile();
                             arrowSpawned = true;
                         }
                     }
 
-                    auto player {entityHandler::getInstance().getPlayer()};
+                    auto player { entityHandler::getInstance().getPlayer() };
                     // Up-Down Movement
                     if (InputHandler::Instance()->keyDown(Settings::get().moveForwardKey))
                     {
@@ -379,7 +383,10 @@ int main()
                     ImGui::End();
                     ImGui::End();
 
-
+                    for (auto& npc: entityHandler::getInstance().getNPCs())
+                    {
+                        npc->openShop();
+                    }
 
                     // Update loop
                     entityHandler::getInstance().updateEntities(deltaTime);
@@ -404,12 +411,13 @@ int main()
 
                     entityHandler::getInstance().render(m_Window);
 
-                    if (ArrowCooldown > FPS*0.01)
+                    if (ArrowCooldown > FPS * 0.01)
                     {
                         arrowSpawned = false;
                         ArrowCooldown = 0;
-                    }else {
-
+                    }
+                    else
+                    {
                         ArrowCooldown++;
                     }
 
@@ -436,7 +444,6 @@ int main()
                     m_Window.display();
                     //simulate physics
                     b2World_Step(m_WorldId, timeStep, subStepCount);
-
                 }
 
                 //ending the program, destructing all objects

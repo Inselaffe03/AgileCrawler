@@ -11,6 +11,7 @@
 #include "entities/movableEntities/Projectile/Projectile.h"
 #include "entities/staticEntities/Experience/Experience.h"
 #include "entities/staticEntities/Experience/FadingText.h"
+#include "entities/staticEntities/NPC/neutralNPC.h"
 
 ///
 /// @brief entityHandler is a singleton class which manages all entities
@@ -64,6 +65,9 @@ public:
     ///creates a projectile at the players position
     void createProjectile();
 
+    void createExpNPC(const b2Vec2& position, std::string name);
+    void createItemNPC(const b2Vec2& position, std::string name);
+
     ///
     /// @param deltaTime
     /// updates all entities in the world
@@ -82,6 +86,8 @@ public:
     ///removes Projectiles that are no longer alive
     void removeProjectiles();
 
+    void removeNPC(const Entity::neutralNPC& npc);
+
     ///
     /// @param window
     /// calls the render function of all entities
@@ -96,6 +102,7 @@ public:
     std::vector<std::unique_ptr<FadingText> >& getFadingTexts();
 
     std::vector<std::unique_ptr<Projectile>>& getProjectiles();
+    std::vector<std::unique_ptr<Entity::neutralNPC> >& getNPCs();
 
 private:
     explicit entityHandler(b2WorldId worldId);
@@ -107,6 +114,7 @@ private:
     std::vector<std::unique_ptr<Projectile>> projectiles;
     std::vector<std::unique_ptr<Entity::MovableEntity> > movableEntities;
     std::vector<std::unique_ptr<FadingText> > fadingTexts;
+    std::vector<std::unique_ptr<Entity::neutralNPC>> npcs;
 
     b2WorldId m_WorldId;
 };

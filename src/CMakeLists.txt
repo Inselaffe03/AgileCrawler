@@ -8,6 +8,12 @@ set( ENTITY_SOURCE
         entities/staticEntities/StaticEntity.cpp
         entities/staticEntities/Experience/Experience.cpp
         entities/staticEntities/Experience/Experience.h
+        entities/staticEntities/NPC/neutralNPC.h
+        entities/staticEntities/NPC/neutralNPC.cpp
+        entities/staticEntities/NPC/experienceNPC.h
+        entities/staticEntities/NPC/experienceNPC.cpp
+        entities/staticEntities/NPC/itemNPC.h
+        entities/staticEntities/NPC/itemNPC.cpp
 )
 
 set ( STARTMENU_SOURCE

@@ -37,10 +37,10 @@ void Player::render(sf::RenderWindow& window)
     // Positioning
     constexpr float heartSpacing { 10.f };
     constexpr float marginLeft { WINDOW_WIDTH / 2 - 130 };
-    constexpr float marginBottom { 67.f };
+    constexpr float marginTop { 800.f };
 
     constexpr float x { marginLeft };
-    const float y { window.getSize().y - marginBottom - heartSprite.getGlobalBounds().height };
+    const float y { marginTop };
 
     heartSprite.setPosition(x, y);
     hpText.setPosition(x + heartSprite.getGlobalBounds().width + heartSpacing,

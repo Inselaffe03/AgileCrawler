@@ -11,8 +11,10 @@ DeathMenu::DeathMenu(sf::RenderWindow& window): Menu(window)
 
 void DeathMenu::renderMenu()
 {
+    sf::Vector2u windowSize = m_window.getSize();
+
     ImGui::SetNextWindowPos(ImVec2(0, 0));
-    ImGui::SetNextWindowSize(ImVec2(WINDOW_WIDTH, WINDOW_HEIGHT));
+    ImGui::SetNextWindowSize(ImVec2(static_cast<float>(windowSize.x), static_cast<float>(windowSize.y)));
     ImGui::Begin("GameOver", nullptr,
                  ImGuiWindowFlags_NoTitleBar |
                  ImGuiWindowFlags_NoResize |
@@ -27,8 +29,8 @@ void DeathMenu::renderMenu()
     ImGui::SetWindowFontScale(1.0f);
     ImGui::PopFont();
     ImGui::SetCursorPos(ImVec2(
-        (WINDOW_WIDTH - textSize.x) / 2,
-        WINDOW_HEIGHT / 3
+        (windowSize.x - textSize.x) / 2.f,
+        windowSize.y / 3.f
     ));
     ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(255, 0, 0, 255));
     ImGui::PushFont(ImGui::GetIO().Fonts->Fonts[0]);
@@ -38,11 +40,11 @@ void DeathMenu::renderMenu()
     ImGui::PopFont();
     ImGui::PopStyleColor();
 
-    constexpr float buttonWidth { 200 };
-    constexpr float buttonHeight { 40 };
-    constexpr float spacing { 20 };
+    constexpr float buttonWidth { 200.f };
+    constexpr float buttonHeight { 40.f };
+    constexpr float spacing { 20.f };
 
-    ImGui::SetCursorPos(ImVec2(WINDOW_WIDTH / 2 - buttonWidth - spacing / 2, WINDOW_HEIGHT * 2 / 3));
+    ImGui::SetCursorPos(ImVec2(windowSize.x / 2.f - buttonWidth - spacing / 2.f, windowSize.y * 2.f / 3.f));
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.2f, 0.6f, 0.2f, 1.0f));
     ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.3f, 0.7f, 0.3f, 1.0f));
     ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.1f, 0.5f, 0.1f, 1.0f));
@@ -53,7 +55,7 @@ void DeathMenu::renderMenu()
     }
     ImGui::PopStyleColor(3);
 
-    ImGui::SetCursorPos(ImVec2(WINDOW_WIDTH / 2 + spacing / 2, WINDOW_HEIGHT * 2 / 3));
+    ImGui::SetCursorPos(ImVec2(windowSize.x / 2.f + spacing / 2.f, windowSize.y * 2.f / 3.f));
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.8f, 0.1f, 0.1f, 1.0f));
     ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.9f, 0.2f, 0.2f, 1.0f));
     ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.7f, 0.0f, 0.0f, 1.0f));

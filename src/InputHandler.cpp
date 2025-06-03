@@ -184,6 +184,7 @@ sf::Vector2i InputHandler::getMousePosition() {
 sf::Vector2i InputHandler::getMousePosition(const sf::RenderWindow &window) {
     sf::Vector2f worldPos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
     return sf::Vector2i(static_cast<int>(worldPos.x), static_cast<int>(worldPos.y));
+}
 
 
 float InputHandler::getScrollDelta() const{

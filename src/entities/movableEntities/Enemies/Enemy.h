@@ -8,8 +8,7 @@
 #include <string>
 #include "../Player.h"
 #include "../../staticEntities/Experience/Experience.h"
-#include "../../../Items/ExampleEnemyItem.h"
-#include "../../../Items/ExampleItem.h"
+#include "../../../Items/Item.h"
 
 
 namespace Entity

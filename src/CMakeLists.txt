@@ -48,12 +48,6 @@ set( INVENTORY_SOURCE
 set ( ITEM_SOURCE
         Items/Item.cpp
         Items/Item.h
-        Items/ExampleItem.cpp
-        Items/ExampleItem.h
-        Items/ExampleChestItem.cpp
-        Items/ExampleChestItem.h
-        Items/ExampleEnemyItem.cpp
-        Items/ExampleEnemyItem.h
 )
 
 set(Utilities_SOURCE

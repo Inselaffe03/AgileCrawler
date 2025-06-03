@@ -56,3 +56,12 @@ void ItemContainer::closeInventory()
 {
     InventoryManager::removeInventory(INVENTORY_TYPES::OTHER);
 }
+
+bool ItemContainer::isEmpty() {
+    for (int i = 0; i < inventory.size; i++) {
+        if (inventory.getSlot(i).hasItem) {
+            return false;
+        }
+    }
+    return true;
+}

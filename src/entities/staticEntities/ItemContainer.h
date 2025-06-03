@@ -24,6 +24,7 @@ namespace Entity
         void setItem(int pos, Item &item, int &amount);
         void clearItem(int pos);
         void clearAllItems();
+        bool isEmpty();
         void openInventory();
         void closeInventory();
     };

@@ -61,6 +61,14 @@ void entityHandler::updateEntities(float deltaTime)
         }
     }
 
+    // update if a lootbag is empty, remove it
+    for (int i = 0; i < itemContainer.size(); i++)
+    {
+        if (itemContainer[i]->getContainerType() == CONTAINER_TYPE::LOOTBAG && itemContainer[i]->isEmpty()) {
+            itemContainer.erase(itemContainer.begin()+i);
+        }
+    }
+
     // update if a chest is in the players range to be opened with inventory
     int closestContainerIndex {-1};
     float distanceToClosestContainer {CHEST_OPEN_DISTANCE};

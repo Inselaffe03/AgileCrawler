@@ -5,10 +5,10 @@
 
 #include "InventoryManager.h"
 
-void Slot::setItem(const Item& item)
+void Slot::setItem(const Item& _item)
 {
     //Set the item in the slot
-    this->item = item;
+    item = _item;
     if (item.id != Items::None) //Check if the item is empty
     {
         hasItem = true;
@@ -19,16 +19,16 @@ void Slot::setItem(const Item& item)
     }
 }
 
-void Slot::setAmount(const int amount)
+void Slot::setAmount(const int _amount)
 {
-    //Set the amount of the item in the slot
-    if (amount <= this->item.maxStackSize)
+    //Set the _amount of the item in the slot
+    if (_amount <= item.maxStackSize)
     {
-        this->amount = amount;
+        amount = _amount;
     }
     else
     {
-        this->amount = this->item.maxStackSize;
+        amount = this->item.maxStackSize;
     }
 }
 
@@ -72,6 +72,10 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
         }
 
         if (inventorySlot.getGlobalBounds().contains(static_cast<float>(mousePos.x), static_cast<float>(mousePos.y)))
+        // Drag-and-Drop-Logic
+        const sf::Vector2i mousePos = sf::Mouse::getPosition(window);
+        const sf::Vector2f mouseWorldPos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
+        if (inventorySlot.getGlobalBounds().contains(mouseWorldPos))
         {
             if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left)
             {
@@ -79,8 +83,8 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
                 {
                     isDragging = true;
                     dragOffset = {
-                    mousePos.x - static_cast<int>(item.getPosition().x),
-                    mousePos.y - static_cast<int>(item.getPosition().y)
+                            static_cast<int>(mouseWorldPos.x - item.getPosition().x),
+                            static_cast<int>(mouseWorldPos.y - item.getPosition().y)
                     };
                 }
             }
@@ -150,7 +154,8 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
 
         if (isDragging)
         {
-            item.render(window, static_cast<float>(mousePos.x), static_cast<float>(mousePos.y));
+            item.render(window, static_cast<float>(mouseWorldPos.x),
+                        static_cast<float>(mouseWorldPos.y));
         }
         else
         {
@@ -163,13 +168,14 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
             {
                 const int startSlot = inventory.getSlotIndex(*this);
                 auto allInventories = InventoryManager::getAllInventories();
+                //Iterating over all open inventories to find the one the target Slot belongs to
                 for (const auto& [type, inv]: allInventories)
                 {
                     for (int i = 0; i < inv->size; ++i)
                     {
                         inv->getSlot(i).isDragging = false;
                         if (inv->getSlot(i).inventorySlot.getGlobalBounds().contains(
-                            static_cast<float>(mousePos.x), static_cast<float>(mousePos.y)))
+                            static_cast<float>(mouseWorldPos.x), static_cast<float>(mouseWorldPos.y)))
                         {
                             Inventory::moveSlot(inventory, startSlot, *inv, i);
                             break;

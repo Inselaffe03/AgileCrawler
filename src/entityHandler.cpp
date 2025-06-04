@@ -1,0 +1,318 @@
+//
+// Created by patrik on 5/31/25.
+//
+#include <algorithm>
+#include "entityHandler.h"
+#include "entities/movableEntities/Player.h"
+#include "entities/movableEntities/Enemies/Enemy.h"
+#include "entities/movableEntities/Enemies/meleeEnemy.h"
+#include "entities/staticEntities/NPC/experienceNPC.h"
+#include "entities/staticEntities/NPC/itemNPC.h"
+using namespace Entity;
+std::unique_ptr<entityHandler> entityHandler::m_instance = nullptr;
+
+entityHandler::entityHandler(const b2WorldId worldId)
+    : m_WorldId(worldId)
+{
+}
+
+entityHandler::~entityHandler()
+{
+    removeEnemies();
+    removeProjectiles();
+}
+
+void entityHandler::updateEntities(float deltaTime)
+{
+    for (auto& enemy : enemies)
+    {
+        try
+        {
+            auto meleeEnemy = dynamic_cast<Entity::meleeEnemy*>(enemy.get());
+
+            if (meleeEnemy->isSpawned() && meleeEnemy->getCurrentHp() > 0)
+            {
+                meleeEnemy->update(getPlayer()->getPosition());
+                meleeEnemy->doAttack(getPlayer(), m_WorldId);
+            }
+        }
+        catch (const std::bad_cast& e)
+        {
+            std::cerr << "Error casting enemy to meleeEnemy: " << e.what() << std::endl;
+        }
+    }
+
+    for (auto it = fadingTexts.begin(); it != fadingTexts.end();)
+    {
+        if (!it->get()->update(deltaTime))
+        {
+            it = fadingTexts.erase(it);
+        }
+        else
+        {
+            ++it;
+        }
+    }
+
+    for (auto& projectile : projectiles)
+    {
+        if (projectile->isSpawned())
+        {
+            projectile->update();
+        }
+    }
+
+    // update if a lootbag is empty, remove it
+    for (int i = 0; i < itemContainer.size(); i++)
+    {
+        if (itemContainer[i]->getContainerType() == CONTAINER_TYPE::LOOTBAG && itemContainer[i]->isEmpty()) {
+            itemContainer.erase(itemContainer.begin()+i);
+        }
+    }
+
+    // update if a chest is in the players range to be opened with inventory
+    int closestContainerIndex {-1};
+    float distanceToClosestContainer {CHEST_OPEN_DISTANCE};
+    for (int i = 0; i < itemContainer.size(); i++)
+    {
+        if (itemContainer[i]->isSpawned() && b2Distance(itemContainer[i]->getPosition(), player->getPosition()) < distanceToClosestContainer)
+        {
+            closestContainerIndex = i;
+        }
+    }
+    if (-1 == closestContainerIndex)
+    {
+        InventoryManager::removeInventory(INVENTORY_TYPES::OTHER);
+    } else
+    {
+        itemContainer[closestContainerIndex]->openInventory();
+    }
+
+    player->update();
+}
+
+Entity::Player* entityHandler::getPlayer() const
+{
+    return player.get();
+}
+
+std::vector<std::unique_ptr<Entity::Enemy>>& entityHandler::getEnemies()
+{
+    return enemies;
+}
+
+std::vector<std::unique_ptr<FadingText>>& entityHandler::getFadingTexts()
+{
+    return fadingTexts;
+}
+
+std::vector<std::unique_ptr<Projectile>>& entityHandler::getProjectiles()
+{
+    return projectiles;
+}
+
+std::vector<std::unique_ptr<Entity::ItemContainer>>& entityHandler::getItemContainer()
+{
+    return itemContainer;
+}
+
+
+std::vector<std::unique_ptr<Entity::Experience>>& entityHandler::getExperience()
+{
+    return experiences;
+}
+
+void entityHandler::createFadingText(const std::string& text, const sf::Vector2f& position, const sf::Color& color)
+{
+    fadingTexts.emplace_back(std::make_unique<FadingText>(text, position, color));
+}
+
+void entityHandler::createPlayer(const b2Vec2& position)
+{
+    if (!player)
+    {
+        player = std::make_unique<Entity::Player>(100, 100, 200);
+        player->Spawn(m_WorldId, position);
+    }
+    else
+    {
+        std::cout << "Player already exists, respawning at new position." << std::endl;
+        player->Despawn();
+        player->Spawn(m_WorldId, position);
+    }
+}
+
+void entityHandler::createEnemy(const b2Vec2& position, std::vector<Item> _items, std::vector<int> _amounts)
+{
+    enemies.emplace_back(
+        std::make_unique<meleeEnemy>(
+            10, 10, 100, 100, 2.73f, 2.5f)
+    );
+
+    enemies.back()->Spawn(m_WorldId, position);
+    enemies.back()->setDropItems(_items, _amounts);
+}
+
+void entityHandler::createExperience(const b2Vec2& position, int expAmount)
+{
+    experiences.emplace_back(
+        std::make_unique<Experience>(expAmount)
+    );
+
+    experiences.back()->Spawn(m_WorldId, position, 1.0f);
+}
+
+void entityHandler::removeEnemies()
+{
+    for (auto it = enemies.begin(); it != enemies.end();)
+    {
+        if ((*it)->getCurrentHp() <= 0)
+        {
+            if ((*it)->isSpawned())
+            {
+                auto tmpVec = (*it)->getPosition();
+                (*it)->Despawn();
+                (*it)->drop(tmpVec);
+            }
+            it = enemies.erase(it);
+        }
+        else
+        {
+            ++it;
+        }
+    }
+}
+
+void entityHandler::removeExperience(Entity::Experience* experience)
+{
+    auto it = std::find_if(experiences.begin(), experiences.end(),
+                           [experience](const std::unique_ptr<Entity::Experience>& ptr)
+                           {
+                               return ptr.get() == experience;
+                           });
+
+    if (it != experiences.end())
+    {
+        if ((*it)->isSpawned())
+            (*it)->Despawn();
+        experiences.erase(it);
+        experiences.shrink_to_fit();
+    }
+}
+
+void entityHandler::render(sf::RenderWindow& window)
+{
+    for (const auto& enemy : enemies)
+    {
+        if (auto melee = dynamic_cast<meleeEnemy*>(enemy.get()))
+            melee->render(window);
+        else
+            enemy->render(window);
+    }
+
+    for (const auto& experience : experiences)
+    {
+        experience->render(window);
+    }
+
+    for (const auto& container : itemContainer)
+    {
+        container->render(window);
+    }
+
+    player->render(window);
+
+    for (const auto& fadingText : fadingTexts)
+    {
+        fadingText->render(window);
+    }
+
+    for (auto& projectile : projectiles)
+    {
+        if (projectile->isSpawned())
+            projectile->render(window);
+    }
+
+    for (auto& npc: npcs)
+    {
+        npc->render(window);
+    }
+}
+
+void entityHandler::createProjectile()
+{
+    projectiles.emplace_back(
+        Projectile::createAndFireFromPlayer(getPlayer()->getPosition(), getPlayer()->getRotation(), m_WorldId,
+                                            "../../assets/Arrow_Sprite.png", 52, 12, 0.8f)
+    );
+}
+
+void entityHandler::createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, const b2Vec2 _position, std::vector<Item> _items, std::vector<int> _amounts)
+{
+    itemContainer.emplace_back(std::make_unique<ItemContainer>(_inventorySize, _inventoryRowLength, _type));
+    for (int i = 0; i < _items.size(); i++)
+    {
+        itemContainer.back()->setItem(i, _items[i], _amounts[i]);
+    }
+    itemContainer.back()->Spawn(m_WorldId, _position, 2);
+}
+
+void entityHandler::removeProjectiles()
+{
+    for (auto it = projectiles.begin(); it != projectiles.end();)
+    {
+        if (!(*it)->isSpawned() || (*it)->isTimeExceeded())
+        {
+            if ((*it)->isSpawned())
+            {
+                (*it)->Despawn();
+                it = projectiles.erase(it);
+            }
+        }
+        else
+        {
+            ++it;
+        }
+    }
+    projectiles.shrink_to_fit();
+}
+
+void entityHandler::removeAllItemContainer()
+{
+    itemContainer.clear();
+}
+
+void entityHandler::createExpNPC(const b2Vec2& position, std::string name)
+{
+    npcs.emplace_back(std::make_unique<experienceNPC>(name));
+    npcs.back()->Spawn(m_WorldId, position, 1.5f);
+}
+
+void entityHandler::createItemNPC(const b2Vec2& position, std::string name)
+{
+    npcs.emplace_back(std::make_unique<itemNPC>(name));
+    npcs.back()->Spawn(m_WorldId, position, 1.5f);
+}
+
+void entityHandler::removeNPC(const neutralNPC& npc)
+{
+    auto it = std::find_if(npcs.begin(), npcs.end(),
+                           [&npc](const std::unique_ptr<Entity::neutralNPC>& ptr)
+                           {
+                               return ptr.get() == &npc;
+                           });
+
+    if (it != npcs.end())
+    {
+        if ((*it)->isSpawned())
+            (*it)->Despawn();
+
+        npcs.erase(it);
+        npcs.shrink_to_fit();
+    }
+}
+
+std::vector<std::unique_ptr<Entity::neutralNPC> >& entityHandler::getNPCs()
+{
+    return npcs;
+}

@@ -1,0 +1,65 @@
+#include "ItemContainer.h"
+
+using namespace Entity;
+
+ItemContainer::ItemContainer(const int _inventorySize, const int _inventoryRowLength, const CONTAINER_TYPE _containerType) :
+    containerType(_containerType),
+    inventory(_inventorySize, _inventoryRowLength, INVENTORY_TYPES::OTHER)
+{
+    switch (_containerType)
+    {
+    case CONTAINER_TYPE::DEFAULT:
+        setTexture("../../assets/moving-items.png", 150, 150, 130, 130);
+        break;
+    case CONTAINER_TYPE::CHEST:
+        setTexture("../../assets/moving-items.png", 300, 20, 130, 130);
+        break;
+    case CONTAINER_TYPE::LOOTBAG:
+        setTexture("../../assets/moving-items.png", 300, 150, 130, 130);
+        break;
+    }
+}
+
+CONTAINER_TYPE ItemContainer::getContainerType() const
+{
+    return containerType;
+}
+
+void ItemContainer::setItem(const int pos, Item item, int amount)
+{
+    inventory.getSlot(pos).setItem(item);
+    inventory.getSlot(pos).setAmount(amount);
+}
+
+void ItemContainer::clearItem(const int pos)
+{
+    inventory.getSlot(pos).setItem({});
+    inventory.getSlot(pos).setAmount(0);
+}
+
+void ItemContainer::clearAllItems()
+{
+    for (int i = 0; i < inventory.size; i++)
+    {
+        clearItem(i);
+    }
+}
+
+void ItemContainer::openInventory()
+{
+    InventoryManager::addOrSetInventory(&inventory, INVENTORY_TYPES::OTHER);
+}
+
+void ItemContainer::closeInventory()
+{
+    InventoryManager::removeInventory(INVENTORY_TYPES::OTHER);
+}
+
+bool ItemContainer::isEmpty() {
+    for (int i = 0; i < inventory.size; i++) {
+        if (inventory.getSlot(i).hasItem) {
+            return false;
+        }
+    }
+    return true;
+}

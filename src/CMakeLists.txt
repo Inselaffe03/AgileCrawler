@@ -6,7 +6,22 @@ set( ENTITY_SOURCE
         entities/movableEntities/Enemies/Enemy.cpp
         entities/movableEntities/Enemies/meleeEnemy.cpp
         entities/staticEntities/StaticEntity.cpp
-        entities/staticEntities/Experience.cpp
+        entities/staticEntities/Experience/Experience.cpp
+        entities/staticEntities/Experience/Experience.h
+        entities/staticEntities/NPC/neutralNPC.h
+        entities/staticEntities/NPC/neutralNPC.cpp
+        entities/staticEntities/NPC/experienceNPC.h
+        entities/staticEntities/NPC/experienceNPC.cpp
+        entities/staticEntities/NPC/itemNPC.h
+        entities/staticEntities/NPC/itemNPC.cpp
+        entities/movableEntities/Projectile/Projectile.cpp
+        entities/movableEntities/Projectile/Projectile.h
+        entities/staticEntities/Experience/FadingText.h
+        entities/staticEntities/Experience/FadingText.cpp
+        entities/movableEntities/Enemies/Weapon.h
+        entities/movableEntities/Enemies/Weapon.cpp
+        entities/staticEntities/ItemContainer.cpp
+        entities/staticEntities/ItemContainer.h
 )
 
 set ( STARTMENU_SOURCE
@@ -39,8 +54,6 @@ set( INVENTORY_SOURCE
 set ( ITEM_SOURCE
         Items/Item.cpp
         Items/Item.h
-        Items/ExampleItem.cpp
-        Items/ExampleItem.h
         entities/movableEntities/Projectile/Projectile.cpp
         entities/movableEntities/Projectile/Projectile.h
         Items/Effects.cpp
@@ -55,6 +68,13 @@ set ( ITEM_SOURCE
         Items/MeleeWeapon.h
 )
 
+set(Utilities_SOURCE
+        entityHandler.h
+        entityHandler.cpp
+        collisionHandler.cpp
+        collisionHandler.h
+)
+
 add_executable(agilecrawler main.cpp
         Constants.h
         ${STARTMENU_SOURCE}
@@ -62,6 +82,7 @@ add_executable(agilecrawler main.cpp
         ${ROOM_SOURCE}
         ${INVENTORY_SOURCE}
         ${ITEM_SOURCE}
+        ${Utilities_SOURCE}
 )
 
 target_link_libraries(agilecrawler PRIVATE sfml-graphics)

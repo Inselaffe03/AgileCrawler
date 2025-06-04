@@ -59,7 +59,8 @@ void Inventory::moveSlot(const Inventory& fromInventory, const int fromIndex, co
         { //Reset the old slot to empty
             targetSlot.setAmount(totalAmount);
             currentSlot.setAmount(0);
-            currentSlot.setItem(Item {});
+            Item item {};
+            currentSlot.setItem(item);
             return;
         }
         // If the stack limit is surpassed, split the items

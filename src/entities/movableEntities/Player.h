@@ -10,23 +10,40 @@
 
 #define PLAYER_SIZE 20
 
+namespace Entity
+{
+    class Player : public MovableEntity
+    {
+        int m_level { 0 };
+        int hp;
+        int hpMax;
+        int m_xpAmount;
+        std::map<std::string, int> m_traits {
+        { "Strength", 0 }, { "Dexterity", 0 }, { "Vigor", 0 }, { "Charisma", 0 }
+        };
 
-class Player : public MovableEntity {
-    int hp;
-    int hpMax;
-    int m_xpAmount;
-public:
-    Player(int _hp, int _hpMax, int _xp);
+    public:
+        Player(int _hp, int _hpMax, int _xp);
 
-    int getHp();
+        ~Player() = default;
 
-    void setHp(int _hp);
+        int getHp();
 
-    int getHpMax();
+        void setHp(int _hp);
 
-    void setHpMax(int _hpMax);
-    void addExp(int _exp);
-};
+        int getHpMax();
 
+        void setHpMax(int _hpMax);
+
+        void addExp(int _exp);
+
+        int getExp() const { return m_xpAmount; }
+
+        auto getTraits() const { return m_traits; }
+        int getLevel() const { return m_level; }
+
+        void increaseTraits(std::string trait);
+    };
+}
 
 #endif //FH_PROJEKT_PLAYER_H

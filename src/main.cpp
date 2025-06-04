@@ -245,7 +245,7 @@ int main() {
                 entityHandler::getInstance().createItemContainer(
                         CONTAINER_TYPE::CHEST, 10, 5,
                         {10, 10},
-                        {Item(15), Item(18), Item(26)},
+                        {Item(Items::AdvancedGreenStaff), Item(Items::Arrow), Item(Items::GreatAxe)},
                         {1, 2, 3}
                 );
 
@@ -255,7 +255,7 @@ int main() {
 
                 b2Vec2 enemyPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
                 //creating a melee enemy
-                entityHandler::getInstance().createEnemy(enemyPosition, {Item(15)}, {1});
+                entityHandler::getInstance().createEnemy(enemyPosition, {Item(Items::GreenStaff)}, {1});
 
                 b2Vec2 npcPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
                 entityHandler::getInstance().createExpNPC(npcPosition, "Achilles");
@@ -267,11 +267,11 @@ int main() {
                 bool inventoryVisible = false;
 
                 //Test Item for the inventory
-                playerInventory.getSlot(0).setItem(Item(15));
+                playerInventory.getSlot(0).setItem(Item(Items::BusterSword));
                 playerInventory.getSlot(0).setAmount(1);
-                playerInventory.getSlot(1).setItem(Item(18));
+                playerInventory.getSlot(1).setItem(Item(Items::RegenerationPotion));
                 playerInventory.getSlot(1).setAmount(2);
-                playerInventory.getSlot(2).setItem(Item(26));
+                playerInventory.getSlot(2).setItem(Item(Items::CrossbowBolt));
                 playerInventory.getSlot(2).setAmount(3);
 
                 sf::Vector2i mousePosition;

@@ -54,9 +54,10 @@ public:
     std::string name;
     int maxStackSize{64}; //Max stack size of the item
 
-    explicit Item(int _id);
     Item(Item const &_item);
     Item(Item &&_item) noexcept;
+
+    explicit Item(Items items);
 
     void setAttributesById(Items _id);
 

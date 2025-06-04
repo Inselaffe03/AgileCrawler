@@ -7,16 +7,35 @@ Item::Item(const Items _id) : id(_id)
 {
     setAttributesById(_id);
 }
-Item::Item(const Item &_item) : id(_item.id) {
+
+Item::Item(const Item& _item) : id(_item.id)
+{
     setAttributesById(_item.id);
 }
 
-Item::Item(Item &&_item)  noexcept : id(_item.id){
+Item::Item(Item&& _item) noexcept : id(_item.id)
+{
     setAttributesById(_item.id);
 }
 
 void Item::setAttributesById(const Items _id)
 {
+    //Resetting old item values to avoid wrong rendering / effect stacking
+    name = "";
+    texturePath = "";
+    textureTopPos = 0;
+    textureLeftPos = 0;
+    textureWidth = 0;
+    textureHeight = 0;
+    maxStackSize = 0;
+    m_effects.clear();
+    m_sprite = sf::Sprite();
+
+    if (_id == Items::None) //Empty Slots need anything else than being reset above
+    {
+        return;
+    }
+
     if (static_cast<int>(_id) <= 22) //Weapons
     {
         texturePath = "../../assets/items_sprite.png";
@@ -288,7 +307,8 @@ void Item::setAttributesById(const Items _id)
     m_sprite.setOrigin(m_sprite.getLocalBounds().width / 2.f, m_sprite.getLocalBounds().height / 2.f);
 }
 
-sf::Vector2f Item::getPosition() const {
+sf::Vector2f Item::getPosition() const
+{
     return m_sprite.getPosition();
 }
 
@@ -297,15 +317,19 @@ sf::Vector2f Item::getPosition() const {
 /// @param window current window to draw to
 /// @param posX x position relative to window. (relative to the centerpoint of the item)
 /// @param posY y position relative to window. (relative to the centerpoint of the item)
-void Item::render(sf::RenderWindow &window, const float posX, const float posY) {
+void Item::render(sf::RenderWindow& window, const float posX, const float posY)
+{
     m_sprite.setPosition(posX, posY);
     window.draw(m_sprite);
 }
 
-std::string Item::getDisplayEffects() const {
+std::string Item::getDisplayEffects() const
+{
     std::string displayEffects;
-    for (const auto &effect: m_effects) {
-        switch (effect.m_effectType) {
+    for (const auto& effect: m_effects)
+    {
+        switch (effect.m_effectType)
+        {
             case effectType::THORNS:
                 displayEffects += "Thorns: " + std::to_string(effect.m_amount) + "%\n";
                 break;
@@ -335,23 +359,25 @@ std::string Item::getDisplayEffects() const {
                 break;
             default:
                 std::cerr << "Effect Type not in Display Function: " << static_cast<int>(effect.m_effectType) <<
-                          std::endl;
+                        std::endl;
                 break;
         }
     }
     return displayEffects;
 }
 
-Item &Item::operator=(Item const &_item) {
+Item& Item::operator=(Item const& _item)
+{
     this->id = _item.id;
     this->setAttributesById(this->id);
     return *this;
 }
 
-Item &Item::operator=(Item &&_item)  noexcept {
-    if (this == &_item) return *this;
+Item& Item::operator=(Item&& _item) noexcept
+{
+    if (this == &_item)
+        return *this;
     this->id = _item.id;
     this->setAttributesById(this->id);
     return *this;
 }
-

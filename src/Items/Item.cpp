@@ -10,11 +10,11 @@ Item::Item(const Items _id) : id(_id)
 
 void Item::setAttributesById(const Items _id)
 {
-    if (static_cast<int>(_id) <= 23) //Weapons
+    if (static_cast<int>(_id) <= 22) //Weapons
     {
         texturePath = "../../assets/items_sprite.png";
     }
-    else if (static_cast<int>(_id) <= 27) //Potions
+    else if (static_cast<int>(_id) <= 26) //Potions
     {
         texturePath = "../../assets/potions_sprite.png";
     }

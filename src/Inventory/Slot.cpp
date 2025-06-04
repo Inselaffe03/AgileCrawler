@@ -61,12 +61,16 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
 {
     if (hasItem)
     {
+        static sf::Clock hoverClock;
+        static const Slot *lastHoveredSlot { nullptr };
+
+        const sf::Vector2i mousePos = sf::Mouse::getPosition(window);
+
         if (!isDragging)
         {
             item.render(window, x + SlotSize / 2, y + SlotSize / 2);
         }
-        // Drag-and-Drop-Logic
-        const sf::Vector2i mousePos = sf::Mouse::getPosition(window);
+
         if (inventorySlot.getGlobalBounds().contains(static_cast<float>(mousePos.x), static_cast<float>(mousePos.y)))
         {
             if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left)
@@ -82,10 +86,6 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
             }
             else
             {
-                // Hover-Effect after one second of hovering over the item
-                static sf::Clock hoverClock;
-                static const Slot *lastHoveredSlot { nullptr };
-
                 if (lastHoveredSlot != this)
                 {
                     hoverClock.restart();
@@ -94,9 +94,9 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
 
                 if (hoverClock.getElapsedTime().asSeconds() > 1.0f)
                 {
-                    //Drawing Item Info
-                    std::string itemInfo = item.name + "\n" +item.getDisplayEffects() + "Amount: " + std::to_string(amount);
-                    // Calculating the size of the background rectangle by counting the lines
+                    //Hover Effect to display item information
+                    std::string itemInfo = item.name + "\n" + item.getDisplayEffects() + "Amount: " + std::to_string(
+                                               amount);
                     std::istringstream iss(itemInfo);
                     std::string line;
                     int lineCounter = 0;
@@ -105,7 +105,8 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
                     label.setFont(font);
                     label.setCharacterSize(16);
                     label.setFillColor(sf::Color::Black);
-                    while (std::getline(iss, line)) {
+                    while (std::getline(iss, line))
+                    {
                         label.setString(line);
                         if (float lineWidth = label.getLocalBounds().width; lineWidth > maxLineWidth)
                             maxLineWidth = lineWidth;
@@ -128,20 +129,28 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
                     iss.clear();
                     iss.seekg(0);
                     int currentLineHeight = 0;
-                    while (std::getline(iss, line)) {
+                    while (std::getline(iss, line))
+                    {
                         label.setString(line);
-                        label.setPosition(x + horizontalPadding / 2, y - hoverHeight + verticalPadding / 2 + currentLineHeight);
+                        label.setPosition(x + horizontalPadding / 2,
+                                          y - hoverHeight + verticalPadding / 2 + currentLineHeight);
                         window.draw(label);
                         currentLineHeight += lineHeight;
                     }
                 }
             }
         }
+        else
+        {
+            if (lastHoveredSlot == this)
+            {
+                lastHoveredSlot = nullptr;
+            }
+        }
 
         if (isDragging)
         {
-            item.render(window, static_cast<float>(mousePos.x),
-                        static_cast<float>(mousePos.y));
+            item.render(window, static_cast<float>(mousePos.x), static_cast<float>(mousePos.y));
         }
         else
         {
@@ -154,7 +163,6 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
             {
                 const int startSlot = inventory.getSlotIndex(*this);
                 auto allInventories = InventoryManager::getAllInventories();
-                //Iterating over all open inventories to find the one the target Slot belongs to
                 for (const auto& [type, inv]: allInventories)
                 {
                     for (int i = 0; i < inv->size; ++i)
@@ -168,6 +176,7 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
                         }
                     }
                 }
+                isDragging = false; //Reset the dragging state properly
             }
         }
     }

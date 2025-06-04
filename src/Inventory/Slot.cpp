@@ -99,8 +99,18 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
                 if (hoverClock.getElapsedTime().asSeconds() > 1.0f)
                 {
                     //Hover Effect to display item information
-                    std::string itemInfo = item.name + "\n" + item.getDisplayEffects() + "Amount: " + std::to_string(
-                                               amount);
+                    //Display details based on the item type
+                    std::string itemInfo {item.name};
+                    // if (item.id != Items::CrossbowBolt) //Change to item type ammunition once that's done...
+                    // {
+                    //     itemInfo += "\n" + item.getAdditionalDisplayInfo();
+                    //     std::cout << item.getAdditionalDisplayInfo() << std::endl;
+                    // }
+                    if (item.maxStackSize > 1)
+                    {
+                        itemInfo += "\nAmount: " + std::to_string(amount);
+                    }
+                    itemInfo += "\n" + item.getDisplayEffects();
                     std::istringstream iss(itemInfo);
                     std::string line;
                     int lineCounter = 0;

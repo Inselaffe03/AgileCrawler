@@ -44,18 +44,21 @@ class Item
 protected:
     // texture stuff
     std::string texturePath;
-    int textureTopPos{}, textureLeftPos{}, textureWidth{}, textureHeight{};
+    int textureTopPos {}, textureLeftPos {}, textureWidth {}, textureHeight {};
     sf::Texture m_texture;
     sf::Sprite m_sprite;
     std::vector<Effects> m_effects;
 
 public:
+    virtual ~Item() = default;
+
     Items id { Items::None }; //Enum ID of the item
     std::string name;
-    int maxStackSize{64}; //Max stack size of the item
+    int maxStackSize { 64 }; //Max stack size of the item
 
-    Item(Item const &_item);
-    Item(Item &&_item) noexcept;
+    Item(Item const& _item);
+
+    Item(Item&& _item) noexcept;
 
     explicit Item(Items items);
 
@@ -65,13 +68,15 @@ public:
 
     sf::Vector2f getPosition() const;
 
-    void render(sf::RenderWindow &window, float posX, float posY);
+    void render(sf::RenderWindow& window, float posX, float posY);
 
     std::string getDisplayEffects() const;
 
-    Item &operator=(Item const &_item);
-    Item &operator=(Item &&_item) noexcept;
+    virtual std::string getAdditionalDisplayInfo(); //Displaying additional info such as damage, range, duration
 
+    Item& operator=(Item const& _item);
+
+    Item& operator=(Item&& _item) noexcept;
 };
 
 #endif

@@ -331,31 +331,31 @@ std::string Item::getDisplayEffects() const
         switch (effect.m_effectType)
         {
             case effectType::THORNS:
-                displayEffects += "Thorns: " + std::to_string(effect.m_amount) + "%\n";
+                displayEffects += "Thorns: +" + std::to_string(effect.m_amount) + "%\n";
                 break;
             case effectType::POISON:
-                displayEffects += "Poison: " + std::to_string(effect.m_amount) + "\n";
+                displayEffects += "Poison: -" + std::to_string(effect.m_amount) + "HP / Sec\n";
                 break;
             case effectType::RESISTANCE:
-                displayEffects += "Resistance: " + std::to_string(effect.m_amount) + "%\n";
+                displayEffects += "Resistance: +" + std::to_string(effect.m_amount) + "%\n";
                 break;
             case effectType::LUCK:
-                displayEffects += "Luck: " + std::to_string(effect.m_amount) + "%\n";
+                displayEffects += "Luck: +" + std::to_string(effect.m_amount) + "%\n";
                 break;
             case effectType::REGENERATION:
-                displayEffects += "Regeneration: " + std::to_string(effect.m_amount) + "\n";
+                displayEffects += "Regeneration: +" + std::to_string(effect.m_amount) + "HP / Sec\n";
                 break;
             case effectType::INSTANT_HEAL:
-                displayEffects += "Instant Heal: " + std::to_string(effect.m_amount) + "\n";
+                displayEffects += "Instant Heal: +" + std::to_string(effect.m_amount) + "\n";
                 break;
             case effectType::EXTRA_DAMAGE:
-                displayEffects += "Extra Damage: " + std::to_string(effect.m_amount) + "%\n";
+                displayEffects += "Extra Damage: +" + std::to_string(effect.m_amount) + "%\n";
                 break;
             case effectType::MANA_REGENERATION:
-                displayEffects += "Mana Regeneration: " + std::to_string(effect.m_amount) + "\n";
+                displayEffects += "Mana Regeneration: +" + std::to_string(effect.m_amount) + "HP / Sec\n";
                 break;
             case effectType::LIFE_STEAL:
-                displayEffects += "Life Steal: " + std::to_string(effect.m_amount) + "%\n";
+                displayEffects += "Life Steal: +" + std::to_string(effect.m_amount) + "%\n";
                 break;
             default:
                 std::cerr << "Effect Type not in Display Function: " << static_cast<int>(effect.m_effectType) <<
@@ -365,6 +365,12 @@ std::string Item::getDisplayEffects() const
     }
     return displayEffects;
 }
+
+std::string Item::getAdditionalDisplayInfo()
+{
+    return ""; //For some items, no additional info is needed
+}
+
 
 Item& Item::operator=(Item const& _item)
 {

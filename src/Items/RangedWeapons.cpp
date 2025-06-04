@@ -5,3 +5,9 @@ RangedWeapons::RangedWeapons(const Items _id, const int damage, const float velo
     velocity(velocity)
 {
 };
+
+std::string RangedWeapons::getAdditionalDisplayInfo()
+{
+    return "Damage: " + std::to_string(getDamage()) + "\n" + "Projectile Velocity: " +
+           std::to_string(velocity); // Display damage and projectile velocity
+}

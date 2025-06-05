@@ -279,17 +279,7 @@ int main()
 
                 //creating an Inventory
                 Inventory hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
-
-                PlayerInventory playerInventory(10, 5, INVENTORY_TYPES::PLAYER_INVENTORY);
                 bool inventoryVisible = false;
-
-                //Test Item for the inventory
-                playerInventory.getSlot(0).setItem(Item(Items::BusterSword));
-                playerInventory.getSlot(0).setAmount(1);
-                playerInventory.getSlot(1).setItem(Item(Items::RegenerationPotion));
-                playerInventory.getSlot(1).setAmount(2);
-                playerInventory.getSlot(2).setItem(Item(Items::CrossbowBolt));
-                playerInventory.getSlot(2).setAmount(3);
 
                 bool m_GamePaused { false };
 

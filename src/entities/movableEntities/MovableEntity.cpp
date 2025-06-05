@@ -134,3 +134,11 @@ std::ostream& operator<<(std::ostream& os, const MovableEntity& d)
             " }";
     return os;
 }
+
+void MovableEntity::setPosition(b2Vec2 _position) {
+    b2Body_SetTransform(m_bodyId, _position, getRotation());
+}
+
+void MovableEntity::setPosition(float x, float y) {
+    b2Body_SetTransform(m_bodyId, {x, y}, getRotation());
+}

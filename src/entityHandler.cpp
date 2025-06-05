@@ -325,3 +325,11 @@ std::vector<std::unique_ptr<Entity::neutralNPC> >& entityHandler::getNPCs()
 {
     return npcs;
 }
+
+void entityHandler::setPlayerPosition(b2Vec2 _position) {
+    player->setPosition(_position);
+}
+
+void entityHandler::setPlayerPosition(float x, float y) {
+    player->setPosition({x, y});
+}

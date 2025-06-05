@@ -5,10 +5,18 @@
 using namespace Entity;
 
 Player::Player(int _hp, int _hpMax, int _xp) : MovableEntity("../../assets/Char_Barb_Sprite.png", 0, 0, 128, 128, 1.5f),
-                                               hp(_hp), hpMax(_hpMax), m_xpAmount(_xp)
+                                               hp(_hp), hpMax(_hpMax), m_xpAmount(_xp), inventory(10, 5, INVENTORY_TYPES::PLAYER_INVENTORY)
 {
     heartTexture.loadFromFile("../../assets/heart.png");
     font.loadFromFile("../../assets/fonts/arial.ttf");
+
+    // TODO switch to not default items in inventory
+    inventory.getSlot(0).setItem(Item(Items::BusterSword));
+    inventory.getSlot(0).setAmount(1);
+    inventory.getSlot(1).setItem(Item(Items::RegenerationPotion));
+    inventory.getSlot(1).setAmount(2);
+    inventory.getSlot(2).setItem(Item(Items::CrossbowBolt));
+    inventory.getSlot(2).setAmount(3);
 }
 
 void Player::damage(const int damage)

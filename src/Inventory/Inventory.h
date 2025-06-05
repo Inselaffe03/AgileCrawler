@@ -3,6 +3,8 @@
 #include <vector>
 #include <SFML/Graphics/RenderWindow.hpp>
 #include "../Inventory/Slot.h"
+#include "../Items/Item.h"
+#include <random>
 
 class Slot; // TODO Wieso muss man das hier angeben obwohls importiert ist?
 
@@ -24,10 +26,58 @@ protected:
     std::vector<Slot> slots;
     int slotSize { 50 };
 
+    static std::vector<Item> items;
+
     void adjustInventoryPosition(int windowHeight, int windowWidth, float& xOffset, float& yOffset, int& leftPos,
                                  int& topPos) const;
 
 public:
+
+    static std::vector<Item> fillChest(int itemAmount)
+    {
+        std::random_device rd;
+        std::mt19937 gen(rd());
+        std::uniform_int_distribution<> distr(1, 26);
+
+        for (int i {0}; i < itemAmount; i++)
+        {
+            items.emplace_back(distr(gen));
+        }
+
+        return items;
+    }
+
+    static std::vector<int> itemsAmount()
+    {
+        std::vector<int> amount;
+        std::random_device rd;
+        std::mt19937 gen(rd());
+
+        for (const auto& item : items)
+        {
+            if (item.type == "Potion")
+            {
+                std::uniform_int_distribution<> distr(1, 5);
+                amount.emplace_back(distr(gen));
+            }
+            else if (item.type == "Ammo")
+            {
+                std::uniform_int_distribution<> distr(5, 30);
+                amount.emplace_back(distr(gen));
+            }
+            else if (item.type == "Weapon" || item.type == "Shield")
+            {
+                amount.emplace_back(1);
+            }
+            else
+            {
+                std::cerr << "Item type is invalid" << std::endl;
+            }
+        }
+
+        return amount;
+    }
+
     const int size;
 
     Inventory() = delete;

@@ -21,6 +21,7 @@ public:
     int id{0}; //ID of the item
     std::string name;
     int maxStackSize{64}; //Max stack size of the item
+    std::string type;
 
     explicit Item(int _id);
     Item(Item const &_item);

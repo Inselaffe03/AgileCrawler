@@ -4,7 +4,7 @@
 
 #ifndef LEVEL_H
 #define LEVEL_H
-
+#include <vector>
 
 
 class Level {
@@ -13,6 +13,10 @@ public:
     int maxRoomNumber;
     int X;
     int Y;
+    bool blockWest;
+    bool blockEast;
+    bool blockNorth;
+    bool blockSouth;
     Level *west;
     Level *east;
     Level *north;
@@ -35,6 +39,13 @@ public:
 
     int getMapX();
     int getMapY();
+
+    void blockadeNorth(bool block);
+    void blockadeEast(bool block);
+    void blockadeSouth(bool block);
+    void blockadeWest(bool block);
+
+    void euclidifier(std::vector<Level> level);
 };
 
 

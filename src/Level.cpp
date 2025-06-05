@@ -5,6 +5,7 @@
 #include "Level.h"
 
 #include <cstdlib>
+#include <vector>
 
 Level::Level(int maxRoomNumber)
 {
@@ -12,6 +13,10 @@ Level::Level(int maxRoomNumber)
     this->roomNumber = std::rand() % maxRoomNumber;
     this->X = 0;
     this->Y = 0;
+    this->blockNorth = false;
+    this->blockSouth = false;
+    this->blockEast = false;
+    this->blockWest = false;
     this->north = nullptr;
     this->south = nullptr;
     this->east = nullptr;
@@ -24,6 +29,10 @@ Level::Level(int maxRoomNumber, int roomNumber)
     this->roomNumber = roomNumber;
     this->X = 0;
     this->Y = 0;
+    this->blockNorth = false;
+    this->blockSouth = false;
+    this->blockEast = false;
+    this->blockWest = false;
     this->north = nullptr;
     this->south = nullptr;
     this->east = nullptr;
@@ -153,4 +162,75 @@ int Level::getMapX()
 int Level::getMapY()
 {
     return this->Y;
+}
+
+void Level::blockadeEast(bool block)
+{
+    this->blockEast = block;
+}
+
+void Level::blockadeNorth(bool block)
+{
+    this->blockNorth = block;
+}
+
+void Level::blockadeSouth(bool block)
+{
+    this->blockSouth = block;
+}
+
+void Level::blockadeWest(bool block)
+{
+    this->blockWest = block;
+}
+
+void Level::euclidifier(std::vector<Level> level)
+{
+    for (int i = 0; i < level.size(); i++)
+    {
+        if (level[i].getMapX()-this->X == 0 and level[i].getMapY()-this->Y == 1)
+        {
+            this->setNorth(&level[i]);
+
+            if (this->blockNorth or level[i].blockNorth)
+            {
+                this->blockadeNorth(true);
+                level[i].blockadeNorth(true);
+            }
+        }
+
+        if (level[i].getMapX()-this->X == 0 and level[i].getMapY()-this->Y == -1)
+        {
+            this->setSouth(&level[i]);
+
+            if (this->blockSouth or level[i].blockSouth)
+            {
+                this->blockadeSouth(true);
+                level[i].blockadeSouth(true);
+            }
+        }
+
+        if (level[i].getMapX()-this->X == 1 and level[i].getMapY()-this->Y == 0)
+        {
+            this->setEast(&level[i]);
+
+            if (this->blockEast or level[i].blockEast)
+            {
+                this->blockadeEast(true);
+                level[i].blockadeEast(true);
+            }
+        }
+
+        if (level[i].getMapX()-this->X == -1 and level[i].getMapY()-this->Y == 0)
+        {
+            this->setWest(&level[i]);
+
+            if (this->blockWest or level[i].blockWest)
+            {
+                this->blockadeWest(true);
+                level[i].blockadeWest(true);
+            }
+        }
+
+    }
 }

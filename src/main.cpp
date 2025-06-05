@@ -49,6 +49,8 @@ enum class AppState
     Menu, Settings, Credits, Game, Exit, GameLoop
 };
 
+
+
 /**
  * @brief Entry point of the AgileCrawler application.
  * @return Exit status code (0 for success).
@@ -133,16 +135,58 @@ int main()
 
                     ImGui::SFML::Update(m_Window, m_CreditsClock.restart());
 
+                    constexpr float c_padding = 300.0f;
+                    const sf::Vector2u c_winSize = m_Window.getSize();
+
+                    ImGui::SetNextWindowPos(ImVec2(2*c_padding, c_padding), ImGuiCond_Always);
+                    ImGui::SetNextWindowSize(
+                        ImVec2(c_winSize.x - 4*c_padding, c_winSize.y - 2 * c_padding),
+                        ImGuiCond_Always
+                    );
+
+
                     // Render Credits UI
                     ImGui::Begin("Credits",
                                  nullptr,
                                  ImGuiWindowFlags_NoTitleBar |
                                  ImGuiWindowFlags_NoResize |
-                                 ImGuiWindowFlags_AlwaysAutoResize);
+                                 ImGuiWindowFlags_AlwaysAutoResize |
+                                 ImGuiWindowFlags_NoMove
+                                 );
+                    ImGui::TextColored(ImVec4(1.0f, 0.0f, 1.0f, 1.0f),"Agile Crawler");
+
+                    ImGui::Spacing();
+                    ImGui::Separator();
+                    ImGui::Spacing();
+
+                    ImGui::Text("Product Owner - Mark Triloff");
+                    ImGui::Text("Scrum Master - Jason Buche");
+                    ImGui::Text("Dev - Max Bergmann");
+                    ImGui::Text("Dev - Christian Hohner");
+                    ImGui::Text("Dev - Patrik Kallaba");
+                    ImGui::Text("Dev - Malte Kiehn");
+                    ImGui::Text("Dev - Lukas Lensinger");
+                    ImGui::Text("Dev - Justus Sager");
+                    ImGui::Text("Dev - Lukas Schlicher");
+                    ImGui::Text("Dev - Michael Jerome Titze");
+
+                    ImGui::Spacing();
+                    ImGui::Separator();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Text("                      ");
+                    ImGui::SameLine();
                     if (ImGui::Button("<< Back"))
                         b_Back = true;
+                    ImGui::SameLine();
+                    ImGui::Text("                      ");
                     ImGui::End();
-
                     m_Window.clear();
                     ImGui::SFML::Render(m_Window);
                     m_Window.display();

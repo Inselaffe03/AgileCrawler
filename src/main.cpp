@@ -174,7 +174,7 @@ int main()
                 std::vector<Room> room_list = readRoomData("../../assets/rooms/roomlist.txt", m_WorldId);
 
                 //Choosing the current room
-                Room* currentRoom{&room};
+                Room* currentRoom{&room_list[0]};
                 currentRoom->setIsRoomCleared(true);
 
                 // Calculate physics scaling

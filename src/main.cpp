@@ -201,6 +201,19 @@ int main()
                 std::vector<Level> currentRoom {tempRoom};
                 Level* level_index {&currentRoom[0]};
                 int room_index {currentRoom[0].getRoom()};
+                currentRoom.push_back(tempRoom);
+                currentRoom.push_back(tempRoom);
+                currentRoom.push_back(tempRoom);
+                currentRoom[0].setNorth(&currentRoom[1]);
+                currentRoom[1].setNorth(&currentRoom[2]);
+                currentRoom[1].setEast(&currentRoom[3]);
+                currentRoom[0].blockadeSouth(true);
+                currentRoom[0].blockadeWest(true);
+                currentRoom[1].blockadeWest(true);
+                currentRoom[2].blockadeWest(true);
+                currentRoom[2].blockadeNorth(true);
+                currentRoom[3].blockadeEast(true);
+
 
                 // Calculate physics scaling
                 const float m_WidthBox2D = WINDOW_WIDTH / PPM;
@@ -367,6 +380,63 @@ int main()
                         room_list[room_index].setIsRoomLoaded(true);
                     }
 
+                    if (ImGui::Button("Go East"))
+                    {
+                        if (room_list[room_index].getIsRoomLoaded() and !level_index->blockEast)
+                        {
+                            room_index = level_index->getRoom();
+                            room_list[room_index].unload();
+                            room_list[room_index].setIsRoomLoaded(false);
+                            if (level_index->getEast() == nullptr)
+                            {
+                                tempRoom = Level(room_list.size());
+                                currentRoom.push_back(tempRoom);
+                                level_index->setEast(&currentRoom.back());
+                            }
+
+                            level_index = level_index->getEast();
+                            level_index->euclidifier(currentRoom);
+                            room_index = level_index->getRoom();
+                            std::cout << "Room: " << level_index->getRoom() << " X: " << level_index->getMapX() << ", Y: " << level_index->getMapY() << std::endl;
+
+                        }
+                        else
+                        {
+                            std::cout << "No Permission to Enter" << std::endl;
+                        }
+
+                        room_list[room_index].load();
+                        room_list[room_index].setIsRoomLoaded(true);
+                    }
+                    ImGui::SameLine();
+                    if (ImGui::Button("Go West"))
+                    {
+                        if (room_list[room_index].getIsRoomLoaded() and !level_index->blockWest)
+                        {
+                            room_index = level_index->getRoom();
+                            room_list[room_index].unload();
+                            room_list[room_index].setIsRoomLoaded(false);
+                            if (level_index->getWest() == nullptr)
+                            {
+                                tempRoom = Level(room_list.size());
+                                currentRoom.push_back(tempRoom);
+                                level_index->setWest(&currentRoom.back());
+                            }
+
+                            level_index = level_index->getWest();
+                            level_index->euclidifier(currentRoom);
+                            room_index = level_index->getRoom();
+                            std::cout << "Room: " << level_index->getRoom() << " X: " << level_index->getMapX() << ", Y: " << level_index->getMapY() << std::endl;
+                        }
+                        else
+                        {
+                            std::cout << "No Permission to Enter" << std::endl;
+                        }
+
+                        room_list[room_index].load();
+                        room_list[room_index].setIsRoomLoaded(true);
+                    }
+
                     if (ImGui::Button("Go South"))
                     {
                         if (room_list[room_index].getIsRoomLoaded() and !level_index->blockSouth)
@@ -394,7 +464,6 @@ int main()
                         room_list[room_index].load();
                         room_list[room_index].setIsRoomLoaded(true);
                     }
-
 
                     // Display enemy health
                     ImGui::Text("Enemy Health: %d/%d", meleeEnemy.getCurrentHp(), meleeEnemy.getMaxHp());

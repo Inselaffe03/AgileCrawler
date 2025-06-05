@@ -168,8 +168,7 @@ int main()
 
                 //Choosing the current room
                 Room* currentRoom{&room};
-                currentRoom->setIsRoomLoaded(true);
-                currentRoom->load();
+                currentRoom->setIsRoomCleared(true);
 
                 // Calculate physics scaling
                 const float m_WidthBox2D = WINDOW_WIDTH / PPM;
@@ -359,6 +358,23 @@ int main()
                     };
                     float rotation = atan2(relativePos.y, relativePos.x);
                     player.setRotation(b2MakeRot(rotation - PI / 2));
+
+                   if (currentRoom->getIsRoomLoaded() && currentRoom->getIsRoomCleared() && player.bm_isSpawned && !B2_IS_NULL(player.m_bodyId)) {
+                       sf::FloatRect playerBounds = player.m_sprite.getGlobalBounds();
+
+                       for (auto& pos : currentRoom->door_positions) {
+                           sf::FloatRect doorBounds(pos.x, pos.y, TILE_SIZE, TILE_SIZE); // adjust if your doors are a different size
+
+                           if (playerBounds.intersects(doorBounds)) {
+                               currentRoom->unload();
+                               player.Despawn();
+                               currentRoom = &room_list[0];
+                               currentRoom->load();
+                               player.Spawn(m_WorldId, currentRoom->player_spawn);
+                               break;
+                           }
+                       }
+                    }
 
                     if (meleeEnemy.getCurrentHp() > 0)
                     {

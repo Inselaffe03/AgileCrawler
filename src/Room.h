@@ -43,6 +43,7 @@ public:
     std::vector<b2Vec2> trader_spawns;
     std::vector<b2Vec2> trainer_spawns;
     b2Vec2 player_spawn;
+    std::vector<b2Vec2> door_positions;
     Room(b2WorldId myWorldId);
     Room(b2WorldId myWorldId, int layout[ROOM_HEIGHT][ROOM_WIDTH]);
     Room(const Room& copy);

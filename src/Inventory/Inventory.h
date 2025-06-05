@@ -44,7 +44,7 @@ public:
 
     Slot& getSlot(int index);
 
-    Slot& getEmptySlot();
+    Slot* getEmptySlot();
 
     //Static to allow different inventories to move items between each other
     static void moveSlot(const Inventory& fromInventory, int fromIndex, const Inventory& toInventory, int toIndex);

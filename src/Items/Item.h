@@ -8,6 +8,16 @@
 #include "SFML/Graphics/Sprite.hpp"
 #include "SFML/Graphics/Texture.hpp"
 
+enum ITEM_TYPE
+{
+    MELEEWEAPON,
+    RANGEDWEAPON,
+    SHIELD,
+    AMMO,
+    POTION,
+};
+
+
 
 enum class Items
 {
@@ -40,8 +50,7 @@ enum class Items
     LuckPotion,
 };
 
-class Item
-{
+class Item {
 protected:
     // texture stuff
     std::string texturePath;
@@ -50,13 +59,17 @@ protected:
     sf::Sprite m_sprite;
     std::vector<Effects> m_effects;
 
+
+
 public:
+
+    ITEM_TYPE type;
+
     virtual ~Item() = default;
 
     Items id { Items::None }; //Enum ID of the item
     std::string name;
     int maxStackSize { 64 }; //Max stack size of the item
-    std::string type;
 
     Item(Item const& _item);
 

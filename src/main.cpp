@@ -235,9 +235,7 @@ int main() {
                 // create a chestsa
                 entityHandler::getInstance().createItemContainer(
                         CONTAINER_TYPE::CHEST, 10, 5,
-                        {10, 10},
-                        {Item(Items::AdvancedGreenStaff), Item(Items::Arrow), Item(Items::GreatAxe)},
-                        {1, 2, 3}
+                        {10, 10}
                 );
 
                 //creating a MovingItem a la manzke

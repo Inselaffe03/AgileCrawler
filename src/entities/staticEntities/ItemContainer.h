@@ -9,6 +9,7 @@
 #include "../../Inventory/Inventory.h"
 #include "../../Inventory/InventoryManager.h"
 #include <utility>
+#include <math.h>
 
 namespace Entity
 {
@@ -36,6 +37,8 @@ namespace Entity
         /// \param item
         /// \param amount
         void setItem(int pos, Item item, int amount);
+
+        void setRandomItems(int amount);
 
         /// removes the item at the position
         /// \param pos

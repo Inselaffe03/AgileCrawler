@@ -28,17 +28,10 @@ protected:
     std::vector<Slot> slots;
     int slotSize { 50 };
 
-
-
     void adjustInventoryPosition(int windowHeight, int windowWidth, float& xOffset, float& yOffset, int& leftPos,
                                  int& topPos) const;
 
 public:
-    static std::vector<Item> items;
-
-    static std::vector<Item> fillChest(int itemAmount);
-
-    static std::vector<int> itemsAmount();
 
     const int size;
 

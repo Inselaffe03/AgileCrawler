@@ -19,7 +19,7 @@ namespace Entity
         Enemy() = delete;
 
         Enemy(int damage, int experience, int maxHp, int currentHp, float attackRange,
-              float movementSpeed): MovableEntity("../../assets/Char_Barb_Sprite.png", 0, 0, 128, 128, 1.5f),
+              float movementSpeed): MovableEntity("../../assets/Skeleton_Enemy.png", 0, 0, 128, 128, 1.5f),
                                     m_damage { damage }, m_experience { experience },
                                     m_maxHp { maxHp }, m_currentHp { currentHp }, m_attackRange { attackRange },
                                     m_movementSpeed { movementSpeed }

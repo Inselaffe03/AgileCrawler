@@ -43,8 +43,10 @@ using namespace Entity;
 
 /// Application states for main loop
 enum class AppState {
-    Menu, Settings, Credits, Game, Exit
+    Menu, Settings, Credits, Game, Exit , GameLoop
 };
+
+
 
 /**
  * @brief Entry point of the AgileCrawler application.
@@ -77,8 +79,10 @@ int main() {
                 // Map choices to states
                 // 0=NewGame,1=LoadGame -> Game
                 // 2=Settings -> Settings, 3=Credits -> Credits, else Exit
-                if (m_Choice == 0 || m_Choice == 1)
+                if (m_Choice == 0 )
                     m_State = AppState::Game;
+                else if (m_Choice ==1)
+                    m_State = AppState::Game; // Load game logic can be added later)
                 else if (m_Choice == 2)
                     m_State = AppState::Settings;
                 else if (m_Choice == 3)
@@ -136,6 +140,10 @@ int main() {
                 if (m_State != AppState::Exit)
                     m_State = AppState::Menu;
                 break;
+            }
+
+            case AppState::GameLoop: {
+
             }
 
             case AppState::Game: {
@@ -237,7 +245,7 @@ int main() {
                 entityHandler::getInstance().createItemContainer(
                         CONTAINER_TYPE::CHEST, 10, 5,
                         {10, 10},
-                        {Item(15), Item(18), Item(26)},
+                        {Item(Items::AdvancedGreenStaff), Item(Items::Arrow), Item(Items::GreatAxe)},
                         {1, 2, 3}
                 );
 
@@ -247,7 +255,7 @@ int main() {
 
                 b2Vec2 enemyPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
                 //creating a melee enemy
-                entityHandler::getInstance().createEnemy(enemyPosition, {Item(15)}, {1});
+                entityHandler::getInstance().createEnemy(enemyPosition, {Item(Items::GreenStaff)}, {1});
 
                 b2Vec2 npcPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
                 entityHandler::getInstance().createExpNPC(npcPosition, "Achilles");
@@ -259,11 +267,11 @@ int main() {
                 bool inventoryVisible = false;
 
                 //Test Item for the inventory
-                playerInventory.getSlot(0).setItem(Item(15));
+                playerInventory.getSlot(0).setItem(Item(Items::BusterSword));
                 playerInventory.getSlot(0).setAmount(1);
-                playerInventory.getSlot(1).setItem(Item(18));
+                playerInventory.getSlot(1).setItem(Item(Items::RegenerationPotion));
                 playerInventory.getSlot(1).setAmount(2);
-                playerInventory.getSlot(2).setItem(Item(26));
+                playerInventory.getSlot(2).setItem(Item(Items::CrossbowBolt));
                 playerInventory.getSlot(2).setAmount(3);
 
                 sf::Vector2i mousePosition;
@@ -365,9 +373,38 @@ int main() {
 
                     InputHandler::Instance()->update();
 
+                    // =======================Test Code=======================
+
+
+                    // Lade die Schriftart
+                    sf::Font font;
+                    if (!font.loadFromFile("../../assets/fonts/arial.ttf"))
+                    {
+                        std::cerr << "Fehler beim Laden der Schriftart!" << std::endl;
+                        return -1;
+                    }
+
+                    // Erstelle das Text-Objekt für die XP-Anzeige
+                    sf::Text xpText;
+                    xpText.setFont(font);
+                    xpText.setCharacterSize(24); // Textgröße
+                    xpText.setFillColor(sf::Color::White); // Textfarbe
+                    xpText.setPosition(10.f, 10.f); // Position in der oberen linken Ecke
+
+                    // Beispiel-XP des Spielers (normalerweise kommt dies aus der Player-Klasse)
+                    int playerXP = entityHandler::getInstance().getPlayer()->getExp();
+
+                    // Im Spiel-Loop, direkt nach m_Window.clear():
+                    xpText.setString("XP: " + std::to_string(playerXP));
+
+
+                    //========================================================
+
                     // render loop
                     m_Window.setView(m_Window.getDefaultView());
                     m_Window.clear();
+
+                    m_Window.draw(xpText);
                     if (currentRoom.getIsRoomLoaded()) {
                         //Render the room with the offset to center it on screen
                         currentRoom.render(m_Window, offsetX, offsetY);

@@ -187,3 +187,12 @@ int Inventory::getSlotIndex(const Slot& slot) const
     }
     return -1; // Slot not found
 }
+
+Slot *Inventory::getEmptySlot() {
+    for (auto &slot : slots) {
+        if (!slot.hasItem) {
+            return &slot;
+        }
+    }
+    return nullptr;
+}

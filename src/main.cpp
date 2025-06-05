@@ -125,9 +125,9 @@ int main() {
                     constexpr float c_padding = 300.0f;
                     const sf::Vector2u c_winSize = m_Window.getSize();
 
-                    ImGui::SetNextWindowPos(ImVec2(c_padding, c_padding), ImGuiCond_Always);
+                    ImGui::SetNextWindowPos(ImVec2(2*c_padding, c_padding), ImGuiCond_Always);
                     ImGui::SetNextWindowSize(
-                        ImVec2(c_winSize.x - 2 * c_padding, c_winSize.y - 2 * c_padding),
+                        ImVec2(c_winSize.x - 4*c_padding, c_winSize.y - 2 * c_padding),
                         ImGuiCond_Always
                     );
 
@@ -157,8 +157,22 @@ int main() {
                     ImGui::Text("Dev - Lukas Schlicher");
                     ImGui::Text("Dev - Michael Jerome Titze");
 
+                    ImGui::Spacing();
+                    ImGui::Separator();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Text("                      ");
+                    ImGui::SameLine();
                     if (ImGui::Button("<< Back"))
                         b_Back = true;
+                    ImGui::SameLine();
+                    ImGui::Text("                      ");
                     ImGui::End();
                     m_Window.clear();
                     ImGui::SFML::Render(m_Window);

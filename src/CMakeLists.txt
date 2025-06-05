@@ -21,6 +21,8 @@ set ( STARTMENU_SOURCE
 )
 
 set ( ROOM_SOURCE
+        Level.h
+        Level.cpp
         Room.h
         Room.cpp
 )

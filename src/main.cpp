@@ -198,9 +198,8 @@ int main()
 
                 //Choosing the current room
                 Level tempRoom {static_cast<int>(room_list.size()),0};
-                tempRoom.setLevelIndex(0);
                 std::vector<Level> currentRoom {tempRoom};
-                int level_index {0};
+                Level* level_index {&currentRoom[0]};
                 int room_index {currentRoom[0].getRoom()};
 
                 // Calculate physics scaling
@@ -255,7 +254,7 @@ int main()
 
                 //creating a MovingItem a la manzke
                 Player player = Player(100, 100, 0);
-                player.Spawn(m_WorldId, currentRoom->player_spawn);
+                player.Spawn(m_WorldId, room_list[room_index].player_spawn);
 
                 meleeEnemy meleeEnemy{"../../assets/testsprite_player.png", 0, 0, 82, 34, 1.5f, 10, 100, 100};
                 meleeEnemy.Spawn(m_WorldId, {rand() % 640 / 30.0f, rand() % 480 / 30.0f});
@@ -343,17 +342,49 @@ int main()
                     {
                         if (room_list[room_index].getIsRoomLoaded())
                         {
+                            room_index = level_index->getRoom();
                             room_list[room_index].unload();
                             room_list[room_index].setIsRoomLoaded(false);
-                            tempRoom = Level(room_list.size(), &currentRoom[level_index], 0);
-                            tempRoom.setLevelIndex(currentRoom.size());
-                            currentRoom[level_index].setNorth(&tempRoom);
-                            currentRoom.push_back(tempRoom);
-                            room_index = tempRoom.getRoom();
+                            if (level_index->getNorth() == nullptr)
+                            {
+                                tempRoom = Level(room_list.size());
+                                currentRoom.push_back(tempRoom);
+                                level_index->setNorth(&currentRoom.back());
+                            }
+
+                            level_index = level_index->getNorth();
+                            room_index = level_index->getRoom();
+                            std::cout << "Room: " << level_index->getRoom() << " X: " << level_index->getMapX() << ", Y: " << level_index->getMapY() << std::endl;
+
                         }
-                        room_list[room_index].load(offsetX, offsetY);
+                        room_list[room_index].load();
                         room_list[room_index].setIsRoomLoaded(true);
                     }
+
+                    if (ImGui::Button("Go South"))
+                    {
+                        if (room_list[room_index].getIsRoomLoaded())
+                        {
+                            room_index = level_index->getRoom();
+                            room_list[room_index].unload();
+                            room_list[room_index].setIsRoomLoaded(false);
+                            if (level_index->getSouth() == nullptr)
+                            {
+                                tempRoom = Level(room_list.size());
+                                currentRoom.push_back(tempRoom);
+                                level_index->setSouth(&currentRoom.back());
+                            }
+
+                            level_index = level_index->getSouth();
+                            room_index = level_index->getRoom();
+                            std::cout << "Room: " << level_index->getRoom() << " X: " << level_index->getMapX() << ", Y: " << level_index->getMapY() << std::endl;
+
+                        }
+                        room_list[room_index].load();
+                        room_list[room_index].setIsRoomLoaded(true);
+                    }
+
+
 
                     // Display enemy health
                     ImGui::Text("Enemy Health: %d/%d", meleeEnemy.getCurrentHp(), meleeEnemy.getMaxHp());
@@ -403,7 +434,7 @@ int main()
                     if (room_list[room_index].getIsRoomLoaded())
                     {
                         //Render the room with the offset to center it on screen
-                        room_list[room_index].render(m_Window, offsetX, offsetY);
+                        room_list[room_index].render(m_Window);
                     }
                     player.render(m_Window);
 

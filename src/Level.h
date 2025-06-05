@@ -13,7 +13,6 @@ public:
     int maxRoomNumber;
     int X;
     int Y;
-    int levelIndex;
     Level *west;
     Level *east;
     Level *north;
@@ -36,8 +35,6 @@ public:
 
     int getMapX();
     int getMapY();
-    void setLevelIndex(int levelIndex);
-    int getLevelIndex();
 };
 
 

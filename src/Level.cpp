@@ -50,8 +50,8 @@ Level::Level(int maxRoomNumber, Level* parent, int direction)
             this->west = nullptr;
             this->north = nullptr;
 
-            this->X = parent->X;
-            this->Y = parent->Y+1;
+            //this->X = parent->X;
+            //this->Y = parent->Y+1;
         }
             //Player is going eastwards in the parent room
             case 1:
@@ -94,47 +94,63 @@ Level::Level(int maxRoomNumber, Level* parent, int direction)
 
 void Level::setNorth(Level *northernRoom)
 {
-    if (this->north == nullptr)
-    {
-        this->north = northernRoom;
-        northernRoom->south = this;
-    }
+    this->north = northernRoom;
+    northernRoom->south = this;
+    northernRoom->X = this->X;
+    northernRoom->Y = this->Y + 1;
 }
 
 void Level::setEast(Level *easternRoom)
 {
-    if (this->east == nullptr)
-    {
-        this->east = easternRoom;
-        easternRoom->west = this;
-    }
+    this->east = easternRoom;
+    easternRoom->west = this;
+    easternRoom->X = this->X + 1;
+    easternRoom->Y = this->Y;
 }
 
 
 void Level::setSouth(Level *southernRoom)
 {
-    if (this->south == nullptr)
-    {
-        this->south = southernRoom;
-        southernRoom->north= this;
-    }
+    this->south = southernRoom;
+    southernRoom->north= this;
+    southernRoom->X = this->X;
+    southernRoom->Y = this->Y - 1;
 }
 
 void Level::setWest(Level *westernRoom)
 {
-    if (this->west == nullptr)
-    {
-        this->west = westernRoom;
-        westernRoom->east = this;
-    }
+    this->west = westernRoom;
+    westernRoom->east = this;
+    westernRoom->X = this->X - 1;
+    westernRoom->Y = this->Y;
 }
 
-void Level::setLevelIndex(int levelIndex)
+Level* Level::getNorth()
 {
-    this->levelIndex = levelIndex;
+    return this->north;
 }
 
-int Level::getLevelIndex()
+Level* Level::getEast()
 {
-    return this->levelIndex;
+    return this->east;
+}
+
+Level* Level::getSouth()
+{
+    return this->south;
+}
+
+Level* Level::getWest()
+{
+    return this->west;
+}
+
+int Level::getMapX()
+{
+    return this->X;
+}
+
+int Level::getMapY()
+{
+    return this->Y;
 }

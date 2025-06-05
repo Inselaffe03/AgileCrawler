@@ -35,9 +35,9 @@
 #include "Inventory/Inventory.h"
 #include "Inventory/InventoryManager.h"
 #include "Inventory/Slot.h"
+#include "Items/ExampleItem.h"
 #include "entities/staticEntities/Experience/Experience.h"
 #include "entities/staticEntities/Experience/FadingText.h"
-#include "entityHandler.h"
 
 using namespace Entity;
 
@@ -46,13 +46,12 @@ enum class AppState {
     Menu, Settings, Credits, Game, Exit , GameLoop
 };
 
-
-
 /**
  * @brief Entry point of the AgileCrawler application.
  * @return Exit status code (0 for success).
  */
-int main() {
+int main()
+{
     std::vector<std::unique_ptr<Projectile>> projectiles;
 
     bool arrowSpawned = false;
@@ -92,7 +91,8 @@ int main() {
                 break;
             }
 
-            case AppState::Settings: {
+        case AppState::Settings:
+            {
                 SettingsMenu m_SettingsMenu(m_Window);
                 const int m_Choice = m_SettingsMenu.run();
 
@@ -100,7 +100,8 @@ int main() {
                 break;
             }
 
-            case AppState::Credits: {
+        case AppState::Credits:
+            {
                 // Empty credits screen with back button
                 bool b_Back = false;
                 sf::Clock m_CreditsClock;
@@ -282,14 +283,6 @@ int main() {
                 InputHandler::Instance()->bindKey(Settings::get().moveLeftKey);
                 InputHandler::Instance()->bindKey(Settings::get().moveBackwardKey);
                 InputHandler::Instance()->bindKey(Settings::get().jumpKey);
-
-                // create a chestsa
-                entityHandler::getInstance().createItemContainer(
-                        CONTAINER_TYPE::CHEST, 10, 5,
-                        {10, 10},
-                        {Item(15), Item(18), Item(26)},
-                        {1, 2, 3}
-                );
 
                 //creating a MovingItem a la manzke
                 b2Vec2 playerPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };

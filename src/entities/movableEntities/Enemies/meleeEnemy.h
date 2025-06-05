@@ -32,6 +32,7 @@ namespace Entity
         /// @param player
         ///
         void doAttack(Player& player) override;
+        void Despawn() override;
 
         ///
         /// @param player

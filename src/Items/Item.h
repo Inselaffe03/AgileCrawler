@@ -1,11 +1,22 @@
 #ifndef ITEM_H
 #define ITEM_H
+
 #include <string>
 #include <vector>
 #include "Effects.h"
 #include "SFML/Graphics/RenderWindow.hpp"
 #include "SFML/Graphics/Sprite.hpp"
 #include "SFML/Graphics/Texture.hpp"
+
+enum ITEM_TYPE
+{
+    MELEEWEAPON,
+    RANGEDWEAPON,
+    SHIELD,
+    AMMO,
+    POTION,
+};
+
 
 
 enum class Items
@@ -39,8 +50,7 @@ enum class Items
     LuckPotion,
 };
 
-class Item
-{
+class Item {
 protected:
     // texture stuff
     std::string texturePath;
@@ -50,7 +60,12 @@ protected:
     std::vector<Effects> m_effects;
     int m_price;
 
+
+
 public:
+
+    ITEM_TYPE type;
+
     virtual ~Item() = default;
 
     Items id { Items::None }; //Enum ID of the item

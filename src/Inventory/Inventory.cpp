@@ -4,7 +4,7 @@
 
 #include "InventoryManager.h"
 
-
+//std::vector<Item> Inventory::fillChest()
 Inventory::Inventory(const int size, const int rowLength, const INVENTORY_TYPES type) : rowLength(rowLength),
     type(type), size(size)
 {
@@ -104,7 +104,7 @@ void Inventory::adjustInventoryPosition(const int windowHeight, const int window
 
     if (type == HOTBAR)
     {
-        topPos = windowHeight - slotSize;
+        topPos = windowHeight - slotSize - 40;
     }
     if (InventoryManager::getAllInventories().size() == 3 && type != HOTBAR)
     {

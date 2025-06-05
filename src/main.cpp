@@ -4,30 +4,21 @@
 //c++
 #include <iostream>
 
-//imgui-SFML integration
+// libs
 #include "imgui.h"
 #include "imgui-SFML.h"
-
-// SFML for rendering and window management
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/System/Clock.hpp>
 #include <SFML/Window/Event.hpp>
-
-// Box2D physics engine
 #include "SFML/Graphics/Sprite.hpp"
-#include <numbers>
-
-//box2d
 #include "box2d/box2d.h"
 
-//custom
+// custom
 #include "collisionHandler.h"
-#include "entities/movableEntities/Player.h"
 #include "Constants.h"
 #include "startmenu.h"
 #include "Settings/SettingsMenu.h"
 #include "InputHandler.h"
-#include "entities/movableEntities/Enemies/meleeEnemy.h"
 #include "Room.h"
 #include "entities/movableEntities/Projectile/Projectile.h"
 #include "Inventory/PlayerInventory.h"
@@ -37,13 +28,16 @@
 #include "Inventory/Slot.h"
 #include "entities/staticEntities/Experience/Experience.h"
 #include "entities/staticEntities/Experience/FadingText.h"
+#include "Menus/DeathMenu.h"
+#include "Menus/PauseMenu.h"
 #include "entityHandler.h"
 
 using namespace Entity;
 
 /// Application states for main loop
-enum class AppState {
-    Menu, Settings, Credits, Game, Exit , GameLoop
+enum class AppState
+{
+    Menu, Settings, Credits, Game, Exit, GameLoop
 };
 
 
@@ -52,15 +46,16 @@ enum class AppState {
  * @brief Entry point of the AgileCrawler application.
  * @return Exit status code (0 for success).
  */
-int main() {
-    std::vector<std::unique_ptr<Projectile>> projectiles;
+int main()
+{
+    std::vector<std::unique_ptr<Projectile> > projectiles;
 
     bool arrowSpawned = false;
     int ArrowCooldown = 0;
     // Create SFML window and initialize ImGui-SFML
     sf::RenderWindow m_Window(
-            sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
-            "AgileCrawler"
+        sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
+        "AgileCrawler"
     );
     m_Window.setFramerateLimit(FPS);
     ImGui::SFML::Init(m_Window);
@@ -69,9 +64,12 @@ int main() {
     AppState m_State = AppState::Menu;
 
     // Main state machine loop
-    while (m_State != AppState::Exit) {
-        switch (m_State) {
-            case AppState::Menu: {
+    while (m_State != AppState::Exit)
+    {
+        switch (m_State)
+        {
+            case AppState::Menu:
+            {
                 // Display Start Menu and capture choice
                 StartMenu m_StartMenu(m_Window);
                 const int m_Choice = m_StartMenu.run();
@@ -79,9 +77,9 @@ int main() {
                 // Map choices to states
                 // 0=NewGame,1=LoadGame -> Game
                 // 2=Settings -> Settings, 3=Credits -> Credits, else Exit
-                if (m_Choice == 0 )
+                if (m_Choice == 0)
                     m_State = AppState::Game;
-                else if (m_Choice ==1)
+                else if (m_Choice == 1)
                     m_State = AppState::Game; // Load game logic can be added later)
                 else if (m_Choice == 2)
                     m_State = AppState::Settings;
@@ -92,7 +90,8 @@ int main() {
                 break;
             }
 
-            case AppState::Settings: {
+            case AppState::Settings:
+            {
                 SettingsMenu m_SettingsMenu(m_Window);
                 const int m_Choice = m_SettingsMenu.run();
 
@@ -100,21 +99,26 @@ int main() {
                 break;
             }
 
-            case AppState::Credits: {
+            case AppState::Credits:
+            {
                 // Empty credits screen with back button
                 bool b_Back = false;
                 sf::Clock m_CreditsClock;
 
-                while (m_Window.isOpen() && !b_Back) {
-                    sf::Event m_Event{};
-                    while (m_Window.pollEvent(m_Event)) {
+                while (m_Window.isOpen() && !b_Back)
+                {
+                    sf::Event m_Event {};
+                    while (m_Window.pollEvent(m_Event))
+                    {
                         ImGui::SFML::ProcessEvent(m_Event);
-                        if (m_Event.type == sf::Event::Closed) {
+                        if (m_Event.type == sf::Event::Closed)
+                        {
                             m_State = AppState::Exit;
                             m_Window.close();
                             b_Back = true;
                         }
-                        if (m_Event.type == sf::Event::Resized) {
+                        if (m_Event.type == sf::Event::Resized)
+                        {
                             sf::FloatRect visibleArea(0, 0, m_Event.size.width, m_Event.size.height);
                             m_Window.setView(sf::View(visibleArea));
                         }
@@ -122,16 +126,58 @@ int main() {
 
                     ImGui::SFML::Update(m_Window, m_CreditsClock.restart());
 
+                    constexpr float c_padding = 300.0f;
+                    const sf::Vector2u c_winSize = m_Window.getSize();
+
+                    ImGui::SetNextWindowPos(ImVec2(2*c_padding, c_padding), ImGuiCond_Always);
+                    ImGui::SetNextWindowSize(
+                        ImVec2(c_winSize.x - 4*c_padding, c_winSize.y - 2 * c_padding),
+                        ImGuiCond_Always
+                    );
+
+
                     // Render Credits UI
                     ImGui::Begin("Credits",
                                  nullptr,
                                  ImGuiWindowFlags_NoTitleBar |
                                  ImGuiWindowFlags_NoResize |
-                                 ImGuiWindowFlags_AlwaysAutoResize);
+                                 ImGuiWindowFlags_AlwaysAutoResize |
+                                 ImGuiWindowFlags_NoMove
+                                 );
+                    ImGui::TextColored(ImVec4(1.0f, 0.0f, 1.0f, 1.0f),"Agile Crawler");
+
+                    ImGui::Spacing();
+                    ImGui::Separator();
+                    ImGui::Spacing();
+
+                    ImGui::Text("Product Owner - Mark Triloff");
+                    ImGui::Text("Scrum Master - Jason Buche");
+                    ImGui::Text("Dev - Max Bergmann");
+                    ImGui::Text("Dev - Christian Hohner");
+                    ImGui::Text("Dev - Patrik Kallaba");
+                    ImGui::Text("Dev - Malte Kiehn");
+                    ImGui::Text("Dev - Lukas Lensinger");
+                    ImGui::Text("Dev - Justus Sager");
+                    ImGui::Text("Dev - Lukas Schlicher");
+                    ImGui::Text("Dev - Michael Jerome Titze");
+
+                    ImGui::Spacing();
+                    ImGui::Separator();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Text("                      ");
+                    ImGui::SameLine();
                     if (ImGui::Button("<< Back"))
                         b_Back = true;
+                    ImGui::SameLine();
+                    ImGui::Text("                      ");
                     ImGui::End();
-
                     m_Window.clear();
                     ImGui::SFML::Render(m_Window);
                     m_Window.display();
@@ -142,88 +188,64 @@ int main() {
                 break;
             }
 
-            case AppState::GameLoop: {
-
+            case AppState::GameLoop:
+            {
             }
 
-            case AppState::Game: {
+            case AppState::Game:
+            {
                 // Initialize Box2D world
                 b2WorldDef worldDef = b2DefaultWorldDef();
-                worldDef.gravity = b2Vec2{0, 0};
+                worldDef.gravity = b2Vec2 { 0, 0 };
                 worldDef.enableSleep = false;
-                b2WorldId m_WorldId{b2CreateWorld(&worldDef)};
+                b2WorldId m_WorldId { b2CreateWorld(&worldDef) };
 
                 entityHandler::getInstance(m_WorldId);
                 collisionHandler collisionHandler;
                 //creating the default room
                 Room room(m_WorldId);
-                //calculate offset to center the room later
-                int offsetX{(WINDOW_WIDTH - room.room_width * room.tile_size) / 2};
-                int offsetY{(WINDOW_HEIGHT - room.room_height * room.tile_size) / 2};
-                //load the rooms collision with position based on the offset
-                room.load(offsetX, offsetY);
 
-                //creating custom room
-                int layout[ROOM_HEIGHT][ROOM_WIDTH] = {
-                        {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
-                        {1, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1},
-                        {1, 3, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 3, 1},
-                        {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                        {1, 0, 4, 0, 0, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 0, 0, 4, 0, 1},
-                        {1, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 1},
-                        {1, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 1},
-                        {1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                        {1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1},
-                        {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                        {2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2},
-                        {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                        {1, 3, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 3, 1},
-                        {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1},
-                        {1, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 4, 0, 1},
-                        {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 1},
-                        {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 1},
-                        {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                        {1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1},
-                        {1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 1},
-                        {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
-                };
-                Room customRoom{m_WorldId, layout};
+                //Reading a list of rooms from a file and saving them in a vector
+                std::vector<Room> room_list = readRoomData("../../assets/rooms/roomlist.txt", m_WorldId);
 
-                //
-                Room currentRoom{customRoom};
+                //Choosing the current room
+                Room* currentRoom{&room_list[0]};
+                currentRoom->setIsRoomCleared(true);
 
                 // Calculate physics scaling
                 const float m_WidthBox2D = WINDOW_WIDTH / PPM;
                 const float m_HeightBox2D = WINDOW_HEIGHT / PPM;
 
                 // Setup screen boundaries
-                auto createBoundaries = [&]() {
+                auto createBoundaries = [&]()
+                {
                     b2BodyDef boundaryDef = b2DefaultBodyDef();
-                    boundaryDef.position = b2Vec2{0.0f, 0.0f};
+                    boundaryDef.position = b2Vec2 { 0.0f, 0.0f };
                     b2BodyId boundaryId = b2CreateBody(m_WorldId, &boundaryDef);
 
                     b2ShapeDef shapeDef = b2DefaultShapeDef();
                     shapeDef.material.friction = 0.3f;
 
                     std::array<b2Segment, 4> edges = {
-                            b2Segment{
-                                    {0,            m_HeightBox2D},
-                                    {m_WidthBox2D, m_HeightBox2D}
-                            },
-                            b2Segment{
-                                    {0,            0},
-                                    {m_WidthBox2D, 0}
-                            },
-                            b2Segment{
-                                    {0, 0},
-                                    {0, m_HeightBox2D}
-                            },
-                            b2Segment{
-                                    {m_WidthBox2D, 0},
-                                    {m_WidthBox2D, m_HeightBox2D}
-                            }
+                    b2Segment {
+                    { 0, m_HeightBox2D },
+                    { m_WidthBox2D, m_HeightBox2D }
+                    },
+                    b2Segment {
+                    { 0, 0 },
+                    { m_WidthBox2D, 0 }
+                    },
+                    b2Segment {
+                    { 0, 0 },
+                    { 0, m_HeightBox2D }
+                    },
+                    b2Segment {
+                    { m_WidthBox2D, 0 },
+                    { m_WidthBox2D, m_HeightBox2D }
+                    }
                     };
-                    for (auto &e: edges) {
+                    for (auto& e: edges)
+                    {
                         b2CreateSegmentShape(boundaryId, &shapeDef, &e);
                     }
                 };
@@ -235,23 +257,18 @@ int main() {
                 sf::Clock m_GameClock;
 
                 // Key binds
-                InputHandler::Instance()->bindKey(Settings::get().moveForwardKey);
-                InputHandler::Instance()->bindKey(Settings::get().moveRightKey);
-                InputHandler::Instance()->bindKey(Settings::get().moveLeftKey);
-                InputHandler::Instance()->bindKey(Settings::get().moveBackwardKey);
-                InputHandler::Instance()->bindKey(Settings::get().jumpKey);
+                Settings::get().bindKeys();
+                InputHandler::Instance()->bindKey(sf::Keyboard::Escape);
 
                 // create a chestsa
                 entityHandler::getInstance().createItemContainer(
                         CONTAINER_TYPE::CHEST, 10, 5,
-                        {10, 10},
-                        {Item(Items::AdvancedGreenStaff), Item(Items::Arrow), Item(Items::GreatAxe)},
-                        {1, 2, 3}
+                        {10, 10}
                 );
 
                 //creating a MovingItem a la manzke
                 b2Vec2 playerPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
-               entityHandler::getInstance().createPlayer(playerPosition);
+                entityHandler::getInstance().createPlayer(playerPosition);
 
                 b2Vec2 enemyPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
                 //creating a melee enemy
@@ -276,79 +293,167 @@ int main() {
                 playerInventory.getSlot(2).setItem(Item(Items::CrossbowBolt));
                 playerInventory.getSlot(2).setAmount(3);
 
+                bool m_GamePaused { false };
+
                 sf::Vector2i mousePosition;
 
-                while (m_Window.isOpen()) {
-                    float deltaTime = m_GameClock.restart().asSeconds();
+                while (m_Window.isOpen())
+                {
+                    auto player { entityHandler::getInstance().getPlayer() };
+
+                    // Death Screen
+                    if (player->getHp() <= 0)
+                    {
+                        DeathMenu m_DeathMenu(m_Window);
+                        const int m_Choice = m_DeathMenu.run();
+
+                        if (m_Choice == 1)
+                            m_State = AppState::Menu;
+                        else if (m_Choice == 2)
+                            m_State = AppState::Game;
+                        else if (m_Choice == -1)
+                            m_State = AppState::Exit;
+                        break;
+                    }
+
+                    if (m_GamePaused)
+                    {
+                        PauseMenu m_PauseMenu(m_Window);
+                        const int m_Choice = m_PauseMenu.run();
+                        if (m_Choice == 1)
+                        {
+                            m_GamePaused = false;
+                        }
+                        else if (m_Choice == 2)
+                        {
+                            SettingsMenu m_SettingsMenu(m_Window);
+                            m_SettingsMenu.run();
+                            continue;
+                        }
+                        else if (m_Choice == 3)
+                        {
+                            m_State = AppState::Menu;
+                            break;
+                        }
+                        else if (m_Choice == -1)
+                        {
+                            m_State = AppState::Exit;
+                            break;
+                        }
+                    }
+
+                    float deltaTime { m_GameClock.restart().asSeconds() };
                     sf::Event event;
 
+                    while (m_Window.pollEvent(event))
+                    {
+                        if (event.type == sf::Event::KeyPressed || event.type == sf::Event::KeyReleased)
+                        {
+                            if (event.key.code >= 0 && event.key.code < sf::Keyboard::KeyCount)
+                            {
+                                ImGui::SFML::ProcessEvent(event);
+                            }
+                        }
+                        else
+                        {
+                            ImGui::SFML::ProcessEvent(event);
+                        }
 
-                    while (m_Window.pollEvent(event)) {
-                        ImGui::SFML::ProcessEvent(event);
                         InputHandler::Instance()->updateReleases(event);
 
                         // close event
-                        if (event.type == sf::Event::Closed) {
+                        if (event.type == sf::Event::Closed)
+                        {
                             m_State = AppState::Exit;
                             m_Window.close();
-                        }
-                        if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::I) {
-                            inventoryVisible = !inventoryVisible;
                         }
                     }
                     ImGui::SFML::Update(m_Window, m_GameClock.restart());
 
-                    if (InputHandler::Instance()->keyDown(Settings::get().jumpKey)) {
-                        if (!arrowSpawned) {
+                    if (InputHandler::Instance()->keyPress(sf::Keyboard::Escape))
+                        m_GamePaused = !m_GamePaused;
+
+                    if (InputHandler::Instance()->keyPress(Settings::get().inventoryKey))
+                    {
+                        inventoryVisible = !inventoryVisible;
+                    }
+
+                    if (InputHandler::Instance()->keyDown(Settings::get().attackKey))
+                    {
+                        if (!arrowSpawned)
+                        {
                             entityHandler::getInstance().createProjectile();
                             arrowSpawned = true;
                         }
                     }
 
-                    auto player {entityHandler::getInstance().getPlayer()};
                     // Up-Down Movement
-                    if (InputHandler::Instance()->keyDown(Settings::get().moveForwardKey)) {
-                        player->setLinearVelocity({player->getLinearVelocity().x, -PLAYER_SPEED});
-                    } else if (InputHandler::Instance()->keyDown(Settings::get().moveBackwardKey)) {
-                        player->setLinearVelocity({player->getLinearVelocity().x, PLAYER_SPEED});
-                    } else {
-                        player->setLinearVelocity({player->getLinearVelocity().x, 0});
+                    if (InputHandler::Instance()->keyDown(Settings::get().moveForwardKey))
+                    {
+                        player->setLinearVelocity({ player->getLinearVelocity().x, -PLAYER_SPEED });
+                    }
+                    else if (InputHandler::Instance()->keyDown(Settings::get().moveBackwardKey))
+                    {
+                        player->setLinearVelocity({ player->getLinearVelocity().x, PLAYER_SPEED });
+                    }
+                    else
+                    {
+                        player->setLinearVelocity({ player->getLinearVelocity().x, 0 });
                     }
                     // Left-Right Movement
-                    if (InputHandler::Instance()->keyDown(Settings::get().moveRightKey)) {
-                        player->setLinearVelocity({PLAYER_SPEED, player->getLinearVelocity().y});
-                    } else if (InputHandler::Instance()->keyDown(Settings::get().moveLeftKey)) {
-                        player->setLinearVelocity({-PLAYER_SPEED, player->getLinearVelocity().y});
-                    } else {
-                        player->setLinearVelocity({0, player->getLinearVelocity().y});
+                    if (InputHandler::Instance()->keyDown(Settings::get().moveRightKey))
+                    {
+                        player->setLinearVelocity({ PLAYER_SPEED, player->getLinearVelocity().y });
+                    }
+                    else if (InputHandler::Instance()->keyDown(Settings::get().moveLeftKey))
+                    {
+                        player->setLinearVelocity({ -PLAYER_SPEED, player->getLinearVelocity().y });
+                    }
+                    else
+                    {
+                        player->setLinearVelocity({ 0, player->getLinearVelocity().y });
                     }
                     // Rotation
                     mousePosition = InputHandler::Instance()->getMousePosition(m_Window);
 
                     ImGui::Begin("Hello, world!");
                     ImGui::Begin("Hello, world!", nullptr, ImGuiWindowFlags_None);
-                    if (ImGui::Button("attack enemy")) {
-                        auto &enemies = entityHandler::getInstance().getEnemies();
-                        if (!enemies.empty()) {
-                            auto &enemy = enemies.front();
-                            if (enemy->isSpawned()) {
+
+                    if (ImGui::Button("attack enemy"))
+                    {
+                        auto& enemies = entityHandler::getInstance().getEnemies();
+                        if (!enemies.empty())
+                        {
+                            auto& enemy = enemies.front();
+                            if (enemy->isSpawned())
+                            {
                                 enemy->setCurrentHp(enemy->getCurrentHp() - 20);
                                 enemy->onHit(20);
                             }
                         }
                     }
 
-                    if (ImGui::Button("Load Room")) {
-                        if (!currentRoom.getIsRoomLoaded()) {
-                            currentRoom.load(offsetX, offsetY);
-                            currentRoom.setIsRoomLoaded(true);
+                    if (ImGui::Button("attack player"))
+                    {
+                        player->damage(10);
+                        std::cout << "Player HP: " << player->getHp() << std::endl;
+                    }
+
+                    if (ImGui::Button("Load Room"))
+                    {
+                        if (!currentRoom->getIsRoomLoaded())
+                        {
+                            currentRoom->load();
+                            currentRoom->setIsRoomLoaded(true);
                         }
                     }
 
-                    if (ImGui::Button("Unload Room")) {
-                        if (currentRoom.getIsRoomLoaded()) {
-                            currentRoom.unload();
-                            currentRoom.setIsRoomLoaded(false);
+                    if (ImGui::Button("Unload Room"))
+                    {
+                        if (currentRoom->getIsRoomLoaded())
+                        {
+                            currentRoom->unload();
+                            currentRoom->setIsRoomLoaded(false);
                         }
                     }
 
@@ -366,9 +471,9 @@ int main() {
                     entityHandler::getInstance().updateEntities(deltaTime);
 
                     // update player rotation
-                    b2Vec2 relativePos{
-                            static_cast<float>(mousePosition.x) - player->getPosition().x * PPM,
-                            static_cast<float>(mousePosition.y) - player->getPosition().y * PPM
+                    b2Vec2 relativePos {
+                    static_cast<float>(mousePosition.x) - player->getPosition().x * PPM,
+                    static_cast<float>(mousePosition.y) - player->getPosition().y * PPM
                     };
                     float rotation = atan2(relativePos.y, relativePos.x);
                     player->setRotation(b2MakeRot(rotation - PI / 2));
@@ -407,24 +512,29 @@ int main() {
                     m_Window.clear();
 
                     m_Window.draw(xpText);
-                    if (currentRoom.getIsRoomLoaded()) {
+                    if (currentRoom->getIsRoomLoaded())
+                    {
                         //Render the room with the offset to center it on screen
-                        currentRoom.render(m_Window, offsetX, offsetY);
+                        currentRoom->render(m_Window);
                     }
 
                     entityHandler::getInstance().render(m_Window);
 
-                    if (ArrowCooldown > FPS * 0.01) {
+                    if (ArrowCooldown > FPS * 0.01)
+                    {
                         arrowSpawned = false;
                         ArrowCooldown = 0;
-                    } else {
+                    }
+                    else
+                    {
                         ArrowCooldown++;
                     }
 
                     if (inventoryVisible) //Draw all open inventories
                     {
                         InventoryManager::drawAllOpenInventories(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
-                    } else //Hotbar is always visible
+                    }
+                    else //Hotbar is always visible
                     {
                         hotbar.drawSlots(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                         hotbar.drawItems(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
@@ -443,20 +553,17 @@ int main() {
                     m_Window.display();
                     //simulate physics
                     b2World_Step(m_WorldId, timeStep, subStepCount);
-
                 }
 
                 //ending the program, destructing all objects
                 //destroying the created world
-                if (currentRoom.getIsRoomLoaded()) {
-                    currentRoom.unload();
+                if (currentRoom->getIsRoomLoaded())
+                {
+                    currentRoom->unload();
                 }
 
-                entityHandler::getInstance().~entityHandler();
+                entityHandler::destroyInstance();
                 b2DestroyWorld(m_WorldId);
-                // Return to menu if still open
-                if (m_Window.isOpen())
-                    m_State = AppState::Menu;
                 break;
             }
             default:

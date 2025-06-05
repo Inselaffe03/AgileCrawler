@@ -5,15 +5,17 @@
 #include "SFML/Window/Event.hpp"
 
 #include "Settings.h"
+#include "../InputHandler.h"
 
-SettingsMenu::SettingsMenu(sf::RenderWindow& window) : m_window(window), m_shouldExit(false), m_choice(0), m_waitingForKey(-1), settings(Settings::get())
+SettingsMenu::SettingsMenu(sf::RenderWindow& window)
+    : Menu(window), m_waitingForKey(-1), settings(Settings::get())
 {
     m_keybinds = {
     { "Walk Forwards", &settings.moveForwardKey, 0 },
     { "Strafe Left", &settings.moveLeftKey, 1 },
     { "Walk Backwards", &settings.moveBackwardKey, 2 },
     { "Strafe Right", &settings.moveRightKey, 3 },
-    { "Jump", &settings.jumpKey, 4 },
+    { "Attack", &settings.attackKey, 4 },
     { "Open Inventory", &settings.inventoryKey, 5 },
     };
 }
@@ -75,27 +77,6 @@ std::string keyToString(const sf::Keyboard::Key key) {
     }
 }
 
-int SettingsMenu::run()
-{
-    sf::Clock deltaClock;
-    while (m_window.isOpen() && !m_shouldExit)
-    {
-        processEvents();
-
-        sf::Time deltaTime = deltaClock.restart();
-        if (deltaTime.asSeconds() > 0.0f)
-        {
-            ImGui::SFML::Update(m_window, deltaTime);
-            renderMenu();
-
-            m_window.clear(sf::Color(30, 30, 30));
-            ImGui::SFML::Render(m_window);
-            m_window.display();
-        }
-    }
-    return m_choice;
-}
-
 void SettingsMenu::processEvents()
 {
     sf::Event evt {};
@@ -116,9 +97,7 @@ void SettingsMenu::processEvents()
         if (evt.type == sf::Event::Closed)
         {
             m_window.close();
-            m_choice = -1;
-            m_shouldExit = true;
-            return;
+            exit(0);
         }
 
         if (m_waitingForKey != -1 && evt.type == sf::Event::KeyPressed)
@@ -221,6 +200,7 @@ void SettingsMenu::renderMenu()
     if (ImGui::Button("<< Save & Back", ImVec2(c_buttonWidth, 40)))
     {
         settings.save();
+        settings.bindKeys();
         m_choice = 0;
         m_shouldExit = true;
     }

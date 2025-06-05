@@ -50,7 +50,7 @@ void collisionHandler::handlePlayerCollision(void *otherUserData)
         {
             if (otherUserData == meleeEnemy->getWeapon() && meleeEnemy->getWeapon()->bm_isSpawned)
             {
-                entityHandler::getInstance().getPlayer()->onHit(meleeEnemy->getWeapon()->getDamage());
+                entityHandler::getInstance().getPlayer()->damage(meleeEnemy->getWeapon()->getDamage());
                 break;
             }
         }

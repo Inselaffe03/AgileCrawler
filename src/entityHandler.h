@@ -23,7 +23,12 @@ public:
     static entityHandler& getInstance(const b2WorldId worldId)
     {
         if (!m_instance)
+        {
             m_instance.reset(new entityHandler(worldId));
+        }else
+        {
+            m_instance->m_WorldId = worldId;
+        }
 
         return *m_instance;
     }
@@ -36,7 +41,10 @@ public:
         return *m_instance;
     }
 
-    ~entityHandler();
+    ///
+    /// Destroys the singleton instance and releases all resources.
+    ///
+    static void destroyInstance();
 
     ///
     /// @param position
@@ -72,6 +80,7 @@ public:
     /// @param _position spawn position of the itemContainers in the world
     /// @param _items
     /// @param _amounts
+    void createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, b2Vec2 _position);
     void createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, b2Vec2 _position, std::vector<Item> _items, std::vector<int> _amounts);
 
     void createExpNPC(const b2Vec2& position, std::string name);

@@ -49,6 +49,7 @@ void Item::setAttributesById(const Items _id)
     if (_id == Items::BroadSword)
     {
         name = "Broad Sword";
+        type = MELEEWEAPON;
         textureTopPos = 0;
         textureLeftPos = 0;
         textureWidth = 20;
@@ -60,6 +61,7 @@ void Item::setAttributesById(const Items _id)
     else if (_id == Items::GreatAxe)
     {
         name = "Great Axe";
+        type = MELEEWEAPON;
         textureTopPos = 8;
         textureLeftPos = 52;
         textureWidth = 24;
@@ -71,6 +73,7 @@ void Item::setAttributesById(const Items _id)
     else if (_id == Items::HandAxe)
     {
         name = "Hand Axe";
+        type = MELEEWEAPON;
         textureTopPos = 12;
         textureLeftPos = 100;
         textureWidth = 20;
@@ -81,6 +84,7 @@ void Item::setAttributesById(const Items _id)
     else if (_id == Items::GreenStaff)
     {
         name = "Green Staff";
+        type = RANGEDWEAPON;
         textureTopPos = 0;
         textureLeftPos = 156;
         textureWidth = 20;
@@ -92,6 +96,7 @@ void Item::setAttributesById(const Items _id)
     else if (_id == Items::RedStaff)
     {
         name = "Red Staff";
+        type = RANGEDWEAPON;
         textureTopPos = 0;
         textureLeftPos = 200;
         textureWidth = 20;
@@ -103,6 +108,7 @@ void Item::setAttributesById(const Items _id)
     else if (_id == Items::AdvancedRedStaff)
     {
         name = "Advanced Red Staff";
+        type = RANGEDWEAPON;
         textureTopPos = 0;
         textureLeftPos = 252;
         textureWidth = 20;
@@ -114,6 +120,7 @@ void Item::setAttributesById(const Items _id)
     else if (_id == Items::AdvancedGreenStaff)
     {
         name = "Advanced Green Staff";
+        type = RANGEDWEAPON;
         textureTopPos = 0;
         textureLeftPos = 292;
         textureWidth = 20;
@@ -125,6 +132,7 @@ void Item::setAttributesById(const Items _id)
     else if (_id == Items::Gladius)
     {
         name = "Gladius";
+        type = MELEEWEAPON;
         textureTopPos = 148;
         textureLeftPos = 4;
         textureWidth = 12;
@@ -135,6 +143,7 @@ void Item::setAttributesById(const Items _id)
     else if (_id == Items::RoundWoodenShield)
     {
         name = "Round Wooden Shield";
+        type = SHIELD;
         textureTopPos = 152;
         textureLeftPos = 48;
         textureWidth = 56;
@@ -146,6 +155,7 @@ void Item::setAttributesById(const Items _id)
     else if (_id == Items::OvalWoodenShield)
     {
         name = "Oval Wooden Shield";
+        type = SHIELD;
         textureTopPos = 152;
         textureLeftPos = 128;
         textureWidth = 56;
@@ -157,6 +167,7 @@ void Item::setAttributesById(const Items _id)
     else if (_id == Items::SquareWoodenShield)
     {
         name = "Square Wooden Shield";
+        type = SHIELD;
         textureTopPos = 152;
         textureLeftPos = 216;
         textureWidth = 40;
@@ -168,6 +179,7 @@ void Item::setAttributesById(const Items _id)
     else if (_id == Items::BusterSword)
     {
         name = "Buster Sword";
+        type = MELEEWEAPON;
         textureTopPos = 228;
         textureLeftPos = 4;
         textureWidth = 12;
@@ -178,6 +190,7 @@ void Item::setAttributesById(const Items _id)
     else if (_id == Items::RoundMetalShield)
     {
         name = "Round Metal Shield";
+        type = SHIELD;
         textureTopPos = 220;
         textureLeftPos = 48;
         textureWidth = 56;
@@ -189,6 +202,7 @@ void Item::setAttributesById(const Items _id)
     else if (_id == Items::OvalMetalShield)
     {
         name = "Oval Metal Shield";
+        type = SHIELD;
         textureTopPos = 220;
         textureLeftPos = 128;
         textureWidth = 56;
@@ -200,6 +214,7 @@ void Item::setAttributesById(const Items _id)
     else if (_id == Items::SquareMetalShield)
     {
         name = "Square Metal Shield";
+        type = SHIELD;
         textureTopPos = 220;
         textureLeftPos = 216;
         textureWidth = 40;
@@ -211,6 +226,7 @@ void Item::setAttributesById(const Items _id)
     else if (_id == Items::Ninjato)
     {
         name = "Ninjato";
+        type = MELEEWEAPON;
         textureTopPos = 308;
         textureLeftPos = 4;
         textureWidth = 12;
@@ -221,6 +237,7 @@ void Item::setAttributesById(const Items _id)
     else if (_id == Items::Bow)
     {
         name = "Bow";
+        type = RANGEDWEAPON;
         textureTopPos = 312;
         textureLeftPos = 64;
         textureWidth = 24;
@@ -231,6 +248,7 @@ void Item::setAttributesById(const Items _id)
     else if (_id == Items::Arrow)
     {
         name = "Arrow";
+        type = AMMO;
         textureTopPos = 320;
         textureLeftPos = 212;
         textureWidth = 52;
@@ -241,6 +259,7 @@ void Item::setAttributesById(const Items _id)
     else if (_id == Items::Rapier)
     {
         name = "Rapier";
+        type = MELEEWEAPON;
         textureTopPos = 388;
         textureLeftPos = 0;
         textureWidth = 20;
@@ -251,6 +270,7 @@ void Item::setAttributesById(const Items _id)
     else if (_id == Items::Longbow)
     {
         name = "Longbow";
+        type = RANGEDWEAPON;
         textureTopPos = 388;
         textureLeftPos = 64;
         textureWidth = 24;
@@ -261,6 +281,7 @@ void Item::setAttributesById(const Items _id)
     else if (_id == Items::Crossbow)
     {
         name = "Crossbow";
+        type = RANGEDWEAPON;
         textureTopPos = 488;
         textureLeftPos = 64;
         textureWidth = 52;
@@ -271,6 +292,7 @@ void Item::setAttributesById(const Items _id)
     else if (_id == Items::CrossbowBolt)
     {
         name = "Crossbow Bolt";
+        type = AMMO;
         textureTopPos = 504;
         textureLeftPos = 224;
         textureWidth = 40;
@@ -281,6 +303,7 @@ void Item::setAttributesById(const Items _id)
     else if (_id == Items::RegenerationPotion)
     {
         name = "Regeneration Potion";
+        type = POTION;
         textureTopPos = 0;
         textureLeftPos = 0;
         textureWidth = 84;
@@ -292,6 +315,7 @@ void Item::setAttributesById(const Items _id)
     else if (_id == Items::InstantHealPotion)
     {
         name = "Instant Heal Potion";
+        type = POTION;
         textureTopPos = 0;
         textureLeftPos = 108;
         textureWidth = 84;
@@ -303,6 +327,7 @@ void Item::setAttributesById(const Items _id)
     else if (_id == Items::ManaRegenerationPotion)
     {
         name = "Mana Regeneration Potion";
+        type = POTION;
         textureTopPos = 0;
         textureLeftPos = 209;
         textureWidth = 84;
@@ -314,6 +339,7 @@ void Item::setAttributesById(const Items _id)
     else if (_id == Items::LuckPotion)
     {
         name = "Luck Potion";
+        type = POTION;
         textureTopPos = 0;
         textureLeftPos = 317;
         textureWidth = 84;

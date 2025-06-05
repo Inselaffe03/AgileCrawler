@@ -1,8 +1,12 @@
 #ifndef INVENTORY_H
 #define INVENTORY_H
+#include <iostream>
 #include <vector>
 #include <SFML/Graphics/RenderWindow.hpp>
 #include "../Inventory/Slot.h"
+#include "../Items/Item.h"
+#include <random>
+#include <iostream>
 
 class Slot; // TODO Wieso muss man das hier angeben obwohls importiert ist?
 
@@ -28,6 +32,7 @@ protected:
                                  int& topPos) const;
 
 public:
+
     const int size;
 
     Inventory() = delete;

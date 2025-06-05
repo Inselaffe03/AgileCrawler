@@ -58,6 +58,7 @@ protected:
     sf::Texture m_texture;
     sf::Sprite m_sprite;
     std::vector<Effects> m_effects;
+    int m_price;
 
 
 
@@ -92,6 +93,8 @@ public:
     Item& operator=(Item const& _item);
 
     Item& operator=(Item&& _item) noexcept;
+
+    int getPrice() const;
 };
 
 #endif

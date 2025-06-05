@@ -9,19 +9,30 @@
 
 namespace Entity
 {
-    class neutralNPC : public StaticEntity{
+    class neutralNPC : public StaticEntity
+    {
     public:
-        neutralNPC() = delete;
+        explicit neutralNPC(const std::string& name, std::string texturePath = "../../assets/Char_Barb_Sprite.png");
 
-        neutralNPC(std::string name, std::string assetPath):
-        m_name {name}, StaticEntity( assetPath, 0, 0,128,128){}
+        bool hasCustomer() const;
 
-       virtual void openShop() = 0;
+        void openGUI();
 
     protected:
-        void sell();
-        bool hasCustomer();
-        const std::string m_name;
+        std::string m_name;
+        bool m_hasCustomer = false;
+
+        void applyStyle();
+
+        virtual void drawGUI();
+
+        virtual std::string getWindowTitle() const;
+
+        virtual void drawHeaderContent();
+
+        virtual void drawMainContent();
+
+        virtual void drawFooterContent();
     };
 }
 

@@ -45,7 +45,7 @@ void Player::render(sf::RenderWindow& window)
     // Positioning
     constexpr float heartSpacing { 10.f };
     constexpr float marginLeft { WINDOW_WIDTH / 2 - 130 };
-    constexpr float marginTop { 800.f };
+    constexpr float marginTop { 750.f };
 
     constexpr float x { marginLeft };
     const float y { marginTop };

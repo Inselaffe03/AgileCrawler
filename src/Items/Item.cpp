@@ -34,6 +34,7 @@ void Item::setAttributesById(const Items _id)
     if (_id == Items::None) //Empty Slots need anything else than being reset above
     {
         return;
+        m_price = 0;
     }
 
     if (static_cast<int>(_id) <= 22) //Weapons
@@ -54,6 +55,7 @@ void Item::setAttributesById(const Items _id)
         textureHeight = 88;
         maxStackSize = 1;
         m_effects.emplace_back(effectType::EXTRA_DAMAGE, amountType::PERCENTAGE, 10);
+        m_price = 200;
     }
     else if (_id == Items::GreatAxe)
     {
@@ -64,6 +66,7 @@ void Item::setAttributesById(const Items _id)
         textureHeight = 76;
         maxStackSize = 1;
         m_effects.emplace_back(effectType::EXTRA_DAMAGE, amountType::PERCENTAGE, 10);
+        m_price = 200;
     }
     else if (_id == Items::HandAxe)
     {
@@ -73,6 +76,7 @@ void Item::setAttributesById(const Items _id)
         textureWidth = 20;
         textureHeight = 56;
         maxStackSize = 1;
+        m_price = 100;
     }
     else if (_id == Items::GreenStaff)
     {
@@ -83,6 +87,7 @@ void Item::setAttributesById(const Items _id)
         textureHeight = 88;
         maxStackSize = 1;
         m_effects.emplace_back(effectType::POISON, amountType::CONSTANT, 5);
+        m_price = 200;
     }
     else if (_id == Items::RedStaff)
     {
@@ -93,6 +98,7 @@ void Item::setAttributesById(const Items _id)
         textureHeight = 88;
         maxStackSize = 1;
         m_effects.emplace_back(effectType::LIFE_STEAL, amountType::PERCENTAGE, 10);
+        m_price = 200;
     }
     else if (_id == Items::AdvancedRedStaff)
     {
@@ -103,6 +109,7 @@ void Item::setAttributesById(const Items _id)
         textureHeight = 88;
         maxStackSize = 1;
         m_effects.emplace_back(effectType::LIFE_STEAL, amountType::PERCENTAGE, 20);
+        m_price = 300;
     }
     else if (_id == Items::AdvancedGreenStaff)
     {
@@ -113,6 +120,7 @@ void Item::setAttributesById(const Items _id)
         textureHeight = 88;
         maxStackSize = 1;
         m_effects.emplace_back(effectType::POISON, amountType::CONSTANT, 10);
+        m_price = 300;
     }
     else if (_id == Items::Gladius)
     {
@@ -122,6 +130,7 @@ void Item::setAttributesById(const Items _id)
         textureWidth = 12;
         textureHeight = 60;
         maxStackSize = 1;
+        m_price = 300;
     }
     else if (_id == Items::RoundWoodenShield)
     {
@@ -132,6 +141,7 @@ void Item::setAttributesById(const Items _id)
         textureHeight = 56;
         maxStackSize = 1;
         m_effects.emplace_back(effectType::RESISTANCE, amountType::PERCENTAGE, 10);
+        m_price = 50;
     }
     else if (_id == Items::OvalWoodenShield)
     {
@@ -142,6 +152,7 @@ void Item::setAttributesById(const Items _id)
         textureHeight = 56;
         maxStackSize = 1;
         m_effects.emplace_back(effectType::RESISTANCE, amountType::PERCENTAGE, 15);
+        m_price = 100;
     }
     else if (_id == Items::SquareWoodenShield)
     {
@@ -152,6 +163,7 @@ void Item::setAttributesById(const Items _id)
         textureHeight = 56;
         maxStackSize = 1;
         m_effects.emplace_back(effectType::RESISTANCE, amountType::PERCENTAGE, 20);
+        m_price = 100;
     }
     else if (_id == Items::BusterSword)
     {
@@ -161,6 +173,7 @@ void Item::setAttributesById(const Items _id)
         textureWidth = 12;
         textureHeight = 60;
         maxStackSize = 1;
+        m_price = 100;
     }
     else if (_id == Items::RoundMetalShield)
     {
@@ -171,6 +184,7 @@ void Item::setAttributesById(const Items _id)
         textureHeight = 56;
         maxStackSize = 1;
         m_effects.emplace_back(effectType::THORNS, amountType::PERCENTAGE, 10);
+        m_price = 200;
     }
     else if (_id == Items::OvalMetalShield)
     {
@@ -181,6 +195,7 @@ void Item::setAttributesById(const Items _id)
         textureHeight = 56;
         maxStackSize = 1;
         m_effects.emplace_back(effectType::THORNS, amountType::PERCENTAGE, 15);
+        m_price = 200;
     }
     else if (_id == Items::SquareMetalShield)
     {
@@ -191,6 +206,7 @@ void Item::setAttributesById(const Items _id)
         textureHeight = 56;
         maxStackSize = 1;
         m_effects.emplace_back(effectType::THORNS, amountType::PERCENTAGE, 20);
+        m_price = 200;
     }
     else if (_id == Items::Ninjato)
     {
@@ -200,6 +216,7 @@ void Item::setAttributesById(const Items _id)
         textureWidth = 12;
         textureHeight = 60;
         maxStackSize = 1;
+        m_price = 166;
     }
     else if (_id == Items::Bow)
     {
@@ -209,6 +226,7 @@ void Item::setAttributesById(const Items _id)
         textureWidth = 24;
         textureHeight = 52;
         maxStackSize = 1;
+        m_price = 100;
     }
     else if (_id == Items::Arrow)
     {
@@ -218,6 +236,7 @@ void Item::setAttributesById(const Items _id)
         textureWidth = 52;
         textureHeight = 12;
         maxStackSize = 64;
+        m_price = 33;
     }
     else if (_id == Items::Rapier)
     {
@@ -227,6 +246,7 @@ void Item::setAttributesById(const Items _id)
         textureWidth = 20;
         textureHeight = 60;
         maxStackSize = 1;
+        m_price = 144;
     }
     else if (_id == Items::Longbow)
     {
@@ -236,6 +256,7 @@ void Item::setAttributesById(const Items _id)
         textureWidth = 24;
         textureHeight = 68;
         maxStackSize = 1;
+        m_price = 250;
     }
     else if (_id == Items::Crossbow)
     {
@@ -245,6 +266,7 @@ void Item::setAttributesById(const Items _id)
         textureWidth = 52;
         textureHeight = 46;
         maxStackSize = 1;
+        m_price = 250;
     }
     else if (_id == Items::CrossbowBolt)
     {
@@ -254,6 +276,7 @@ void Item::setAttributesById(const Items _id)
         textureWidth = 40;
         textureHeight = 12;
         maxStackSize = 64;
+        m_price = 33;
     }
     else if (_id == Items::RegenerationPotion)
     {
@@ -264,6 +287,7 @@ void Item::setAttributesById(const Items _id)
         textureHeight = 135;
         maxStackSize = 16;
         m_effects.emplace_back(effectType::REGENERATION, amountType::CONSTANT, 10);
+        m_price = 8;
     }
     else if (_id == Items::InstantHealPotion)
     {
@@ -274,6 +298,7 @@ void Item::setAttributesById(const Items _id)
         textureHeight = 135;
         maxStackSize = 16;
         m_effects.emplace_back(effectType::INSTANT_HEAL, amountType::CONSTANT, 40);
+        m_price = 12;
     }
     else if (_id == Items::ManaRegenerationPotion)
     {
@@ -284,6 +309,7 @@ void Item::setAttributesById(const Items _id)
         textureHeight = 135;
         maxStackSize = 16;
         m_effects.emplace_back(effectType::MANA_REGENERATION, amountType::CONSTANT, 10);
+        m_price = 8;
     }
     else if (_id == Items::LuckPotion)
     {
@@ -294,6 +320,7 @@ void Item::setAttributesById(const Items _id)
         textureHeight = 135;
         maxStackSize = 16;
         m_effects.emplace_back(effectType::LUCK, amountType::PERCENTAGE, 20);
+        m_price = 42;
     }
     else
     {
@@ -386,4 +413,9 @@ Item& Item::operator=(Item&& _item) noexcept
     this->id = _item.id;
     this->setAttributesById(this->id);
     return *this;
+}
+
+int Item::getPrice() const
+{
+    return m_price;
 }

@@ -13,8 +13,6 @@ namespace Entity
     public:
         experienceNPC(const std::string& name);
 
-        void openShop() { openGUI(); }
-
         void drawMainContent() override;
         void drawFooterContent() override;
     };

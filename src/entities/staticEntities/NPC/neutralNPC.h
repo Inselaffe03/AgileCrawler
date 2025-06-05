@@ -12,7 +12,7 @@ namespace Entity
     class neutralNPC : public StaticEntity
     {
     public:
-        neutralNPC(const std::string& name, std::string texturePath = "../../assets/Char_Barb_Sprite.png");
+        explicit neutralNPC(const std::string& name, std::string texturePath = "../../assets/Char_Barb_Sprite.png");
 
         bool hasCustomer() const;
 

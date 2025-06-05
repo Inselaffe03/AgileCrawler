@@ -108,9 +108,9 @@ namespace Entity
 
     void neutralNPC::drawGUI()
     {
-        ImGui::SetNextWindowSize(ImVec2(350, 300), ImGuiCond_Once);
+        ImGui::SetNextWindowSize(ImVec2(400, 250), ImGuiCond_Once);
         ImGui::Begin(getWindowTitle().c_str(), nullptr,
-                     ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize);
+                     ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoDecoration);
 
         // Header section
         ImGui::BeginChild("ShopHeader", ImVec2(0, 30), false); {

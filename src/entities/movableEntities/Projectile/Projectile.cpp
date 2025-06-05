@@ -38,7 +38,10 @@ void Projectile::update()
         // Wenn Drehung zu stark abweicht → Bewegung stoppen
         if (angleDiff > ROTATION_THRESHOLD) {
             setLinearVelocity(b2Vec2{0.0f, 0.0f});
-            setRotation(b2MakeRot(0.0f));
+            setAngularVelocity(0.0f);
+            if (m_elapsedTime < m_lifetime*11/12){
+                m_elapsedTime = m_lifetime*11/12;
+            }
         }
     }
     // Zeitbasis: 1 Frame = 1/60 Sekunden

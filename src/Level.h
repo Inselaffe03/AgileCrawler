@@ -13,10 +13,12 @@ public:
     int maxRoomNumber;
     int X;
     int Y;
+
     bool blockWest;
     bool blockEast;
     bool blockNorth;
     bool blockSouth;
+
     Level *west;
     Level *east;
     Level *north;

@@ -88,7 +88,7 @@ void entityHandler::updateEntities(float deltaTime)
         if (itemContainer[closestContainerIndex]->isEmpty() && !itemContainer[closestContainerIndex]->hasBeenOpened) {
             // TODO hier kann noch ein etwas besserer Code zur generierung von Loot in einer Kiste rein
             for (int i {0}; i < 3; i++){
-                itemContainer[closestContainerIndex]->setItem(i, Item(1 + rand() % 27), (1+ rand() % 5));
+                itemContainer[closestContainerIndex]->setItem(i, Item(Items(1 + rand() % 27)), (1+ rand() % 5));
             }
             itemContainer[closestContainerIndex]->hasBeenOpened = true;
         }

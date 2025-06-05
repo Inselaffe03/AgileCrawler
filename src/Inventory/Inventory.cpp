@@ -14,12 +14,12 @@ std::vector<Item> Inventory::fillChest(int itemAmount)
 
     for (int i {0}; i < itemAmount; i++)
     {
-        items.emplace_back(distr(gen));
+        items.emplace_back(Items(distr(gen)));
     }
 
     for (int i {0}; i < items.size(); i++)
     {
-        std::cout << items[i].name << " " << items[i].id << std::endl;
+        std::cout << items[i].name << " " << static_cast<int>(items[i].id) << std::endl;
     }
 
     return items;
@@ -55,7 +55,7 @@ std::vector<int> Inventory::itemsAmount()
 
     for (int i; i < items.size(); i++)
     {
-        std::cout << items[i].name << " " << items[i].id << amount[i] << std::endl;
+        std::cout << items[i].name << " " << static_cast<int>(items[i].id) << amount[i] << std::endl;
     }
 
     return amount;

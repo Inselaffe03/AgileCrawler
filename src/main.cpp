@@ -349,7 +349,7 @@ int main() {
 
                     for (auto& npc: entityHandler::getInstance().getNPCs())
                     {
-                        npc->openShop();
+                        npc->openGUI();
                     }
 
                     // Update loop

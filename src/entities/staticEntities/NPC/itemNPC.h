@@ -7,18 +7,25 @@
 #include <string>
 
 #include "neutralNPC.h"
+#include "../../../Items/Item.h"
 
 
 namespace Entity
 {
     class itemNPC : public neutralNPC
     {
-    public:
-        itemNPC() = delete;
-        itemNPC(std::string name):
-        neutralNPC(name, "../../assets/Char_Barb_Sprite.png") {}
+    private:
+        std::vector<Item> m_inventory;
 
-        void openShop() override;
+    protected:
+        void drawMainContent() override;
+        void drawFooterContent() override;
+
+    public:
+        itemNPC(const std::string& name);
+
+        void addItem(const Item& item);
+        void openShop() { openGUI(); }
     };
 }
 

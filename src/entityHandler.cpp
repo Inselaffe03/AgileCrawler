@@ -131,7 +131,7 @@ void entityHandler::createPlayer(const b2Vec2& position)
 {
     if (!player)
     {
-        player = std::make_unique<Entity::Player>(100, 100, 0);
+        player = std::make_unique<Entity::Player>(100, 100, 200);
         player->Spawn(m_WorldId, position);
     }
     else

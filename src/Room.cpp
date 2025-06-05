@@ -312,6 +312,8 @@ void Room::setSpawnVectors() {
         trainer_spawns.push_back({getPositionInMeters(x, y)});
       } else if (room_layout[y][x] == 8) {
         player_spawn = getPositionInMeters(x, y);
+      } else if (room_layout[y][x] == 2) {
+        door_positions.push_back(getPositionInMeters(x, y));
       }
     }
   }

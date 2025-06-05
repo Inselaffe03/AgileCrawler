@@ -1,26 +1,44 @@
-// Inventory.h
 #ifndef INVENTORY_H
 #define INVENTORY_H
 #include <vector>
-#include <iostream>
+#include <SFML/Graphics/RenderWindow.hpp>
 #include "../Inventory/Slot.h"
 
 class Slot; // TODO Wieso muss man das hier angeben obwohls importiert ist?
 
+enum INVENTORY_TYPES
+{
+    HOTBAR,
+    PLAYER_INVENTORY,
+    OTHER,
+    NOT_OPENED, //Used if chests already have a set inventory but are not yet opened
+};
+
 class Inventory
 {
+    friend class InventoryManager; //Allows InventoryManager to change the Inventory type
+
 protected:
     int rowLength;
+    INVENTORY_TYPES type; // Type of the inventory. Used for positioning
     std::vector<Slot> slots;
+    int slotSize { 50 };
+
+    void adjustInventoryPosition(int windowHeight, int windowWidth, float& xOffset, float& yOffset, int& leftPos,
+                                 int& topPos) const;
 
 public:
     const int size;
 
     Inventory() = delete;
 
-    Inventory(int size, int rowLength);
+    Inventory(int size, int rowLength, INVENTORY_TYPES type);
 
-    void drawSlots(sf::RenderWindow& window, sf::Event& event, int leftPos, int topPos);
+    ~Inventory();
+
+    void drawSlots(sf::RenderWindow& window, sf::Event& event, int windowHeight, int windowWidth);
+
+    void drawItems(sf::RenderWindow& window, const sf::Event& event, int windowHeight, int windowWidth);
 
     int getSlotIndex(const Slot& slot) const;
 

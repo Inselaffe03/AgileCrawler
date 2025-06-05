@@ -1,0 +1,104 @@
+//
+// Created by patrik on 5/31/25.
+//
+
+#include "collisionHandler.h"
+#include <box2d/box2d.h>
+#include "entityHandler.h"
+#include <SFML/Graphics.hpp>
+
+#include "entities/movableEntities/Enemies/meleeEnemy.h"
+
+using namespace Entity;
+
+void collisionHandler::handleCollision(const b2WorldId& world)
+{
+    b2ContactEvents contactEvents = b2World_GetContactEvents(world);
+    for (int i = 0; i < contactEvents.beginCount; ++i)
+    {
+        b2ContactBeginTouchEvent *beginEvent = contactEvents.beginEvents + i;
+        auto userDataA { b2Shape_GetUserData(beginEvent->shapeIdA) };
+        auto userDataB { b2Shape_GetUserData(beginEvent->shapeIdB) };
+
+        void *otherUserData = nullptr;
+        bool playerInvolved = false;
+
+        if (userDataA == entityHandler::getInstance().getPlayer())
+        {
+            otherUserData = userDataB;
+            playerInvolved = true;
+        }
+        else if (userDataB == entityHandler::getInstance().getPlayer())
+        {
+            otherUserData = userDataA;
+            playerInvolved = true;
+        }
+
+
+        if (playerInvolved && otherUserData != nullptr)
+            handlePlayerCollision(otherUserData);
+        else
+            handleEnemyCollision(beginEvent->shapeIdA, beginEvent->shapeIdB);
+    }
+}
+
+void collisionHandler::handlePlayerCollision(void *otherUserData)
+{
+    for (auto& enemy: entityHandler::getInstance().getEnemies())
+    {
+        if (auto meleeEnemy = dynamic_cast<Entity::meleeEnemy *>(enemy.get()))
+        {
+            if (otherUserData == meleeEnemy->getWeapon() && meleeEnemy->getWeapon()->bm_isSpawned)
+            {
+                entityHandler::getInstance().getPlayer()->damage(meleeEnemy->getWeapon()->getDamage());
+                break;
+            }
+        }
+    }
+
+    for (auto& experience: entityHandler::getInstance().getExperience())
+    {
+        if (otherUserData == experience.get())
+        {
+            entityHandler::getInstance().getPlayer()->addExp(experience->getExp());
+            entityHandler::getInstance().createFadingText(
+                std::to_string(experience->getExp()),
+                sf::Vector2f(experience->getPosition().x * PPM, experience->getPosition().y * PPM), sf::Color::Yellow
+            );
+            experience->Despawn();
+            entityHandler::getInstance().removeExperience(experience.get());
+            break;
+        }
+    }
+
+    for (auto& projectile: entityHandler::getInstance().getProjectiles())
+    {
+        if (otherUserData == projectile.get())
+        {
+            std::cout << "Player hit by projectile" << std::endl;
+        }
+    }
+}
+
+void collisionHandler::handleEnemyCollision(b2ShapeId shapeIdA, b2ShapeId shapeIdB)
+{
+    auto userDataA { b2Shape_GetUserData(shapeIdA) };
+    auto userDataB { b2Shape_GetUserData(shapeIdB) };
+
+
+    for (auto& projectile: entityHandler::getInstance().getProjectiles())
+    {
+        if (userDataA == projectile.get() || userDataB == projectile.get())
+        {
+            // Enemy hit by projectile
+            for (auto& enemy: entityHandler::getInstance().getEnemies())
+            {
+                if (userDataA == enemy.get() || userDataB == enemy.get())
+                {
+                    enemy.get()->onHit(projectile->getDamage());
+                    break;
+                }
+            }
+        }
+    }
+}

@@ -29,7 +29,7 @@ public:
     int moveLeftKey{};
     int moveBackwardKey{};
     int moveRightKey{};
-    int jumpKey{};
+    int attackKey{};
     int inventoryKey{};
 
     /**
@@ -48,6 +48,11 @@ public:
      * Writes all current property values to the configuration file.
      */
     void save() const;
+
+    /**
+     * @brief Binds all keys for the Inputhandler
+     */
+    void bindKeys() const;
 
 private:
     /**

@@ -9,11 +9,13 @@ class PlayerInventory : public Inventory
 public:
     using Inventory::Inventory;
 
-    void drawSlots(sf::RenderWindow& window, sf::Event& event, int windowHeight, int windowWidth);
+    void drawGold(sf::RenderWindow& window, int windowHeight, int windowWidth);
 
     void addGold(int amount);
 
     int getGold() const;
+
+    void updateView(sf::RenderWindow& window);
 
 private:
     int gold { 100 };

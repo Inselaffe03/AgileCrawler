@@ -1,12 +1,29 @@
 #include "Inventory.h"
 
+#include <iostream>
 
-Inventory::Inventory(const int size, const int rowLength) : size(size), rowLength(rowLength)
+#include "InventoryManager.h"
+
+
+Inventory::Inventory(const int size, const int rowLength, const INVENTORY_TYPES type) : rowLength(rowLength),
+    type(type), size(size)
 {
     slots.reserve(size); // Reserve space for the slots
     for (int i = 0; i < size; ++i)
     {
         slots.emplace_back(*this); // Create Slots that have a reference to the Inventory
+    }
+    if (type != NOT_OPENED)
+    {
+        InventoryManager::addOrSetInventory(this, type); // Add the inventory to the currently open inventories
+    }
+}
+
+Inventory::~Inventory()
+{
+    if (type != NOT_OPENED) // Not opened inventories are not part of the InventoryManager and don't need to be removed
+    {
+        InventoryManager::removeInventory(type);
     }
 }
 
@@ -36,16 +53,17 @@ void Inventory::moveSlot(const Inventory& fromInventory, const int fromIndex, co
 
     if (targetSlot.getItem().id == currentSlot.getItem().id && targetSlot.getItem().id != 0)
     { //Checking if both items are the same type and stack them if possible
-        const int maxStack = currentSlot.getItem().maxStackSize;
-        const int totalAmount = targetSlot.getAmount() + currentSlot.getAmount();
+        const int maxStack { currentSlot.getItem().maxStackSize };
+        const int totalAmount { targetSlot.getAmount() + currentSlot.getAmount() };
         if (totalAmount <= maxStack)
-        {
+        { //Reset the old slot to empty
             targetSlot.setAmount(totalAmount);
             currentSlot.setAmount(0);
-            currentSlot.setItem(Item {});
+            Item item {};
+            currentSlot.setItem(item);
             return;
         }
-        // If the stack limit is surpassed
+        // If the stack limit is surpassed, split the items
         targetSlot.setAmount(maxStack);
         currentSlot.setAmount(totalAmount - maxStack);
         return;
@@ -75,16 +93,48 @@ bool Inventory::isAnySlotDragging() const
     return false;
 }
 
-//Drawing the slots (inventory + items)
-void Inventory::drawSlots(sf::RenderWindow& window, sf::Event& event, const int leftPos, const int topPos)
+
+void Inventory::adjustInventoryPosition(const int windowHeight, const int windowWidth, float& xOffset, float& yOffset,
+                                        int& leftPos, int& topPos) const
 {
-    const int slotSize { 50 };
-    float xOffset { 0 }; //Offset for next slot
-    float yOffset { 0 }; //Offset for next row
+    xOffset = { 0 };
+    yOffset = { 0 };
+    leftPos = { 0 };
+    topPos = { ((windowHeight) - (size / rowLength) * slotSize) / 2 };
+
+    if (type == HOTBAR)
+    {
+        topPos = windowHeight - slotSize;
+    }
+    if (InventoryManager::getAllInventories().size() == 3 && type != HOTBAR)
+    {
+        if (type == PLAYER_INVENTORY)
+        {
+            leftPos = (windowWidth - rowLength * slotSize) / 4;
+        }
+        else if (type == OTHER)
+        {
+            leftPos = ((windowWidth - rowLength * slotSize) / 4) * 3;
+        }
+    }
+    else
+    {
+        leftPos = (windowWidth - rowLength * slotSize) / 2;
+    }
+}
+
+//Drawing the slots
+void Inventory::drawSlots(sf::RenderWindow& window, sf::Event& event, const int windowHeight, const int windowWidth)
+{
+    float xOffset;
+    float yOffset;
+    int leftPos;
+    int topPos;
+    adjustInventoryPosition(windowHeight, windowWidth, xOffset, yOffset, leftPos, topPos);
 
     sf::RectangleShape inventoryBorder;
-    inventoryBorder.setSize(sf::Vector2f(rowLength * slotSize + 20, size / rowLength * slotSize + 20));
-    inventoryBorder.setPosition(leftPos - 10, topPos - 10);
+    inventoryBorder.setSize(sf::Vector2f(rowLength * slotSize + 30, size / rowLength * slotSize + 30));
+    inventoryBorder.setPosition(leftPos - 15, topPos - 15);
     inventoryBorder.setFillColor(sf::Color::White);
     inventoryBorder.setOutlineThickness(2.f);
     inventoryBorder.setOutlineColor(sf::Color::White);
@@ -101,8 +151,17 @@ void Inventory::drawSlots(sf::RenderWindow& window, sf::Event& event, const int 
             xOffset = 0;
         }
     }
-    xOffset = 0;
-    yOffset = 0;
+}
+
+void Inventory::drawItems(sf::RenderWindow& window, const sf::Event& event, const int windowHeight,
+                          const int windowWidth)
+{
+    float xOffset;
+    float yOffset;
+    int leftPos;
+    int topPos;
+    adjustInventoryPosition(windowHeight, windowWidth, xOffset, yOffset, leftPos, topPos);
+
     for (int i { 0 }; i < size; i++)
     {
         slots[i].drawItem(leftPos + xOffset, topPos + yOffset, slotSize, window, event);
@@ -114,6 +173,7 @@ void Inventory::drawSlots(sf::RenderWindow& window, sf::Event& event, const int 
         }
     }
 }
+
 
 //Get the index of a slot in the inventory by reference
 int Inventory::getSlotIndex(const Slot& slot) const

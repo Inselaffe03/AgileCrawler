@@ -378,7 +378,7 @@ int main()
                         inventoryVisible = !inventoryVisible;
                     }
 
-                    if (InputHandler::Instance()->keyDown(Settings::get().attackKey))
+                    if (InputHandler::Instance()->keyPress(Settings::get().attackKey))
                     {
                         if (!arrowSpawned)
                         {

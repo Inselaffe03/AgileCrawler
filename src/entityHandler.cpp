@@ -6,7 +6,8 @@
 #include "entities/movableEntities/Player.h"
 #include "entities/movableEntities/Enemies/Enemy.h"
 #include "entities/movableEntities/Enemies/meleeEnemy.h"
-#include "Inventory/InventoryManager.h"
+#include "entities/staticEntities/NPC/experienceNPC.h"
+#include "entities/staticEntities/NPC/itemNPC.h"
 using namespace Entity;
 std::unique_ptr<entityHandler> entityHandler::m_instance = nullptr;
 
@@ -137,7 +138,7 @@ void entityHandler::createPlayer(const b2Vec2& position)
 {
     if (!player)
     {
-        player = std::make_unique<Entity::Player>(100, 100, 0);
+        player = std::make_unique<Entity::Player>(100, 100, 200);
         player->Spawn(m_WorldId, position);
     }
     else
@@ -238,6 +239,11 @@ void entityHandler::render(sf::RenderWindow& window)
         if (projectile->isSpawned())
             projectile->render(window);
     }
+
+    for (auto& npc: npcs)
+    {
+        npc->render(window);
+    }
 }
 
 void entityHandler::createProjectile()
@@ -284,4 +290,39 @@ void entityHandler::removeProjectiles()
 void entityHandler::removeAllItemContainer()
 {
     itemContainer.clear();
+}
+
+void entityHandler::createExpNPC(const b2Vec2& position, std::string name)
+{
+    npcs.emplace_back(std::make_unique<experienceNPC>(name));
+    npcs.back()->Spawn(m_WorldId, position, 1.5f);
+}
+
+void entityHandler::createItemNPC(const b2Vec2& position, std::string name)
+{
+    npcs.emplace_back(std::make_unique<itemNPC>(name));
+    npcs.back()->Spawn(m_WorldId, position, 1.5f);
+}
+
+void entityHandler::removeNPC(const neutralNPC& npc)
+{
+    auto it = std::find_if(npcs.begin(), npcs.end(),
+                           [&npc](const std::unique_ptr<Entity::neutralNPC>& ptr)
+                           {
+                               return ptr.get() == &npc;
+                           });
+
+    if (it != npcs.end())
+    {
+        if ((*it)->isSpawned())
+            (*it)->Despawn();
+
+        npcs.erase(it);
+        npcs.shrink_to_fit();
+    }
+}
+
+std::vector<std::unique_ptr<Entity::neutralNPC> >& entityHandler::getNPCs()
+{
+    return npcs;
 }

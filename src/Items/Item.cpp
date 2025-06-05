@@ -3,28 +3,50 @@
 #include <iostream>
 
 
-Item::Item(const int _id) : id(_id) {
+Item::Item(const Items _id) : id(_id)
+{
     setAttributesById(_id);
 }
 
-Item::Item(const Item &_item) : id(_item.id) {
+Item::Item(const Item& _item) : id(_item.id)
+{
     setAttributesById(_item.id);
 }
 
-Item::Item(Item &&_item)  noexcept : id(_item.id){
+Item::Item(Item&& _item) noexcept : id(_item.id)
+{
     setAttributesById(_item.id);
 }
 
-void Item::setAttributesById(const int _id) {
-    if (_id <= 23) //Weapons
+void Item::setAttributesById(const Items _id)
+{
+    //Resetting old item values to avoid wrong rendering / effect stacking
+    name = "";
+    texturePath = "";
+    textureTopPos = 0;
+    textureLeftPos = 0;
+    textureWidth = 0;
+    textureHeight = 0;
+    maxStackSize = 0;
+    m_effects.clear();
+    m_sprite = sf::Sprite();
+
+    if (_id == Items::None) //Empty Slots need anything else than being reset above
+    {
+        return;
+    }
+
+    if (static_cast<int>(_id) <= 22) //Weapons
     {
         texturePath = "../../assets/items_sprite.png";
-    } else if (_id <= 27) //Potions
+    }
+    else if (static_cast<int>(_id) <= 26) //Potions
     {
         texturePath = "../../assets/potions_sprite.png";
     }
 
-    if (_id == 1) {
+    if (_id == Items::BroadSword)
+    {
         name = "Broad Sword";
         type = "Weapon";
         textureTopPos = 0;
@@ -33,7 +55,9 @@ void Item::setAttributesById(const int _id) {
         textureHeight = 88;
         maxStackSize = 1;
         m_effects.emplace_back(effectType::EXTRA_DAMAGE, amountType::PERCENTAGE, 10);
-    } else if (_id == 2) {
+    }
+    else if (_id == Items::GreatAxe)
+    {
         name = "Great Axe";
         type = "Weapon";
         textureTopPos = 8;
@@ -42,7 +66,9 @@ void Item::setAttributesById(const int _id) {
         textureHeight = 76;
         maxStackSize = 1;
         m_effects.emplace_back(effectType::EXTRA_DAMAGE, amountType::PERCENTAGE, 10);
-    } else if (_id == 3) {
+    }
+    else if (_id == Items::HandAxe)
+    {
         name = "Hand Axe";
         type = "Weapon";
         textureTopPos = 12;
@@ -50,7 +76,9 @@ void Item::setAttributesById(const int _id) {
         textureWidth = 20;
         textureHeight = 56;
         maxStackSize = 1;
-    } else if (_id == 4) {
+    }
+    else if (_id == Items::GreenStaff)
+    {
         name = "Green Staff";
         type = "Weapon";
         textureTopPos = 0;
@@ -59,7 +87,9 @@ void Item::setAttributesById(const int _id) {
         textureHeight = 88;
         maxStackSize = 1;
         m_effects.emplace_back(effectType::POISON, amountType::CONSTANT, 5);
-    } else if (_id == 5) {
+    }
+    else if (_id == Items::RedStaff)
+    {
         name = "Red Staff";
         type = "Weapon";
         textureTopPos = 0;
@@ -68,7 +98,9 @@ void Item::setAttributesById(const int _id) {
         textureHeight = 88;
         maxStackSize = 1;
         m_effects.emplace_back(effectType::LIFE_STEAL, amountType::PERCENTAGE, 10);
-    } else if (_id == 6) {
+    }
+    else if (_id == Items::AdvancedRedStaff)
+    {
         name = "Advanced Red Staff";
         type = "Weapon";
         textureTopPos = 0;
@@ -77,7 +109,9 @@ void Item::setAttributesById(const int _id) {
         textureHeight = 88;
         maxStackSize = 1;
         m_effects.emplace_back(effectType::LIFE_STEAL, amountType::PERCENTAGE, 20);
-    } else if (_id == 7) {
+    }
+    else if (_id == Items::AdvancedGreenStaff)
+    {
         name = "Advanced Green Staff";
         type = "Weapon";
         textureTopPos = 0;
@@ -86,7 +120,9 @@ void Item::setAttributesById(const int _id) {
         textureHeight = 88;
         maxStackSize = 1;
         m_effects.emplace_back(effectType::POISON, amountType::CONSTANT, 10);
-    } else if (_id == 9) {
+    }
+    else if (_id == Items::Gladius)
+    {
         name = "Gladius";
         type = "Weapon";
         textureTopPos = 148;
@@ -94,7 +130,9 @@ void Item::setAttributesById(const int _id) {
         textureWidth = 12;
         textureHeight = 60;
         maxStackSize = 1;
-    } else if (_id == 10) {
+    }
+    else if (_id == Items::RoundWoodenShield)
+    {
         name = "Round Wooden Shield";
         type = "Shield";
         textureTopPos = 152;
@@ -103,7 +141,9 @@ void Item::setAttributesById(const int _id) {
         textureHeight = 56;
         maxStackSize = 1;
         m_effects.emplace_back(effectType::RESISTANCE, amountType::PERCENTAGE, 10);
-    } else if (_id == 11) {
+    }
+    else if (_id == Items::OvalWoodenShield)
+    {
         name = "Oval Wooden Shield";
         type = "Shield";
         textureTopPos = 152;
@@ -112,7 +152,9 @@ void Item::setAttributesById(const int _id) {
         textureHeight = 56;
         maxStackSize = 1;
         m_effects.emplace_back(effectType::RESISTANCE, amountType::PERCENTAGE, 15);
-    } else if (_id == 12) {
+    }
+    else if (_id == Items::SquareWoodenShield)
+    {
         name = "Square Wooden Shield";
         type = "Shield";
         textureTopPos = 152;
@@ -121,7 +163,9 @@ void Item::setAttributesById(const int _id) {
         textureHeight = 56;
         maxStackSize = 1;
         m_effects.emplace_back(effectType::RESISTANCE, amountType::PERCENTAGE, 20);
-    } else if (_id == 13) {
+    }
+    else if (_id == Items::BusterSword)
+    {
         name = "Buster Sword";
         type = "Weapon";
         textureTopPos = 228;
@@ -129,7 +173,9 @@ void Item::setAttributesById(const int _id) {
         textureWidth = 12;
         textureHeight = 60;
         maxStackSize = 1;
-    } else if (_id == 14) {
+    }
+    else if (_id == Items::RoundMetalShield)
+    {
         name = "Round Metal Shield";
         type = "Shield";
         textureTopPos = 220;
@@ -138,7 +184,9 @@ void Item::setAttributesById(const int _id) {
         textureHeight = 56;
         maxStackSize = 1;
         m_effects.emplace_back(effectType::THORNS, amountType::PERCENTAGE, 10);
-    } else if (_id == 15) {
+    }
+    else if (_id == Items::OvalMetalShield)
+    {
         name = "Oval Metal Shield";
         type = "Shield";
         textureTopPos = 220;
@@ -147,7 +195,9 @@ void Item::setAttributesById(const int _id) {
         textureHeight = 56;
         maxStackSize = 1;
         m_effects.emplace_back(effectType::THORNS, amountType::PERCENTAGE, 15);
-    } else if (_id == 16) {
+    }
+    else if (_id == Items::SquareMetalShield)
+    {
         name = "Square Metal Shield";
         type = "Shield";
         textureTopPos = 220;
@@ -156,7 +206,9 @@ void Item::setAttributesById(const int _id) {
         textureHeight = 56;
         maxStackSize = 1;
         m_effects.emplace_back(effectType::THORNS, amountType::PERCENTAGE, 20);
-    } else if (_id == 17) {
+    }
+    else if (_id == Items::Ninjato)
+    {
         name = "Ninjato";
         type = "Weapon";
         textureTopPos = 308;
@@ -164,7 +216,9 @@ void Item::setAttributesById(const int _id) {
         textureWidth = 12;
         textureHeight = 60;
         maxStackSize = 1;
-    } else if (_id == 18) {
+    }
+    else if (_id == Items::Bow)
+    {
         name = "Bow";
         type = "Weapon";
         textureTopPos = 312;
@@ -172,7 +226,9 @@ void Item::setAttributesById(const int _id) {
         textureWidth = 24;
         textureHeight = 52;
         maxStackSize = 1;
-    } else if (_id == 19) {
+    }
+    else if (_id == Items::Arrow)
+    {
         name = "Arrow";
         type = "Ammo";
         textureTopPos = 320;
@@ -180,7 +236,9 @@ void Item::setAttributesById(const int _id) {
         textureWidth = 52;
         textureHeight = 12;
         maxStackSize = 64;
-    } else if (_id == 20) {
+    }
+    else if (_id == Items::Rapier)
+    {
         name = "Rapier";
         type = "Weapon";
         textureTopPos = 388;
@@ -188,7 +246,9 @@ void Item::setAttributesById(const int _id) {
         textureWidth = 20;
         textureHeight = 60;
         maxStackSize = 1;
-    } else if (_id == 21) {
+    }
+    else if (_id == Items::Longbow)
+    {
         name = "Longbow";
         type = "Weapon";
         textureTopPos = 388;
@@ -196,7 +256,9 @@ void Item::setAttributesById(const int _id) {
         textureWidth = 24;
         textureHeight = 68;
         maxStackSize = 1;
-    } else if (_id == 22) {
+    }
+    else if (_id == Items::Crossbow)
+    {
         name = "Crossbow";
         type = "Weapon";
         textureTopPos = 488;
@@ -204,7 +266,9 @@ void Item::setAttributesById(const int _id) {
         textureWidth = 52;
         textureHeight = 46;
         maxStackSize = 1;
-    } else if (_id == 23) {
+    }
+    else if (_id == Items::CrossbowBolt)
+    {
         name = "Crossbow Bolt";
         type = "Ammo";
         textureTopPos = 504;
@@ -212,7 +276,9 @@ void Item::setAttributesById(const int _id) {
         textureWidth = 40;
         textureHeight = 12;
         maxStackSize = 64;
-    } else if (_id == 24) {
+    }
+    else if (_id == Items::RegenerationPotion)
+    {
         name = "Regeneration Potion";
         type = "Potion";
         textureTopPos = 0;
@@ -221,7 +287,9 @@ void Item::setAttributesById(const int _id) {
         textureHeight = 135;
         maxStackSize = 16;
         m_effects.emplace_back(effectType::REGENERATION, amountType::CONSTANT, 10);
-    } else if (_id == 25) {
+    }
+    else if (_id == Items::InstantHealPotion)
+    {
         name = "Instant Heal Potion";
         type = "Potion";
         textureTopPos = 0;
@@ -230,7 +298,9 @@ void Item::setAttributesById(const int _id) {
         textureHeight = 135;
         maxStackSize = 16;
         m_effects.emplace_back(effectType::INSTANT_HEAL, amountType::CONSTANT, 40);
-    } else if (_id == 26) {
+    }
+    else if (_id == Items::ManaRegenerationPotion)
+    {
         name = "Mana Regeneration Potion";
         type = "Potion";
         textureTopPos = 0;
@@ -239,7 +309,9 @@ void Item::setAttributesById(const int _id) {
         textureHeight = 135;
         maxStackSize = 16;
         m_effects.emplace_back(effectType::MANA_REGENERATION, amountType::CONSTANT, 10);
-    } else if (_id == 27) {
+    }
+    else if (_id == Items::LuckPotion)
+    {
         name = "Luck Potion";
         type = "Potion";
         textureTopPos = 0;
@@ -248,8 +320,10 @@ void Item::setAttributesById(const int _id) {
         textureHeight = 135;
         maxStackSize = 16;
         m_effects.emplace_back(effectType::LUCK, amountType::PERCENTAGE, 20);
-    } else {
-        std::cerr << "Item ID " << _id << " is invalid." << std::endl;
+    }
+    else
+    {
+        std::cerr << "Item Index " << static_cast<int>(_id) << " is invalid." << std::endl;
     }
 
     m_texture.loadFromFile(texturePath, sf::IntRect(textureLeftPos, textureTopPos, textureWidth, textureHeight));
@@ -259,7 +333,8 @@ void Item::setAttributesById(const int _id) {
     m_sprite.setOrigin(m_sprite.getLocalBounds().width / 2.f, m_sprite.getLocalBounds().height / 2.f);
 }
 
-sf::Vector2f Item::getPosition() const {
+sf::Vector2f Item::getPosition() const
+{
     return m_sprite.getPosition();
 }
 
@@ -268,61 +343,73 @@ sf::Vector2f Item::getPosition() const {
 /// @param window current window to draw to
 /// @param posX x position relative to window. (relative to the centerpoint of the item)
 /// @param posY y position relative to window. (relative to the centerpoint of the item)
-void Item::render(sf::RenderWindow &window, const float posX, const float posY) {
+void Item::render(sf::RenderWindow& window, const float posX, const float posY)
+{
     m_sprite.setPosition(posX, posY);
     window.draw(m_sprite);
 }
 
-std::string Item::getDisplayEffects() const {
+std::string Item::getDisplayEffects() const
+{
     std::string displayEffects;
-    for (const auto &effect: m_effects) {
-        switch (effect.m_effectType) {
+    for (const auto& effect: m_effects)
+    {
+        switch (effect.m_effectType)
+        {
             case effectType::THORNS:
-                displayEffects += "Thorns: " + std::to_string(effect.m_amount) + "%\n";
+                displayEffects += "Thorns: +" + std::to_string(effect.m_amount) + "%\n";
                 break;
             case effectType::POISON:
-                displayEffects += "Poison: " + std::to_string(effect.m_amount) + "\n";
+                displayEffects += "Poison: -" + std::to_string(effect.m_amount) + "HP / Sec\n";
                 break;
             case effectType::RESISTANCE:
-                displayEffects += "Resistance: " + std::to_string(effect.m_amount) + "%\n";
+                displayEffects += "Resistance: +" + std::to_string(effect.m_amount) + "%\n";
                 break;
             case effectType::LUCK:
-                displayEffects += "Luck: " + std::to_string(effect.m_amount) + "%\n";
+                displayEffects += "Luck: +" + std::to_string(effect.m_amount) + "%\n";
                 break;
             case effectType::REGENERATION:
-                displayEffects += "Regeneration: " + std::to_string(effect.m_amount) + "\n";
+                displayEffects += "Regeneration: +" + std::to_string(effect.m_amount) + "HP / Sec\n";
                 break;
             case effectType::INSTANT_HEAL:
-                displayEffects += "Instant Heal: " + std::to_string(effect.m_amount) + "\n";
+                displayEffects += "Instant Heal: +" + std::to_string(effect.m_amount) + "\n";
                 break;
             case effectType::EXTRA_DAMAGE:
-                displayEffects += "Extra Damage: " + std::to_string(effect.m_amount) + "%\n";
+                displayEffects += "Extra Damage: +" + std::to_string(effect.m_amount) + "%\n";
                 break;
             case effectType::MANA_REGENERATION:
-                displayEffects += "Mana Regeneration: " + std::to_string(effect.m_amount) + "\n";
+                displayEffects += "Mana Regeneration: +" + std::to_string(effect.m_amount) + "HP / Sec\n";
                 break;
             case effectType::LIFE_STEAL:
-                displayEffects += "Life Steal: " + std::to_string(effect.m_amount) + "%\n";
+                displayEffects += "Life Steal: +" + std::to_string(effect.m_amount) + "%\n";
                 break;
             default:
                 std::cerr << "Effect Type not in Display Function: " << static_cast<int>(effect.m_effectType) <<
-                          std::endl;
+                        std::endl;
                 break;
         }
     }
     return displayEffects;
 }
 
-Item &Item::operator=(Item const &_item) {
+std::string Item::getAdditionalDisplayInfo()
+{
+    return ""; //For some items, no additional info is needed
+}
+
+
+Item& Item::operator=(Item const& _item)
+{
     this->id = _item.id;
     this->setAttributesById(this->id);
     return *this;
 }
 
-Item &Item::operator=(Item &&_item)  noexcept {
-    if (this == &_item) return *this;
+Item& Item::operator=(Item&& _item) noexcept
+{
+    if (this == &_item)
+        return *this;
     this->id = _item.id;
     this->setAttributesById(this->id);
     return *this;
 }
-

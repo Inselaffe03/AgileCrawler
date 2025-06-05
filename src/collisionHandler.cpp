@@ -48,7 +48,7 @@ void collisionHandler::handlePlayerCollision(void *otherUserData)
     {
         if (auto meleeEnemy = dynamic_cast<Entity::meleeEnemy *>(enemy.get()))
         {
-            if (meleeEnemy->getWeapon()->bm_isSpawned && otherUserData == meleeEnemy->getWeapon())
+            if (otherUserData == meleeEnemy->getWeapon() && meleeEnemy->getWeapon()->bm_isSpawned)
             {
                 entityHandler::getInstance().getPlayer()->onHit(meleeEnemy->getWeapon()->getDamage());
                 break;

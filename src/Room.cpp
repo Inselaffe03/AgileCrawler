@@ -222,5 +222,5 @@ std::vector<Room> readRoomData(const char* fileName, b2WorldId myWorldId) {
     std::cout << "Error " << e << ": File does not exist.\n";
   }
 
-
+  return returnVector;
 }

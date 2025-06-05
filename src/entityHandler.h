@@ -12,6 +12,7 @@
 #include "entities/staticEntities/ItemContainer.h"
 #include "entities/staticEntities/Experience/Experience.h"
 #include "entities/staticEntities/Experience/FadingText.h"
+#include "entities/staticEntities/NPC/neutralNPC.h"
 
 ///
 /// @brief entityHandler is a singleton class which manages all entities
@@ -74,6 +75,8 @@ public:
     void createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, b2Vec2 _position);
     void createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, b2Vec2 _position, std::vector<Item> _items, std::vector<int> _amounts);
 
+    void createExpNPC(const b2Vec2& position, std::string name);
+    void createItemNPC(const b2Vec2& position, std::string name);
 
     ///
     /// @param deltaTime
@@ -97,6 +100,8 @@ public:
     /// removes all itemContainers from the world
     void removeAllItemContainer();
 
+    void removeNPC(const Entity::neutralNPC& npc);
+
     ///
     /// @param window
     /// calls the render function of all entities
@@ -111,6 +116,7 @@ public:
     std::vector<std::unique_ptr<FadingText> >& getFadingTexts();
 
     std::vector<std::unique_ptr<Projectile>>& getProjectiles();
+    std::vector<std::unique_ptr<Entity::neutralNPC> >& getNPCs();
 
     std::vector<std::unique_ptr<Entity::ItemContainer>>& getItemContainer();
 
@@ -125,6 +131,7 @@ private:
     std::vector<std::unique_ptr<Entity::MovableEntity> > movableEntities;
     std::vector<std::unique_ptr<FadingText> > fadingTexts;
     std::vector<std::unique_ptr<Entity::ItemContainer> > itemContainer;
+    std::vector<std::unique_ptr<Entity::neutralNPC>> npcs;
 
     b2WorldId m_WorldId;
 };

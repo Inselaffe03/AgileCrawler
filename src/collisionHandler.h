@@ -6,7 +6,6 @@
 #define COLLISSIONHANDLER_H
 
 #include <box2d/box2d.h>
-#include "entityHandler.h"
 
 class collisionHandler
 {

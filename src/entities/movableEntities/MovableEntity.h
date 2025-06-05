@@ -53,6 +53,15 @@ namespace Entity
         /// \return position
         b2Vec2 getPosition() const;
 
+        /// set position of players physics body
+        /// \param _position new position
+        void setPosition(b2Vec2 _position);
+
+        /// set position of players physics body
+        /// \param x x position
+        /// \param y y position
+        void setPosition(float x, float y);
+
         /// get linear velocity of the physics body
         /// \return linear velocity
         b2Vec2 getLinearVelocity() const;

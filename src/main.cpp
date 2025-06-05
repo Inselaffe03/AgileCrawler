@@ -199,6 +199,7 @@ int main()
                 //Choosing the current room
                 Level tempRoom {static_cast<int>(room_list.size()),0};
                 std::vector<Level> currentRoom {tempRoom};
+                std::vector<Level*> currentRoomPointer {&currentRoom[0]};
                 Level* newLevelIndex;
                 Level* level_index {&currentRoom[0]};
                 int room_index {currentRoom[0].getRoom()};
@@ -339,9 +340,9 @@ int main()
                         meleeEnemy.setCurrentHp(meleeEnemy.getCurrentHp() - 10);
                         std::cout << "Enemy HP: " << meleeEnemy.getCurrentHp() << std::endl;
                     }
-
                     if (ImGui::Button("Go North"))
                     {
+                        std::cout << "N" << std::endl;
                         if (room_list[room_index].getIsRoomLoaded())
                         {
                             room_index = level_index->getRoom();
@@ -351,12 +352,13 @@ int main()
                             {
                                 tempRoom = Level(room_list.size());
                                 currentRoom.push_back(tempRoom);
+                                currentRoomPointer.push_back(&currentRoom.back());
                                 level_index->setNorth(&currentRoom.back());
                             }
 
                             newLevelIndex = level_index->getNorth();
                             level_index = newLevelIndex;
-                            level_index->euclidifier(currentRoom);
+                            level_index->euclidifier(currentRoom, currentRoomPointer);
                             room_index = level_index->getRoom();
                             std::cout << "Room: " << level_index->getRoom() << " X: " << level_index->getMapX() << ", Y: " << level_index->getMapY() << std::endl;
                         }
@@ -366,6 +368,7 @@ int main()
 
                     if (ImGui::Button("Go West"))
                     {
+                        std::cout << "W" << std::endl;
                         if (room_list[room_index].getIsRoomLoaded())
                         {
                             room_index = level_index->getRoom();
@@ -380,7 +383,7 @@ int main()
 
                             newLevelIndex = level_index->getWest();
                             level_index = newLevelIndex;
-                            level_index->euclidifier(currentRoom);
+                            level_index->euclidifier(currentRoom, currentRoomPointer);
                             room_index = level_index->getRoom();
                             std::cout << "Room: " << level_index->getRoom() << " X: " << level_index->getMapX() << ", Y: " << level_index->getMapY() <<std::endl;
                         }
@@ -390,6 +393,7 @@ int main()
                     ImGui::SameLine();
                     if (ImGui::Button("Go East"))
                     {
+                        std::cout << "E" << std::endl;
                         if (room_list[room_index].getIsRoomLoaded())
                         {
                             room_index = level_index->getRoom();
@@ -404,7 +408,7 @@ int main()
 
                             newLevelIndex = level_index->getEast();
                             level_index = newLevelIndex;
-                            level_index->euclidifier(currentRoom);
+                            level_index->euclidifier(currentRoom, currentRoomPointer);
                             room_index = level_index->getRoom();
                             std::cout << "Room: " << level_index->getRoom() << " X: " << level_index->getMapX() << ", Y: " << level_index->getMapY() << std::endl;
 
@@ -415,6 +419,7 @@ int main()
 
                     if (ImGui::Button("Go South"))
                     {
+                        std::cout << "S" << std::endl;
                         if (room_list[room_index].getIsRoomLoaded())
                         {
                             room_index = level_index->getRoom();
@@ -429,7 +434,7 @@ int main()
 
                             newLevelIndex = level_index->getSouth();
                             level_index = newLevelIndex;
-                            level_index->euclidifier(currentRoom);
+                            level_index->euclidifier(currentRoom, currentRoomPointer);
                             room_index = level_index->getRoom();
                             std::cout << "Room: " << level_index->getRoom() << " X: " << level_index->getMapX() << ", Y: " << level_index->getMapY() << std::endl;
                         }

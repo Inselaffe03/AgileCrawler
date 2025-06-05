@@ -47,7 +47,7 @@ public:
     void blockadeSouth(bool block);
     void blockadeWest(bool block);
 
-    void euclidifier(std::vector<Level> level);
+    void euclidifier(std::vector<Level> level, std::vector<Level*> ptr);
 };
 
 

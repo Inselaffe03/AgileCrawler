@@ -110,3 +110,10 @@ void meleeEnemy::render(sf::RenderWindow& window)
 void meleeEnemy::doAttack(Player& player)
 {
 }
+
+void meleeEnemy::Despawn()
+{
+    MovableEntity::Despawn();
+    if (m_weapon)
+        m_weapon->Despawn();
+}

@@ -7,6 +7,7 @@
 
 #include "SFML/Graphics.hpp"
 #include "MovableEntity.h"
+#include "../staticEntities/Experience/FadingText.h"
 
 #define PLAYER_SIZE 20
 
@@ -18,6 +19,9 @@ namespace Entity
         int hp;
         int hpMax;
         int m_xpAmount;
+        sf::Texture heartTexture;
+        sf::Font font;
+
         std::map<std::string, int> m_traits {
         { "Strength", 0 }, { "Dexterity", 0 }, { "Vigor", 0 }, { "Charisma", 0 }
         };
@@ -26,6 +30,8 @@ namespace Entity
         Player(int _hp, int _hpMax, int _xp);
 
         ~Player() = default;
+
+        void damage(int damage);
 
         int getHp();
 
@@ -38,6 +44,8 @@ namespace Entity
         void addExp(int _exp);
 
         int getExp() const { return m_xpAmount; }
+
+        void render(sf::RenderWindow& window) override;
 
         auto getTraits() const { return m_traits; }
         int getLevel() const { return m_level; }

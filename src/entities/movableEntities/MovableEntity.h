@@ -47,7 +47,7 @@ namespace Entity
         void Spawn(b2WorldId worldId, b2Vec2 position);
 
         /// destroys the object and its childs
-        void Despawn();
+        virtual void Despawn();
 
         /// get position of the physics body
         /// \return position
@@ -91,7 +91,8 @@ namespace Entity
 
         /// render the object to the window
         /// \param window the window, the object is drawn to
-        void render(sf::RenderWindow &window);
+        virtual void render(sf::RenderWindow &window);
+
         bool isSpawned() const {
             return bm_isSpawned;
         }

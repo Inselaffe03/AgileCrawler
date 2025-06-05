@@ -16,10 +16,9 @@ entityHandler::entityHandler(const b2WorldId worldId)
 {
 }
 
-entityHandler::~entityHandler()
+void entityHandler::destroyInstance()
 {
-    removeEnemies();
-    removeProjectiles();
+    m_instance.reset();
 }
 
 void entityHandler::updateEntities(float deltaTime)

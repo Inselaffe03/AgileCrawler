@@ -23,7 +23,12 @@ public:
     static entityHandler& getInstance(const b2WorldId worldId)
     {
         if (!m_instance)
+        {
             m_instance.reset(new entityHandler(worldId));
+        }else
+        {
+            m_instance->m_WorldId = worldId;
+        }
 
         return *m_instance;
     }
@@ -36,7 +41,10 @@ public:
         return *m_instance;
     }
 
-    ~entityHandler();
+    ///
+    /// Destroys the singleton instance and releases all resources.
+    ///
+    static void destroyInstance();
 
     ///
     /// @param position

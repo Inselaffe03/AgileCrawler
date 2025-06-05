@@ -30,7 +30,20 @@ void ItemContainer::setItem(const int pos, Item item, int amount)
     inventory.getSlot(pos).setItem(item);
     inventory.getSlot(pos).setAmount(amount);
 }
+void ItemContainer::setRandomItems(const int amount)
+{
+    std::random_device rd;
+    std::mt19937 gen(rd());
+    std::uniform_int_distribution<> distr(1, 26);
+    std::uniform_real_distribution<> distr2(0, 1);
 
+    for (int i = 0; i < amount; i++)
+    {
+        inventory.getSlot(i).setItem(Item(Items(distr(gen))));
+        inventory.getSlot(i).setAmount(ceil(inventory.getSlot(i).getItem().maxStackSize * distr2(gen)));
+    }
+
+}
 void ItemContainer::clearItem(const int pos)
 {
     inventory.getSlot(pos).setItem({});
@@ -62,4 +75,11 @@ bool ItemContainer::isEmpty() {
         }
     }
     return true;
+}
+
+void ItemContainer::setAllItems(std::vector<Item> _items, std::vector<int> _amounts) {
+    clearAllItems();
+    for (int i = 0; i < _items.size(); i++) {
+        setItem(i, _items[i], _amounts[i]);
+    }
 }

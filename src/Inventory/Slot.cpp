@@ -1,14 +1,15 @@
 #include "Slot.h"
 
+#include <iostream>
 #include <sstream>
 
 #include "InventoryManager.h"
 
-void Slot::setItem(Item _item)
+void Slot::setItem(const Item& _item)
 {
-    //Set the _item in the slot
+    //Set the item in the slot
     item = _item;
-    if (item.id != 0) //Check if the _item is empty
+    if (item.id != Items::None) //Check if the item is empty
     {
         hasItem = true;
     }
@@ -60,10 +61,17 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
 {
     if (hasItem)
     {
+        static sf::Clock hoverClock;
+        static const Slot *lastHoveredSlot { nullptr };
+
+        const sf::Vector2i mousePos = sf::Mouse::getPosition(window);
+
         if (!isDragging)
         {
             item.render(window, x + SlotSize / 2, y + SlotSize / 2);
         }
+
+        if (inventorySlot.getGlobalBounds().contains(static_cast<float>(mousePos.x), static_cast<float>(mousePos.y)))
         // Drag-and-Drop-Logic
         const sf::Vector2i mousePos = sf::Mouse::getPosition(window);
         const sf::Vector2f mouseWorldPos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
@@ -82,10 +90,6 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
             }
             else
             {
-                // Hover-Effect after one second of hovering over the item
-                static sf::Clock hoverClock;
-                static const Slot *lastHoveredSlot { nullptr };
-
                 if (lastHoveredSlot != this)
                 {
                     hoverClock.restart();
@@ -94,9 +98,19 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
 
                 if (hoverClock.getElapsedTime().asSeconds() > 1.0f)
                 {
-                    //Drawing Item Info
-                    std::string itemInfo = item.name + "\n" +item.getDisplayEffects() + "Amount: " + std::to_string(amount);
-                    // Calculating the size of the background rectangle by counting the lines
+                    //Hover Effect to display item information
+                    //Display details based on the item type
+                    std::string itemInfo {item.name};
+                    // if (item.id != Items::CrossbowBolt) //Change to item type ammunition once that's done...
+                    // {
+                    //     itemInfo += "\n" + item.getAdditionalDisplayInfo();
+                    //     std::cout << item.getAdditionalDisplayInfo() << std::endl;
+                    // }
+                    if (item.maxStackSize > 1)
+                    {
+                        itemInfo += "\nAmount: " + std::to_string(amount);
+                    }
+                    itemInfo += "\n" + item.getDisplayEffects();
                     std::istringstream iss(itemInfo);
                     std::string line;
                     int lineCounter = 0;
@@ -105,7 +119,8 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
                     label.setFont(font);
                     label.setCharacterSize(16);
                     label.setFillColor(sf::Color::Black);
-                    while (std::getline(iss, line)) {
+                    while (std::getline(iss, line))
+                    {
                         label.setString(line);
                         if (float lineWidth = label.getLocalBounds().width; lineWidth > maxLineWidth)
                             maxLineWidth = lineWidth;
@@ -128,13 +143,22 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
                     iss.clear();
                     iss.seekg(0);
                     int currentLineHeight = 0;
-                    while (std::getline(iss, line)) {
+                    while (std::getline(iss, line))
+                    {
                         label.setString(line);
-                        label.setPosition(x + horizontalPadding / 2, y - hoverHeight + verticalPadding / 2 + currentLineHeight);
+                        label.setPosition(x + horizontalPadding / 2,
+                                          y - hoverHeight + verticalPadding / 2 + currentLineHeight);
                         window.draw(label);
                         currentLineHeight += lineHeight;
                     }
                 }
+            }
+        }
+        else
+        {
+            if (lastHoveredSlot == this)
+            {
+                lastHoveredSlot = nullptr;
             }
         }
 
@@ -168,6 +192,7 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
                         }
                     }
                 }
+                isDragging = false; //Reset the dragging state properly
             }
         }
     }

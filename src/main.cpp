@@ -4,25 +4,17 @@
 //c++
 #include <iostream>
 
-//imgui-SFML integration
+// libs
 #include "imgui.h"
 #include "imgui-SFML.h"
-
-// SFML for rendering and window management
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/System/Clock.hpp>
 #include <SFML/Window/Event.hpp>
-
-// Box2D physics engine
 #include "SFML/Graphics/Sprite.hpp"
-#include <numbers>
-
-//box2d
 #include "box2d/box2d.h"
 
-//custom
+// custom
 #include "collisionHandler.h"
-#include "entities/movableEntities/Player.h"
 #include "Constants.h"
 #include "startmenu.h"
 #include "Settings/SettingsMenu.h"
@@ -49,6 +41,8 @@ enum class AppState
 {
     Menu, Settings, Credits, Game, Exit, GameLoop
 };
+
+
 
 /**
  * @brief Entry point of the AgileCrawler application.
@@ -134,16 +128,58 @@ int main()
 
                     ImGui::SFML::Update(m_Window, m_CreditsClock.restart());
 
+                    constexpr float c_padding = 300.0f;
+                    const sf::Vector2u c_winSize = m_Window.getSize();
+
+                    ImGui::SetNextWindowPos(ImVec2(2*c_padding, c_padding), ImGuiCond_Always);
+                    ImGui::SetNextWindowSize(
+                        ImVec2(c_winSize.x - 4*c_padding, c_winSize.y - 2 * c_padding),
+                        ImGuiCond_Always
+                    );
+
+
                     // Render Credits UI
                     ImGui::Begin("Credits",
                                  nullptr,
                                  ImGuiWindowFlags_NoTitleBar |
                                  ImGuiWindowFlags_NoResize |
-                                 ImGuiWindowFlags_AlwaysAutoResize);
+                                 ImGuiWindowFlags_AlwaysAutoResize |
+                                 ImGuiWindowFlags_NoMove
+                                 );
+                    ImGui::TextColored(ImVec4(1.0f, 0.0f, 1.0f, 1.0f),"Agile Crawler");
+
+                    ImGui::Spacing();
+                    ImGui::Separator();
+                    ImGui::Spacing();
+
+                    ImGui::Text("Product Owner - Mark Triloff");
+                    ImGui::Text("Scrum Master - Jason Buche");
+                    ImGui::Text("Dev - Max Bergmann");
+                    ImGui::Text("Dev - Christian Hohner");
+                    ImGui::Text("Dev - Patrik Kallaba");
+                    ImGui::Text("Dev - Malte Kiehn");
+                    ImGui::Text("Dev - Lukas Lensinger");
+                    ImGui::Text("Dev - Justus Sager");
+                    ImGui::Text("Dev - Lukas Schlicher");
+                    ImGui::Text("Dev - Michael Jerome Titze");
+
+                    ImGui::Spacing();
+                    ImGui::Separator();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Text("                      ");
+                    ImGui::SameLine();
                     if (ImGui::Button("<< Back"))
                         b_Back = true;
+                    ImGui::SameLine();
+                    ImGui::Text("                      ");
                     ImGui::End();
-
                     m_Window.clear();
                     ImGui::SFML::Render(m_Window);
                     m_Window.display();
@@ -170,35 +206,6 @@ int main()
                 collisionHandler collisionHandler;
                 //creating the default room
                 Room room(m_WorldId);
-                //calculate offset to center the room later
-                int offsetX{(WINDOW_WIDTH - room.room_width * room.tile_size) / 2};
-                int offsetY{(WINDOW_HEIGHT - room.room_height * room.tile_size) / 2};
-
-                //creating custom room
-                int layout[ROOM_HEIGHT][ROOM_WIDTH] = {
-                    {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
-                    {1, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1},
-                    {1, 3, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 3, 1},
-                    {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                    {1, 0, 4, 0, 0, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 0, 0, 4, 0, 1},
-                    {1, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 1},
-                    {1, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 1},
-                    {1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                    {1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1},
-                    {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                    {2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2},
-                    {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                    {1, 3, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 3, 1},
-                    {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1},
-                    {1, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 4, 0, 1},
-                    {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 1},
-                    {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 1},
-                    {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                    {1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1},
-                    {1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 1},
-                    {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
-                };
-                Room customRoom{m_WorldId, layout};
 
                 //Reading a list of rooms from a file and saving them in a vector
                 std::vector<Room> room_list = readRoomData("../../assets/rooms/roomlist.txt", m_WorldId);
@@ -210,7 +217,7 @@ int main()
                 Level* newLevelIndex;
                 Level* level_index {&currentRoom[0]};
                 int room_index {currentRoom[0].getRoom()};
-                room_index->setIsRoomCleared(true);
+                room_list[room_index].setIsRoomCleared(true);
 
 
                 // Calculate physics scaling
@@ -263,10 +270,8 @@ int main()
 
                 // create a chestsa
                 entityHandler::getInstance().createItemContainer(
-                    CONTAINER_TYPE::CHEST, 10, 5,
-                    { 10, 10 },
-                    { Item(15), Item(18), Item(26) },
-                    { 1, 2, 3 }
+                        CONTAINER_TYPE::CHEST, 10, 5,
+                        {10, 10}
                 );
 
                 //creating a MovingItem a la manzke
@@ -275,7 +280,7 @@ int main()
 
                 b2Vec2 enemyPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
                 //creating a melee enemy
-                entityHandler::getInstance().createEnemy(enemyPosition, { Item(15) }, { 1 });
+                entityHandler::getInstance().createEnemy(enemyPosition, {Item(Items::GreenStaff)}, {1});
 
                 b2Vec2 npcPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
                 entityHandler::getInstance().createExpNPC(npcPosition, "Achilles");
@@ -287,11 +292,11 @@ int main()
                 bool inventoryVisible = false;
 
                 //Test Item for the inventory
-                playerInventory.getSlot(0).setItem(Item(15));
+                playerInventory.getSlot(0).setItem(Item(Items::BusterSword));
                 playerInventory.getSlot(0).setAmount(1);
-                playerInventory.getSlot(1).setItem(Item(18));
+                playerInventory.getSlot(1).setItem(Item(Items::RegenerationPotion));
                 playerInventory.getSlot(1).setAmount(2);
-                playerInventory.getSlot(2).setItem(Item(26));
+                playerInventory.getSlot(2).setItem(Item(Items::CrossbowBolt));
                 playerInventory.getSlot(2).setAmount(3);
 
                 bool m_GamePaused { false };

@@ -21,7 +21,7 @@ void Enemy::drop(b2Vec2 expPos)
     {
          std::cout << "Enemy::drop: Dropped " << m_experience << " experience!" << std::endl;
         entityHandler::getInstance().createExperience(expPos, m_experience);
-        entityHandler::getInstance().createItemContainer(CONTAINER_TYPE::LOOTBAG, 1, 1, expPos, dropItems, dropItemAmounts);
+        entityHandler::getInstance().createItemContainer(CONTAINER_TYPE::LOOTBAG, 3, 1, expPos, dropItems, dropItemAmounts);
     }
 }
 

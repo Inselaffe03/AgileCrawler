@@ -4,30 +4,21 @@
 //c++
 #include <iostream>
 
-//imgui-SFML integration
+// libs
 #include "imgui.h"
 #include "imgui-SFML.h"
-
-// SFML for rendering and window management
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/System/Clock.hpp>
 #include <SFML/Window/Event.hpp>
-
-// Box2D physics engine
 #include "SFML/Graphics/Sprite.hpp"
-#include <numbers>
-
-//box2d
 #include "box2d/box2d.h"
 
-//custom
+// custom
 #include "collisionHandler.h"
-#include "entities/movableEntities/Player.h"
 #include "Constants.h"
 #include "startmenu.h"
 #include "Settings/SettingsMenu.h"
 #include "InputHandler.h"
-#include "entities/movableEntities/Enemies/meleeEnemy.h"
 #include "Room.h"
 #include "entities/movableEntities/Projectile/Projectile.h"
 #include "Inventory/PlayerInventory.h"
@@ -271,10 +262,8 @@ int main()
 
                 // create a chestsa
                 entityHandler::getInstance().createItemContainer(
-                    CONTAINER_TYPE::CHEST, 10, 5,
-                    { 10, 10 },
-                    { Item(15), Item(18), Item(26) },
-                    { 1, 2, 3 }
+                        CONTAINER_TYPE::CHEST, 10, 5,
+                        {10, 10}
                 );
 
                 //creating a MovingItem a la manzke
@@ -283,7 +272,7 @@ int main()
 
                 b2Vec2 enemyPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
                 //creating a melee enemy
-                entityHandler::getInstance().createEnemy(enemyPosition, { Item(15) }, { 1 });
+                entityHandler::getInstance().createEnemy(enemyPosition, {Item(Items::GreenStaff)}, {1});
 
                 b2Vec2 npcPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
                 entityHandler::getInstance().createExpNPC(npcPosition, "Achilles");
@@ -295,11 +284,11 @@ int main()
                 bool inventoryVisible = false;
 
                 //Test Item for the inventory
-                playerInventory.getSlot(0).setItem(Item(15));
+                playerInventory.getSlot(0).setItem(Item(Items::BusterSword));
                 playerInventory.getSlot(0).setAmount(1);
-                playerInventory.getSlot(1).setItem(Item(18));
+                playerInventory.getSlot(1).setItem(Item(Items::RegenerationPotion));
                 playerInventory.getSlot(1).setAmount(2);
-                playerInventory.getSlot(2).setItem(Item(26));
+                playerInventory.getSlot(2).setItem(Item(Items::CrossbowBolt));
                 playerInventory.getSlot(2).setAmount(3);
 
                 bool m_GamePaused { false };

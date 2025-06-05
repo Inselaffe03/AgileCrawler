@@ -3,6 +3,7 @@
 
 #include <SFML/Graphics/RenderWindow.hpp>
 #include "Settings.h"
+#include "../Menus/Menu.h"
 
 /**
  * @struct KeybindEntry
@@ -24,27 +25,16 @@ struct KeybindEntry {
  * The SettingsMenu class manages the display and interaction of the settings menu,
  * including key bindings and audio/difficulty settings.
  */
-class SettingsMenu {
+class SettingsMenu : public Menu {
 public:
     /**
      * @brief Constructs a SettingsMenu with the target render window.
-     * 
+     *
      * @param window Reference to the SFML RenderWindow where the settings menu will be rendered.
      */
     explicit SettingsMenu(sf::RenderWindow& window);
 
-    /**
-     * @brief Runs the settings menu event loop.
-     * 
-     * Processes events and displays the menu until the user exits or closes the window.
-     * @return User's action or selection (0 for "Save & Back", -1 for cancel/close).
-     */
-    int run();
-
 private:
-    sf::RenderWindow& m_window;  ///< Reference to the SFML window for rendering the menu.
-    bool m_shouldExit;           ///< Indicates whether the menu loop should exit.
-    int  m_choice;               ///< Stores the exit code.
     mutable int m_waitingForKey; ///< Temporarily stores the id of the key being rebound.
     Settings& settings;          ///< Reference to the global settings instance.
     std::vector<KeybindEntry> m_keybinds; ///< List of user-configurable key bindings.
@@ -52,12 +42,12 @@ private:
     /**
      * @brief Renders the settings menu interface.
      */
-    void renderMenu();
+    void renderMenu() override;
 
     /**
      * @brief Processes window and input events.
      */
-    void processEvents();
+    void processEvents() override;
 
     /**
      * @brief Checks if the given key code is already assigned to a different action.

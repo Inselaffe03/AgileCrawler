@@ -10,7 +10,6 @@
 #include "../../staticEntities/Experience/Experience.h"
 #include "../../../Items/Item.h"
 
-
 namespace Entity
 {
     class Enemy : public MovableEntity

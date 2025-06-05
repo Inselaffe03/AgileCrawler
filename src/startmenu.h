@@ -10,11 +10,13 @@
 #include <SFML/Graphics/Text.hpp>
 #include <array>
 
+#include "Menus/Menu.h"
+
 /**
  * @class StartMenu
  * @brief Displays an interactive start menu with multiple options.
  */
-class StartMenu {
+class StartMenu : public Menu {
 public:
     /**
      * @brief Constructs a StartMenu using the given window.
@@ -26,7 +28,7 @@ public:
      * @brief Runs the menu loop until a selection occurs or window closes.
      * @return Index of chosen option, or -1 if closed.
      */
-    int run();
+    int run() override;
 
     /**
      * @brief Retrieves the last choice made.
@@ -41,7 +43,6 @@ public:
     bool shouldExit() const noexcept;
 
 private:
-    sf::RenderWindow&              m_window;            ///< Reference to render window
     sf::Font                       m_font;              ///< Font for button texts
     sf::Texture                    m_backgroundTexture; ///< Background image texture
     sf::Sprite                     m_backgroundSprite;  ///< Background sprite
@@ -49,16 +50,13 @@ private:
     std::array<sf::Text, 5>           m_buttonTexts;    ///< Button text labels
 
     int  m_activeIndex;   ///< Index of button currently pressed
-    int  m_choice;        ///< Final chosen button index
-    bool m_shouldExit;    ///< Flag to exit menu
 
     // Modular helper methods
     void loadAssets();      ///< Load font and background image
     void setupButtons();    ///< Initialize button shapes and labels
-    void processEvents();   ///< Poll and handle SFML events
+    void processEvents() override;   ///< Poll and handle SFML events
     void updateStates();    ///< Update hover and click state
-    void renderMenu();      ///< Draw menu to window
-private:
+    void renderMenu() override;      ///< Draw menu to window
     void updateView();      ///< Resizes Elements and View
 };
 

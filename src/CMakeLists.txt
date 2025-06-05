@@ -65,6 +65,13 @@ set(Utilities_SOURCE
         entityHandler.cpp
         collisionHandler.cpp
         collisionHandler.h
+        Menus/Menu.cpp
+        Menus/Menu.h
+        Menus/DeathMenu.cpp
+        Menus/DeathMenu.h
+        Menus/PauseMenu.cpp
+        collisionHandler.h
+        Menus/PauseMenu.h
 )
 
 add_executable(agilecrawler main.cpp

@@ -4,7 +4,64 @@
 
 #include "InventoryManager.h"
 
+std::vector<Item> Inventory::items;
 
+std::vector<Item> Inventory::fillChest(int itemAmount)
+{
+    std::random_device rd;
+    std::mt19937 gen(rd());
+    std::uniform_int_distribution<> distr(1, 26);
+
+    for (int i {0}; i < itemAmount; i++)
+    {
+        items.emplace_back(distr(gen));
+    }
+
+    for (int i {0}; i < items.size(); i++)
+    {
+        std::cout << items[i].name << " " << items[i].id << std::endl;
+    }
+
+    return items;
+}
+
+std::vector<int> Inventory::itemsAmount()
+{
+    std::vector<int> amount;
+    std::random_device rd;
+    std::mt19937 gen(rd());
+
+    for (const auto& item : items)
+    {
+        if (item.type == "Potion")
+        {
+            std::uniform_int_distribution<> distr(1, 5);
+            amount.emplace_back(distr(gen));
+        }
+        else if (item.type == "Ammo")
+        {
+            std::uniform_int_distribution<> distr(5, 30);
+            amount.emplace_back(distr(gen));
+        }
+        else if (item.type == "Weapon" || item.type == "Shield")
+        {
+            amount.emplace_back(1);
+        }
+        else
+        {
+            std::cerr << "Item type is invalid" << std::endl;
+        }
+    }
+
+    for (int i; i < items.size(); i++)
+    {
+        std::cout << items[i].name << " " << items[i].id << amount[i] << std::endl;
+    }
+
+    return amount;
+}
+
+//std::vector<Item> Inventory::fillChest()
 Inventory::Inventory(const int size, const int rowLength, const INVENTORY_TYPES type) : rowLength(rowLength),
     type(type), size(size)
 {

@@ -5,6 +5,7 @@
 #include "../Inventory/Slot.h"
 #include "../Items/Item.h"
 #include <random>
+#include <iostream>
 
 class Slot; // TODO Wieso muss man das hier angeben obwohls importiert ist?
 

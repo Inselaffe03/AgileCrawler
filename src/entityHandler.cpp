@@ -84,7 +84,7 @@ void entityHandler::updateEntities(float deltaTime)
         InventoryManager::removeInventory(INVENTORY_TYPES::OTHER);
     } else
     {
-        if (!itemContainer[closestContainerIndex]->hasBeenOpened) {
+        if (itemContainer[closestContainerIndex]->isEmpty() && !itemContainer[closestContainerIndex]->hasBeenOpened) {
             // TODO hier kann noch ein etwas besserer Code zur generierung von Loot in einer Kiste rein
             for (int i {0}; i < 3; i++){
                 itemContainer[closestContainerIndex]->setItem(i, Item(1 + rand() % 27), (1+ rand() % 5));
@@ -251,6 +251,13 @@ void entityHandler::createProjectile()
 void entityHandler::createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, const b2Vec2 _position)
 {
     itemContainer.emplace_back(std::make_unique<ItemContainer>(_inventorySize, _inventoryRowLength, _type));
+    itemContainer.back()->Spawn(m_WorldId, _position, 2);
+}
+
+void entityHandler::createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, const b2Vec2 _position, std::vector<Item> _items, std::vector<int> _amounts)
+{
+    itemContainer.emplace_back(std::make_unique<ItemContainer>(_inventorySize, _inventoryRowLength, _type));
+    itemContainer.back()->setAllItems(_items, _amounts);
     itemContainer.back()->Spawn(m_WorldId, _position, 2);
 }
 

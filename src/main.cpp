@@ -220,7 +220,7 @@ int main() {
                 InputHandler::Instance()->bindKey(Settings::get().moveBackwardKey);
                 InputHandler::Instance()->bindKey(Settings::get().jumpKey);
 
-                // create a chestsa
+                // create a chest
                 entityHandler::getInstance().createItemContainer(CONTAINER_TYPE::CHEST, 10, 5,{10, 10});
 
                 //creating a MovingItem a la manzke

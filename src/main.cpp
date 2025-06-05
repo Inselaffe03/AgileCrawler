@@ -201,8 +201,6 @@ int main()
                 std::vector<Level> currentRoom {tempRoom};
                 Level* level_index {&currentRoom[0]};
                 int room_index {currentRoom[0].getRoom()};
-                currentRoom[0].blockadeNorth(true);
-                currentRoom[0].blockadeSouth(true);
 
                 // Calculate physics scaling
                 const float m_WidthBox2D = WINDOW_WIDTH / PPM;

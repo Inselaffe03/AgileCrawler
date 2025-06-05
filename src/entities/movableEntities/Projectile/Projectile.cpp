@@ -24,20 +24,21 @@ void Projectile::stop() {
 void Projectile::update()
 {
     constexpr float ROTATION_THRESHOLD = 0.1f;
+    // Prüfe, ob sich die Ausrichtung stark verändert hat
     if (prefRotation.size() > 10) {
         float angleA = std::atan2(prefRotation[10].s, prefRotation[10].c);
         float angleB = std::atan2(prefRotation.back().s, prefRotation.back().c);
         float angleDiff = std::fabs(angleA - angleB);
+
+        // Winkeldifferenz auf [0, PI] normalisieren
         if (angleDiff > PI) {
             angleDiff = 2 * PI - angleDiff;
         }
+
+        // Wenn Drehung zu stark abweicht → Bewegung stoppen
         if (angleDiff > ROTATION_THRESHOLD) {
             setLinearVelocity(b2Vec2{0.0f, 0.0f});
-            setRotation(b2MakeRot(angleA));
-            setAngularVelocity(0.0f);
-            if (m_elapsedTime < m_lifetime*11/12){
-                m_elapsedTime = m_lifetime*11/12;
-            }
+            setRotation(b2MakeRot(0.0f));
         }
     }
     // Zeitbasis: 1 Frame = 1/60 Sekunden

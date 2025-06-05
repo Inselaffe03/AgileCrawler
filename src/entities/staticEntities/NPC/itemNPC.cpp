@@ -82,11 +82,8 @@ std::vector<std::array<std::string, 3> > getItemNamesAndDescriptionAndPrice()
 {
     std::vector<std::array<std::string, 3> > namesAndDescriptionAndPrice;
     std::array<std::string, 3> inserter;
-    for (int i { 1 }; i < 28; ++i)
+    for (int i { 1 }; i < 27; ++i)
     {
-        if (i == 8)
-            continue;
-
         Item tmpItem {Item(static_cast<Items>(i))};
         inserter[0] = tmpItem.name;
         std::string additionalInfo { tmpItem.getDisplayEffects() + "\n" };

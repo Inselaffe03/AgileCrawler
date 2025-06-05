@@ -4,7 +4,23 @@
 
 #include "itemNPC.h"
 
-void Entity::itemNPC::openShop()
+
+Entity::itemNPC::itemNPC(const std::string &name)
+    : neutralNPC(name)
 {
-    // invetory team :)
+}
+
+void Entity::itemNPC::drawMainContent()
+{
+    neutralNPC::drawMainContent();
+}
+
+void Entity::itemNPC::drawFooterContent()
+{
+    neutralNPC::drawFooterContent();
+}
+
+
+void Entity::itemNPC::addItem(const Item &item)
+{
 }

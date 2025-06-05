@@ -30,8 +30,7 @@ void Player::addExp(int _exp)
 
 void Player::increaseTraits(std::string trait)
 {
-    if (m_level * 10 > m_xpAmount)
-       return;
     m_traits.at(trait)++;
     m_level++;
+    m_xpAmount -= (m_level * 10) -10;
 }

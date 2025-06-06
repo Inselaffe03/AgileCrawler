@@ -17,7 +17,7 @@ Entity::itemNPC::itemNPC(const std::string& name)
 
 void Entity::itemNPC::drawMainContent()
 {
-    int playerGold { 10 };
+    int playerGold { entityHandler::getInstance().getPlayer()->getInventory().getGold() };
     int id { 1 };
     // Player stats info
     ImGui::TextColored(ImVec4(0.8f, 0.8f, 0.8f, 1.0f), "Gold: %d", playerGold);
@@ -45,24 +45,37 @@ void Entity::itemNPC::drawMainContent()
 
         ImGui::SameLine(content_width - 80);
         ImGui::PushID(id++);
-        int itemPrice { 10 };
+        int itemPrice { std::stoi(item[2]) };
         bool canAfford = playerGold >= itemPrice;
-
-        if (!canAfford)
-            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.3f, 0.3f, 0.3f, 0.6f));
-
 
         if (ImGui::Button("Buy", ImVec2(80, 0)) && canAfford)
         {
-            std::cout << "bought " << item[0] << std::endl;
+            auto inventorySpace { entityHandler::getInstance().getPlayer()->getInventory().getEmptySlot() };
+            if (inventorySpace)
+            {
+                Item newItem { Item(static_cast<Items>(id - 1)) };
+                inventorySpace->setItem(newItem);
+                inventorySpace->setAmount(1);
+                entityHandler::getInstance().getPlayer()->getInventory().addGold(-itemPrice);
+                std::cout << "Bought item: " << item[0] << " for " << itemPrice << " gold." << std::endl;
+            }
+            else
+            {
+                ImGui::OpenPopup("Inventory Full!");
+            }
         }
-
-        if (!canAfford)
-            ImGui::PopStyleColor();
+        if (ImGui::BeginPopupModal("Inventory Full!", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+        {
+            ImGui::Text("Your inventory is full!");
+            if (ImGui::Button("OK", ImVec2(120, 0)))
+            {
+                ImGui::CloseCurrentPopup();
+            }
+            ImGui::EndPopup();
+        }
 
         ImGui::PopID();
         ImGui::EndGroup();
-
         if (id < m_items.size() - 1)
             ImGui::Separator();
     }
@@ -84,7 +97,7 @@ std::vector<std::array<std::string, 3> > getItemNamesAndDescriptionAndPrice()
     std::array<std::string, 3> inserter;
     for (int i { 1 }; i < 27; ++i)
     {
-        Item tmpItem {Item(static_cast<Items>(i))};
+        Item tmpItem { Item(static_cast<Items>(i)) };
         inserter[0] = tmpItem.name;
         std::string additionalInfo { tmpItem.getDisplayEffects() + "\n" };
         inserter[1] = additionalInfo;

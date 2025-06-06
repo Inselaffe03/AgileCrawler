@@ -53,7 +53,7 @@ namespace Entity
             ImGui::SameLine(column_width * 0.5f);
             ImGui::TextColored(ImVec4(1.0f, 0.7f, 0.0f, 1.0f), "Level: %d", playerTrait);
 
-            ImGui::SameLine(column_width);
+            ImGui::SameLine(content_width - 80);
             ImGui::PushID(i);
             bool canAfford = currentExp >= requiredExp;
 

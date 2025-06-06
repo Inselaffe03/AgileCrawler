@@ -14,20 +14,29 @@ namespace Entity
     public:
         explicit neutralNPC(const std::string& name, std::string texturePath = "../../assets/Char_Barb_Sprite.png");
 
+        ///
+        /// @return true if player is near the npc
         bool hasCustomer() const;
 
+        ///
+        ///opens the GUI for the NPC
         void openGUI();
 
     protected:
         std::string m_name;
         bool m_hasCustomer = false;
 
+        ///
+        /// Imgui style for the NPC GUI
         void applyStyle();
 
+        ///
+        /// draws the GUI
         virtual void drawGUI();
 
         virtual std::string getWindowTitle() const;
 
+        //* virtual drawMethods for deriving npc classes*//
         virtual void drawHeaderContent();
 
         virtual void drawMainContent();

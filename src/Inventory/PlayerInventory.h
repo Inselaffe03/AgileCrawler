@@ -18,7 +18,7 @@ public:
     void updateView(sf::RenderWindow& window);
 
 private:
-    int gold { 100 };
+    int gold { 1000 };
     sf::Font font;
     sf::Text label;
 };

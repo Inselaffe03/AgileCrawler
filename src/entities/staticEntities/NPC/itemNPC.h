@@ -8,7 +8,6 @@
 #include <array>
 #include <vector>
 #include "neutralNPC.h"
-#include "../../../Items/Item.h"
 
 
 namespace Entity
@@ -18,13 +17,13 @@ namespace Entity
     public:
         explicit itemNPC(const std::string& name);
 
-        void addItem(const Item& item);
-
     protected:
         void drawMainContent() override;
 
         void drawFooterContent() override;
     private:
+
+        // [0] = item name, [1] = item description, [2] = item price
         std::vector<std::array<std::string, 3>> m_items;
     };
 }

@@ -45,8 +45,12 @@ void Entity::itemNPC::drawMainContent()
 
         ImGui::SameLine(content_width - 80);
         ImGui::PushID(id++);
-        int itemPrice { std::stoi(item[2]) };
+        int itemPrice { 10 };
         bool canAfford = playerGold >= itemPrice;
+
+        if (!canAfford)
+            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.3f, 0.3f, 0.3f, 0.6f));
+
 
         if (ImGui::Button("Buy", ImVec2(80, 0)) && canAfford)
         {
@@ -75,6 +79,7 @@ void Entity::itemNPC::drawMainContent()
 
         ImGui::PopID();
         ImGui::EndGroup();
+
         if (id < m_items.size() - 1)
             ImGui::Separator();
     }
@@ -85,14 +90,13 @@ void Entity::itemNPC::drawFooterContent()
     neutralNPC::drawFooterContent();
 }
 
-
 std::vector<std::array<std::string, 3> > getItemNamesAndDescriptionAndPrice()
 {
     std::vector<std::array<std::string, 3> > namesAndDescriptionAndPrice;
     std::array<std::string, 3> inserter;
     for (int i { 1 }; i < 27; ++i)
     {
-        Item tmpItem { Item(static_cast<Items>(i)) };
+        Item tmpItem {Item(static_cast<Items>(i))};
         inserter[0] = tmpItem.name;
         std::string additionalInfo { tmpItem.getDisplayEffects() + "\n" };
         inserter[1] = additionalInfo;

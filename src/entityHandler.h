@@ -110,6 +110,15 @@ public:
 
     void removeNPC(const Entity::neutralNPC& npc);
 
+    /// sets the players new position in the physics world
+    /// \param _position new position
+    void setPlayerPosition(b2Vec2 _position);
+
+    /// sets the players new position in the physics world
+    /// \param x x coordinate in the physics world
+    /// \param y y coordinate in the physics world
+    void setPlayerPosition(float x, float y);
+
     ///
     /// @param window
     /// calls the render function of all entities

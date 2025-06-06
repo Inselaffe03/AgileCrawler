@@ -8,6 +8,7 @@
 #include "SFML/Graphics.hpp"
 #include "MovableEntity.h"
 #include "../staticEntities/Experience/FadingText.h"
+#include "../../Inventory/PlayerInventory.h"
 
 #define PLAYER_SIZE 20
 
@@ -25,6 +26,7 @@ namespace Entity
         std::map<std::string, int> m_traits {
         { "Strength", 0 }, { "Dexterity", 0 }, { "Vigor", 0 }, { "Charisma", 0 }
         };
+        PlayerInventory inventory;
 
     public:
         Player(int _hp, int _hpMax, int _xp);

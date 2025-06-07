@@ -53,6 +53,8 @@ namespace Entity
         int getLevel() const { return m_level; }
 
         void increaseTraits(std::string trait);
+
+        PlayerInventory& getInventory() { return inventory; }
     };
 }
 

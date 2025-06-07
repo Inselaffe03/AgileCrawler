@@ -17,7 +17,7 @@ Entity::itemNPC::itemNPC(const std::string& name)
 
 void Entity::itemNPC::drawMainContent()
 {
-    int playerGold { 10 };
+    int playerGold { entityHandler::getInstance().getPlayer()->getInventory().getGold() };
     int id { 1 };
     // Player stats info
     ImGui::TextColored(ImVec4(0.8f, 0.8f, 0.8f, 1.0f), "Gold: %d", playerGold);
@@ -54,11 +54,28 @@ void Entity::itemNPC::drawMainContent()
 
         if (ImGui::Button("Buy", ImVec2(80, 0)) && canAfford)
         {
-            std::cout << "bought " << item[0] << std::endl;
+            auto inventorySpace { entityHandler::getInstance().getPlayer()->getInventory().getEmptySlot() };
+            if (inventorySpace)
+            {
+                Item newItem { Item(static_cast<Items>(id - 1)) };
+                inventorySpace->setItem(newItem);
+                inventorySpace->setAmount(1);
+                entityHandler::getInstance().getPlayer()->getInventory().addGold(-itemPrice);
+            }
+            else
+            {
+                ImGui::OpenPopup("Inventory Full!");
+            }
         }
-
-        if (!canAfford)
-            ImGui::PopStyleColor();
+        if (ImGui::BeginPopupModal("Inventory Full!", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+        {
+            ImGui::Text("Your inventory is full!");
+            if (ImGui::Button("OK", ImVec2(120, 0)))
+            {
+                ImGui::CloseCurrentPopup();
+            }
+            ImGui::EndPopup();
+        }
 
         ImGui::PopID();
         ImGui::EndGroup();
@@ -73,20 +90,12 @@ void Entity::itemNPC::drawFooterContent()
     neutralNPC::drawFooterContent();
 }
 
-
-void Entity::itemNPC::addItem(const Item& item)
-{
-}
-
 std::vector<std::array<std::string, 3> > getItemNamesAndDescriptionAndPrice()
 {
     std::vector<std::array<std::string, 3> > namesAndDescriptionAndPrice;
     std::array<std::string, 3> inserter;
-    for (int i { 1 }; i < 28; ++i)
+    for (int i { 1 }; i < 27; ++i)
     {
-        if (i == 8)
-            continue;
-
         Item tmpItem {Item(static_cast<Items>(i))};
         inserter[0] = tmpItem.name;
         std::string additionalInfo { tmpItem.getDisplayEffects() + "\n" };

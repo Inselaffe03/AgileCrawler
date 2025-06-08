@@ -498,16 +498,13 @@ int main()
                     // Im Spiel-Loop, direkt nach m_Window.clear():
                     xpText.setString("XP: " + std::to_string(playerXP));
 
-                    if (ArrowCooldown > FPS * 0.01)
+                    if (ArrowCooldown > FPS * 1.5f)
                     {
                         arrowSpawned = false;
                         ArrowCooldown = 0;
-                    }
-                    else
-                    {
+                    }else{
                         ArrowCooldown++;
                     }
-
                     //handle collisions
                     collisionHandler.handleCollision(m_WorldId);
 
@@ -515,7 +512,6 @@ int main()
 
 
                 //==========================Game Rendering START===============================
-
 
 
                     // render loop
@@ -551,7 +547,6 @@ int main()
 
                 //==========================GUI Rendering END===============================
                 //==========================Game Cleanup START================================
-
 
 
                     //remove dead entities

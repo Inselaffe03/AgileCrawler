@@ -21,7 +21,7 @@ void entityHandler::destroyInstance()
     m_instance.reset();
 }
 
-void entityHandler::updateEntities(float deltaTime)
+void entityHandler::updateEntities(float deltaTime, Room& room)
 {
     for (auto& enemy : enemies)
     {
@@ -32,7 +32,7 @@ void entityHandler::updateEntities(float deltaTime)
             if (meleeEnemy->isSpawned() && meleeEnemy->getCurrentHp() > 0)
             {
                 meleeEnemy->update(getPlayer()->getPosition());
-                meleeEnemy->doAttack(getPlayer(), m_WorldId);
+                meleeEnemy->doAttack(getPlayer(), m_WorldId, room);
             }
         }
         catch (const std::bad_cast& e)

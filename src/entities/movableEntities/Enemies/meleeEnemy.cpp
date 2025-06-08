@@ -3,18 +3,45 @@
 //
 
 #include "meleeEnemy.h"
+
+#include "AStarPathfinder.h"
+#include "../../../Room.h"
+#include "../../../Constants.h"
+
 using namespace Entity;
 
-void meleeEnemy::move(const b2Vec2& target)
+void meleeEnemy::move(const b2Vec2& target, Room& room)
 {
     if (inReach(target))
     {
         setLinearVelocity(0.0f, 0.0f);
         return;
     }
+    // Debug output
+    auto [startX, startY] = room.getTilePosition(this->getPosition());
+    auto [goalX, goalY] = room.getTilePosition(target);
 
-    //b2Vec2 direction { getPosition().x - target.x, getPosition().y - target.y };
-    b2Vec2 direction { target.x - getPosition().x, target.y - getPosition().y };
+    std::cout << "Enemy at (" << startX << "," << startY
+            << ") targeting (" << goalX << "," << goalY << ")" << std::endl;
+    auto path { AStarPathfinding(startX, startY, goalX, goalY, room) };
+
+
+    // Debug output for path
+    std::cout << "Path found with " << path.size() << " nodes" << std::endl;
+
+    if (path.empty())
+    {
+        setLinearVelocity(0.0f, 0.0f);
+        return;
+    }
+    if (path.empty())
+    {
+        setLinearVelocity(0.0f, 0.0f);
+        return;
+    }
+    b2Vec2 nextPosition = room.
+            getPositionInMeters(path[1].x, path[1].y); // get the position in meters based on the room's tile system
+    b2Vec2 direction = nextPosition - getPosition();
     float length = sqrt(direction.x * direction.x + direction.y * direction.y);
 
     if (length > 0)
@@ -23,16 +50,17 @@ void meleeEnemy::move(const b2Vec2& target)
         direction.y /= length;
     }
 
+
     setLinearVelocity(direction.x * m_movementSpeed, direction.y * m_movementSpeed);
 }
 
-void meleeEnemy::doAttack(Player* player, const b2WorldId& worldId)
+void meleeEnemy::doAttack(Player *player, const b2WorldId& worldId, Room& room)
 {
     ++m_frameCounter;
     //auto target { findPlayerPos( /*EINE INSTANZ vom player*/) };
     //moving towards the player
     //if inReach(target) swing sword
-    move(player->getPosition());
+    move(player->getPosition(), room);
     if (!m_weapon && inReach(player->getPosition()))
     {
         equipWeapon(worldId);
@@ -50,7 +78,6 @@ void meleeEnemy::doAttack(Player* player, const b2WorldId& worldId)
         }
     }
 }
-
 
 
 bool meleeEnemy::inReach(const b2Vec2& target) const
@@ -105,10 +132,6 @@ void meleeEnemy::render(sf::RenderWindow& window)
     {
         this->m_weapon->render(window);
     }
-}
-
-void meleeEnemy::doAttack(Player& player)
-{
 }
 
 void meleeEnemy::Despawn()

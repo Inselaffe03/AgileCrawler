@@ -7,6 +7,7 @@
 
 #include <string>
 #include "../Player.h"
+#include "../../../Room.h"
 #include "../../staticEntities/Experience/Experience.h"
 #include "../../../Items/Item.h"
 
@@ -37,9 +38,7 @@ namespace Entity
         /// drops experience at expPos
         void drop(b2Vec2 expPos);
 
-        virtual void doAttack(Player& player) = 0;
-
-        virtual void move(const b2Vec2& target) = 0;
+        virtual void doAttack(Player* player, const b2WorldId& worldId, Room& room) = 0;
 
         void onHit(int damage);
 

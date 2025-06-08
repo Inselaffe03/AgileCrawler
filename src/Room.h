@@ -62,6 +62,7 @@ public:
     int getNumberOfChestSpawns();
     int getNumberOfTraderSpawns();
     int getNumberOfTrainerSpawns();
+    std::pair<int, int> getTilePosition(b2Vec2 positionInMeters);
 };
 
 std::vector<Room> readRoomData(const char* fileName, b2WorldId myWorldId);

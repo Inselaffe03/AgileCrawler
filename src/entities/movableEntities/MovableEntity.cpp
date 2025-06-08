@@ -116,9 +116,64 @@ void MovableEntity::update() const
 
 void MovableEntity::render(sf::RenderWindow& window)
 {
+    // Render the sprite
     m_sprite.setPosition(getPosition().x * PPM, getPosition().y * PPM);
     m_sprite.setRotation(b2Rot_GetAngle(getRotation()) * DEG_PER_RAD);
     window.draw(m_sprite);
+
+    // Debug render for physics shapes
+    if (bm_isSpawned)
+    {
+        b2Transform bodyTransform = b2Body_GetTransform(m_bodyId);
+        int shapeCount = b2Body_GetShapeCount(m_bodyId);
+
+        if (shapeCount > 0)
+        {
+            // It's generally safer to use a std::vector or allocate dynamically
+            // if shapeCount can be large, but for typical entities, a small
+            // stack-allocated array is often fine. Max 8 shapes per body by default in Box2D v3.
+            // b2_maxBodyShapes is 8 in Box2D v3 (box2d/internal/b2_body.h)
+            b2ShapeId shapeIds[10];
+            int actualCount = b2Body_GetShapes(m_bodyId, shapeIds, 10);
+
+            for (int i = 0; i < actualCount; ++i)
+            {
+                b2ShapeId shapeId = shapeIds[i];
+                b2ShapeType shapeType = b2Shape_GetType(shapeId);
+
+                if (shapeType == b2_polygonShape)
+                {
+                    b2Polygon polygon = b2Shape_GetPolygon(shapeId);
+                    sf::ConvexShape convex;
+                    convex.setPointCount(polygon.count);
+                    for (int j = 0; j < polygon.count; ++j)
+                    {
+                        b2Vec2 worldVertex = b2TransformPoint(bodyTransform, polygon.vertices[j]);
+                        convex.setPoint(j, sf::Vector2f(worldVertex.x * PPM, worldVertex.y * PPM));
+                    }
+                    convex.setFillColor(sf::Color::Transparent);
+                    convex.setOutlineColor(sf::Color::Green);
+                    convex.setOutlineThickness(1.0f);
+                    window.draw(convex);
+                }
+                // else if (shapeType == b2_circleShape)
+                // {
+                //     b2Circle circle = b2Shape_GetCircle(shapeId);
+                //     sf::CircleShape sfmlCircle;
+                //     float radius = circle.radius * PPM;
+                //     b2Vec2 worldCenter = b2TransformPoint(bodyTransform, circle.point);
+                //     sfmlCircle.setRadius(radius);
+                //     sfmlCircle.setOrigin(radius, radius); // SFML circles draw from top-left, Box2D from center
+                //     sfmlCircle.setPosition(worldCenter.x * PPM, worldCenter.y * PPM);
+                //     sfmlCircle.setFillColor(sf::Color::Transparent);
+                //     sfmlCircle.setOutlineColor(sf::Color::Blue);
+                //     sfmlCircle.setOutlineThickness(1.0f);
+                //     window.draw(sfmlCircle);
+                // }
+                // Add other shape types (segment, capsule) if needed
+            }
+        }
+    }
 }
 
 void MovableEntity::onHit(int damage) const

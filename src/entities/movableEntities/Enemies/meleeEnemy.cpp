@@ -9,7 +9,44 @@
 #include "../../../Constants.h"
 
 using namespace Entity;
+namespace
+{
+    void performRaycast(const b2Vec2& rayOrigin, const b2Vec2& rayEnd, const b2BodyId& playerBodyId) {
+        // Get the player's transform
+        b2Transform playerTransform = b2Body_GetTransform(playerBodyId);
 
+        // Transform the ray into the player's local space
+        b2Vec2 localRayOrigin = b2InvTransformPoint(playerTransform, rayOrigin);
+        b2Vec2 localRayEnd = b2InvTransformPoint(playerTransform, rayEnd);
+        b2Vec2 localRayDirection = localRayEnd - localRayOrigin;
+
+        // Prepare the raycast input
+        b2RayCastInput input = {0};
+        input.origin = localRayOrigin;
+        input.translation = localRayDirection;
+        input.maxFraction = 1.0f;
+
+        // Get the player's shapes
+        int shapeCount = b2Body_GetShapeCount(playerBodyId);
+        b2ShapeId shapeIds[shapeCount];
+        int returnCount = b2Body_GetShapes(playerBodyId, shapeIds, shapeCount);
+
+        for (int i = 0; i < returnCount; ++i) {
+            b2ShapeId shapeId = shapeIds[i];
+            b2Polygon polygon = b2Shape_GetPolygon(shapeId);
+
+            // Perform the raycast
+            b2CastOutput output = b2RayCastPolygon(&input, &polygon);
+            if (output.hit) {
+                std::cout << "Ray hit the player at local point: ("
+                          << output.point.x << ", " << output.point.y << ")" << std::endl;
+                return;
+            }
+        }
+
+        std::cout << "Ray did not hit the player." << std::endl;
+    }
+}
 void meleeEnemy::move(const b2Vec2& target, Room& room)
 {
     if (inReach(target))
@@ -60,7 +97,11 @@ void meleeEnemy::doAttack(Player *player, const b2WorldId& worldId, Room& room)
     //auto target { findPlayerPos( /*EINE INSTANZ vom player*/) };
     //moving towards the player
     //if inReach(target) swing sword
-    move(player->getPosition(), room);
+    b2Vec2 thisPosition = getPosition();
+
+
+    performRaycast();
+
     if (!m_weapon && inReach(player->getPosition()))
     {
         equipWeapon(worldId);

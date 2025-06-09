@@ -65,7 +65,7 @@ namespace Entity
             return m_maxHp;
         }
 
-        void setDropItems(std::vector<Item> &_dropItems, std::vector<int> &_amounts);
+        void setDropItems(std::vector<std::shared_ptr<Item>>& _dropItems, std::vector<int>& _amounts);
 
     protected:
         int m_currentHp;
@@ -76,7 +76,7 @@ namespace Entity
         float m_attackRange;
         float m_movementSpeed;
 
-        std::vector<Item> dropItems;
+        std::vector<std::shared_ptr<Item> > dropItems;
         std::vector<int> dropItemAmounts;
     };
 }

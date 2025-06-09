@@ -1,6 +1,6 @@
 #include "Player.h"
-
 #include "imgui-SFML.h"
+#include "../../Items/Item.h"
 
 using namespace Entity;
 
@@ -11,11 +11,11 @@ Player::Player(int _hp, int _hpMax, int _xp) : MovableEntity("../../assets/Char_
     font.loadFromFile("../../assets/fonts/arial.ttf");
 
     // TODO switch to not default items in inventory
-    inventory.getSlot(0).setItem(Item(Items::BusterSword));
+    inventory.getSlot(0).setItem(Item::createItem(Items::BusterSword));
     inventory.getSlot(0).setAmount(1);
-    inventory.getSlot(1).setItem(Item(Items::RegenerationPotion));
+    inventory.getSlot(1).setItem(Item::createItem(Items::RegenerationPotion));
     inventory.getSlot(1).setAmount(2);
-    inventory.getSlot(2).setItem(Item(Items::CrossbowBolt));
+    inventory.getSlot(2).setItem(Item::createItem(Items::CrossbowBolt));
     inventory.getSlot(2).setAmount(3);
 }
 

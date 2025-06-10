@@ -131,7 +131,7 @@ void PlayerClassMenu::renderMenu()
     const float buttonY {ImGui::GetWindowPos().y + columnHeight + 20.0f};
     const sf::Color buttonColor { 70, 70, 70, 255 };
 
-    ImGui::SetCursorPos(ImVec2((windowWidth - buttonWidth - 20) * 0.5f, buttonY));
+    ImGui::SetCursorPos(ImVec2((windowWidth - buttonWidth - 20) * 0.5f, buttonY + 50));
     ImGui::PushStyleColor(ImGuiCol_Button, buttonColor);
     if (ImGui::Button("Back To Main Menu", ImVec2(buttonWidth, 30.f)))
     {

@@ -4,6 +4,12 @@
 #include "SFML/Graphics/Texture.hpp"
 
 
+enum PlayerClass
+{
+    BARBAR,
+    RANGER
+};
+
 class PlayerClassMenu final : public Menu
 {
 public:

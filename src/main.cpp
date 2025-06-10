@@ -64,7 +64,8 @@ int main()
     ImGui::SFML::Init(m_Window);
 
 
-    AppState m_State = AppState::Menu;
+    AppState m_State {AppState::Menu};
+    PlayerClass selectedClass;
 
     // Main state machine loop
     while (m_State != AppState::Exit)
@@ -198,11 +199,13 @@ int main()
 
                 if (m_Choice == 1)
                 {
-                    //Barbar
+                    selectedClass = BARBAR;
+                    m_State = AppState::Game;
                 }
                 else if (m_Choice == 2)
                 {
-                    //Ranger
+                    selectedClass = RANGER;
+                    m_State = AppState::Game;
                 }
                 else if (m_Choice == 3)
                     m_State = AppState::Menu;
@@ -286,9 +289,13 @@ int main()
                         {10, 10}
                 );
 
+                //creating an Inventory
+                Inventory hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
+                bool inventoryVisible = false;
+
                 //creating a MovingItem a la manzke
                 b2Vec2 playerPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
-                entityHandler::getInstance().createPlayer(playerPosition);
+                entityHandler::getInstance().createPlayer(playerPosition, selectedClass, hotbar);
 
                 b2Vec2 enemyPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
                 //creating a melee enemy
@@ -299,9 +306,6 @@ int main()
 
                 npcPosition =  { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
                 entityHandler::getInstance().createItemNPC(npcPosition, "gregor");
-                //creating an Inventory
-                Inventory hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
-                bool inventoryVisible = false;
 
                 bool m_GamePaused { false };
 

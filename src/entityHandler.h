@@ -13,6 +13,7 @@
 #include "entities/staticEntities/Experience/Experience.h"
 #include "entities/staticEntities/Experience/FadingText.h"
 #include "entities/staticEntities/NPC/neutralNPC.h"
+#include "Menus/PlayerClassMenu.h"
 
 ///
 /// @brief entityHandler is a singleton class which manages all entities
@@ -48,8 +49,10 @@ public:
 
     ///
     /// @param position
+    /// @param selectedClass
+    /// @param hotbar
     /// creates a player at the given position
-    void createPlayer(const b2Vec2& position);
+    void createPlayer(const b2Vec2& position, PlayerClass selectedClass, Inventory& hotbar);
 
     ///
     /// @param position

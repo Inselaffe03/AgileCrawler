@@ -8,6 +8,7 @@
 #include "entities/movableEntities/Enemies/meleeEnemy.h"
 #include "entities/staticEntities/NPC/experienceNPC.h"
 #include "entities/staticEntities/NPC/itemNPC.h"
+#include "Menus/PlayerClassMenu.h"
 using namespace Entity;
 std::unique_ptr<entityHandler> entityHandler::m_instance = nullptr;
 
@@ -133,11 +134,20 @@ void entityHandler::createFadingText(const std::string& text, const sf::Vector2f
     fadingTexts.emplace_back(std::make_unique<FadingText>(text, position, color));
 }
 
-void entityHandler::createPlayer(const b2Vec2& position)
+void entityHandler::createPlayer(const b2Vec2& position, const PlayerClass selectedClass, Inventory& hotbar)
 {
     if (!player)
     {
         player = std::make_unique<Entity::Player>(100, 100, 200);
+        if (selectedClass == BARBAR)
+            hotbar.getEmptySlot()->setItem(Item(Items::BroadSword));
+        else
+        {
+            hotbar.getEmptySlot()->setItem(Item(Items::Bow));
+            Slot* arrowSlot {hotbar.getEmptySlot()};
+            arrowSlot->setItem(Item(Items::Arrow));
+            arrowSlot->setAmount(25);
+        }
         player->Spawn(m_WorldId, position);
     }
     else

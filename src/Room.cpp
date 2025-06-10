@@ -154,7 +154,7 @@ void Room::load() {
         };
         for (auto& e : edges)
         {
-          b2CreateSegmentShape(boundaryId, &shapeDef, &e);
+          m_segmentShapes.emplace_back(b2CreateSegmentShape(boundaryId, &shapeDef, &e));
         }
       }
     }

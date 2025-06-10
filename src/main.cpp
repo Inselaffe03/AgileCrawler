@@ -41,9 +41,6 @@ enum class AppState
 };
 
 
-
-
-
 /**
  * @brief Entry point of the AgileCrawler application.
  * @return Exit status code (0 for success).
@@ -131,9 +128,9 @@ int main()
                     constexpr float c_padding = 300.0f;
                     const sf::Vector2u c_winSize = m_Window.getSize();
 
-                    ImGui::SetNextWindowPos(ImVec2(2*c_padding, c_padding), ImGuiCond_Always);
+                    ImGui::SetNextWindowPos(ImVec2(2 * c_padding, c_padding), ImGuiCond_Always);
                     ImGui::SetNextWindowSize(
-                        ImVec2(c_winSize.x - 4*c_padding, c_winSize.y - 2 * c_padding),
+                        ImVec2(c_winSize.x - 4 * c_padding, c_winSize.y - 2 * c_padding),
                         ImGuiCond_Always
                     );
 
@@ -145,8 +142,8 @@ int main()
                                  ImGuiWindowFlags_NoResize |
                                  ImGuiWindowFlags_AlwaysAutoResize |
                                  ImGuiWindowFlags_NoMove
-                                 );
-                    ImGui::TextColored(ImVec4(1.0f, 0.0f, 1.0f, 1.0f),"Agile Crawler");
+                    );
+                    ImGui::TextColored(ImVec4(1.0f, 0.0f, 1.0f, 1.0f), "Agile Crawler");
 
                     ImGui::Spacing();
                     ImGui::Separator();
@@ -212,7 +209,7 @@ int main()
                 std::vector<Room> room_list = readRoomData("../../assets/rooms/roomlist.txt", m_WorldId);
 
                 //Choosing the current room
-                Room* currentRoom{&room_list[0]};
+                Room *currentRoom { &room_list[0] };
                 currentRoom->setIsRoomCleared(true);
 
                 // Calculate physics scaling
@@ -265,8 +262,8 @@ int main()
 
                 // create a chestsa
                 entityHandler::getInstance().createItemContainer(
-                        CONTAINER_TYPE::CHEST, 10, 5,
-                        {10, 10}
+                    CONTAINER_TYPE::CHEST, 10, 5,
+                    { 10, 10 }
                 );
 
                 //creating a MovingItem a la manzke
@@ -275,12 +272,12 @@ int main()
 
                 b2Vec2 enemyPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
                 //creating a melee enemy
-                entityHandler::getInstance().createEnemy(enemyPosition, {Item(Items::GreenStaff)}, {1});
+                entityHandler::getInstance().createEnemy(enemyPosition, { Item(Items::GreenStaff) }, { 1 });
 
                 b2Vec2 npcPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
                 entityHandler::getInstance().createExpNPC(npcPosition, "Achilles");
 
-                npcPosition =  { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
+                npcPosition = { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
                 entityHandler::getInstance().createItemNPC(npcPosition, "gregor");
                 //creating an Inventory
                 Inventory hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
@@ -289,7 +286,6 @@ int main()
                 bool m_GamePaused { false };
 
                 sf::Vector2i mousePosition;
-
 
 
                 // Lade die Schriftart
@@ -385,6 +381,10 @@ int main()
                             entityHandler::getInstance().createProjectile();
                             arrowSpawned = true;
                         }
+                        mousePosition = InputHandler::Instance()->getMousePosition(m_Window);
+                        b2Vec2 mousePos { static_cast<float>(mousePosition.x) / PPM, static_cast<float>(mousePosition.y) / PPM};
+                        entityHandler::getInstance().createEnemy(mousePos,
+                                                                 { Item(Items::GreenStaff) }, { 1 });
                     }
 
                     // Up-Down Movement
@@ -418,10 +418,10 @@ int main()
 
                     // Rotation
                     mousePosition = InputHandler::Instance()->getMousePosition(m_Window);
-                //==========================Game Input Handling END==========================
+                    //==========================Game Input Handling END==========================
 
 
-                //==========================Game Calculations START============================
+                    //==========================Game Calculations START============================
 
                     // Death Screen
                     if (player->getHp() <= 0)
@@ -486,9 +486,9 @@ int main()
 
                     // update player rotation
                     b2Vec2 relativePos {
-                        static_cast<float>(mousePosition.x) - player->getPosition().x * PPM,
-                        static_cast<float>(mousePosition.y) - player->getPosition().y * PPM
-                        };
+                    static_cast<float>(mousePosition.x) - player->getPosition().x * PPM,
+                    static_cast<float>(mousePosition.y) - player->getPosition().y * PPM
+                    };
                     float rotation = atan2(relativePos.y, relativePos.x);
                     player->setRotation(b2MakeRot(rotation - PI / 2));
 
@@ -502,16 +502,18 @@ int main()
                     {
                         arrowSpawned = false;
                         ArrowCooldown = 0;
-                    }else{
+                    }
+                    else
+                    {
                         ArrowCooldown++;
                     }
                     //handle collisions
                     collisionHandler.handleCollision(m_WorldId);
 
-                //==========================Game Calculations END============================
+                    //==========================Game Calculations END============================
 
 
-                //==========================Game Rendering START===============================
+                    //==========================Game Rendering START===============================
 
 
                     // render loop
@@ -536,17 +538,17 @@ int main()
                         hotbar.drawItems(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                     }
 
-                //==========================Game Rendering END===============================
+                    //==========================Game Rendering END===============================
 
-                //==========================GUI Rendering START===============================
+                    //==========================GUI Rendering START===============================
 
                     ImGui::End();
                     ImGui::End();
 
                     m_Window.draw(xpText);
 
-                //==========================GUI Rendering END===============================
-                //==========================Game Cleanup START================================
+                    //==========================GUI Rendering END===============================
+                    //==========================Game Cleanup START================================
 
 
                     //remove dead entities

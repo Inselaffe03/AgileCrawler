@@ -11,169 +11,60 @@ using namespace Entity;
 
 namespace
 {
-
-b2CastOutput b2AABB_RayCast( b2AABB a, b2Vec2 p1, b2Vec2 p2 )
-{
-        b2CastOutput output = { 0 };
-
-        float tmin = -FLT_MAX;
-        float tmax = FLT_MAX;
-
-        b2Vec2 p = p1;
-        b2Vec2 d = b2Sub( p2, p1 );
-        b2Vec2 absD = b2Abs( d );
-
-        b2Vec2 normal = b2Vec2_zero;
-
-        // x-coordinate
-        if ( absD.x < FLT_EPSILON )
-        {
-            // parallel
-            if ( p.x < a.lowerBound.x || a.upperBound.x < p.x )
-            {
-                return output;
-            }
-        }
-        else
-        {
-            float inv_d = 1.0f / d.x;
-            float t1 = ( a.lowerBound.x - p.x ) * inv_d;
-            float t2 = ( a.upperBound.x - p.x ) * inv_d;
-
-            // Sign of the normal vector.
-            float s = -1.0f;
-
-            if ( t1 > t2 )
-            {
-                float tmp = t1;
-                t1 = t2;
-                t2 = tmp;
-                s = 1.0f;
-            }
-
-            // Push the min up
-            if ( t1 > tmin )
-            {
-                normal.y = 0.0f;
-                normal.x = s;
-                tmin = t1;
-            }
-
-            // Pull the max down
-            tmax = b2MinFloat( tmax, t2 );
-
-            if ( tmin > tmax )
-            {
-                return output;
-            }
-        }
-
-        // y-coordinate
-        if ( absD.y < FLT_EPSILON )
-        {
-            // parallel
-            if ( p.y < a.lowerBound.y || a.upperBound.y < p.y )
-            {
-                return output;
-            }
-        }
-        else
-        {
-            float inv_d = 1.0f / d.y;
-            float t1 = ( a.lowerBound.y - p.y ) * inv_d;
-            float t2 = ( a.upperBound.y - p.y ) * inv_d;
-
-            // Sign of the normal vector.
-            float s = -1.0f;
-
-            if ( t1 > t2 )
-            {
-                float tmp = t1;
-                t1 = t2;
-                t2 = tmp;
-                s = 1.0f;
-            }
-
-            // Push the min up
-            if ( t1 > tmin )
-            {
-                normal.x = 0.0f;
-                normal.y = s;
-                tmin = t1;
-            }
-
-            // Pull the max down
-            tmax = b2MinFloat( tmax, t2 );
-
-            if ( tmin > tmax )
-            {
-                return output;
-            }
-        }
-
-        // Does the ray start inside the box?
-        // Does the ray intersect beyond the max fraction?
-        if ( tmin < 0.0f || 1.0f < tmin )
-        {
-            return output;
-        }
-
-        // Intersection.
-        output.fraction = tmin;
-        output.normal = normal;
-        output.point = b2Lerp( p1, p2, tmin );
-        output.hit = true;
-        return output;
-    }
-       bool checkIfRayCastHitsOther(const b2CastOutput& playerRayOutput, Room& room, const b2Vec2& worldRayOrigin, const b2Vec2& worldRayEnd)
+    bool performRayCastOnSegments(const b2Vec2& rayOrigin, const b2Vec2& rayEnd, Room& room,
+                                  const b2CastOutput& playerHitOutput) // Pass player's hit output
     {
-        b2Vec2 worldRayDirection = worldRayEnd - worldRayOrigin;
-        if (b2LengthSquared(worldRayDirection) < 0.01f) {
-            // Ray is zero length, cannot hit anything further.
-            // If player was hit at fraction 0, it means enemy and player are at same spot.
-            // Consider path clear in this edge case if playerRayOutput.hit is true.
-            return true;
-        }
-
-        // Use room's actual dimensions
-        for (int i = 0; i < room.room_height; ++i)
+        for (auto roomSegmentShapeId: room.
+             m_segmentShapes) // Assuming m_segmentShapes contains b2ShapeId of relevant shapes/bodies
         {
-            for (int j = 0; j < room.room_width; ++j)
+            auto roomBody = b2Shape_GetBody(roomSegmentShapeId);
+            b2Transform segmentBodyTransform = b2Body_GetTransform(roomBody);
+            b2Vec2 localRayOrigin = b2InvTransformPoint(segmentBodyTransform, rayOrigin);
+            b2Vec2 localRayEnd = b2InvTransformPoint(segmentBodyTransform, rayEnd);
+            b2Vec2 localRayDirection = localRayEnd - localRayOrigin;
+
+            b2RayCastInput input = { 0 };
+            input.origin = localRayOrigin;
+            input.translation = localRayDirection;
+            input.maxFraction = 1.0f; // Raycast along the full potential path
+
+            int shapeCount = b2Body_GetShapeCount(roomBody);
+            if (shapeCount == 0)
             {
-                if (room.room_layout[i][j] == 1) // Wall tile
+                continue;
+            }
+            std::vector<b2ShapeId> shapeIds(shapeCount);
+            int returnCount = b2Body_GetShapes(roomBody, shapeIds.data(), shapeCount);
+
+            for (int i = 0; i < returnCount; ++i)
+            {
+                b2ShapeId shapeId = shapeIds[i];
+
+                if (b2Shape_GetType(shapeId) == b2_segmentShape)
                 {
-                    b2Vec2 wallCenterPos = room.getPositionInMeters(j, i);
-                    float halfTileSizeMeters = (TILE_SIZE * PPM) * 0.5f;
-                    b2Vec2 wallHalfExtents = { halfTileSizeMeters, halfTileSizeMeters };
-
-                    b2AABB wallAABB;
-                    wallAABB.lowerBound = wallCenterPos - wallHalfExtents;
-                    wallAABB.upperBound = wallCenterPos + wallHalfExtents;
-
-                    // Define the ray segment from enemy to the player hit point
-                    b2Vec2 rayStartPoint = worldRayOrigin;
-                    // The point on the player that was hit by the ray
-                    b2Vec2 rayEndPointLimitedByPlayerHit = worldRayOrigin + playerRayOutput.fraction * worldRayDirection;
-
-                    // Call b2AABB_RayCast with the AABB, ray start, and ray end (limited by player hit)
-                    // Assuming b2AABB_RayCast(b2AABB a, b2Vec2 p1, b2Vec2 p2) returns b2CastOutput
-                    b2CastOutput wallHitOutput = b2AABB_RayCast(wallAABB, rayStartPoint, rayEndPointLimitedByPlayerHit);
-                    if (wallHitOutput.hit)
+                    b2Segment segment = b2Shape_GetSegment(shapeId);
+                    // The input ray is already in the local space of the body (segmentBodyTransform)
+                    // b2Shape_GetSegment gives segment points also in local space of the body.
+                    b2CastOutput segmentHitResult = b2RayCastSegment(&input, &segment, false);
+                    if (segmentHitResult.hit)
                     {
-                        // The ray segment (enemy to player_hit_point) intersects this wall's AABB.
-                        // This means the wall obstructs the view to the player.
-                        return false; // Path is NOT clear
+                        // Compare fractions: if segment is hit at a smaller fraction than the player,
+                        // it means the segment is closer.
+                        if (segmentHitResult.fraction < playerHitOutput.fraction)
+                        {
+                            return false; // Obstruction found closer than the player
+                        }
                     }
                 }
             }
         }
-        // No wall was found to obstruct the ray segment to the player.
-        return true; // Path IS clear
+        // If all segments checked and no closer obstruction found
+        return true;
     }
 
-
     // Modified to return true if hit, false otherwise
-    bool performRaycastAndCheckHit(const b2Vec2& rayOrigin, const b2Vec2& rayEnd, const b2BodyId& playerBodyId, Room& room)
+    bool performRaycastAndCheckHit(const b2Vec2& rayOrigin, const b2Vec2& rayEnd, const b2BodyId& playerBodyId,
+                                   Room& room)
     {
         b2Transform playerTransform = b2Body_GetTransform(playerBodyId);
         b2Vec2 localRayOrigin = b2InvTransformPoint(playerTransform, rayOrigin);
@@ -203,26 +94,17 @@ b2CastOutput b2AABB_RayCast( b2AABB a, b2Vec2 p1, b2Vec2 p2 )
             {
                 b2Polygon polygon = b2Shape_GetPolygon(shapeId);
                 b2CastOutput output = b2RayCastPolygon(&input, &polygon);
-                if (output.hit && checkIfRayCastHitsOther(output, room, rayOrigin, rayEnd))
-                {
-                    std::cout << "Ray hit the player (Polygon) at local point: ("
-                            << output.point.x << ", " << output.point.y << ")" << std::endl;
-                    return true;
-                }
-            }
-            else if (b2Shape_GetType(shapeId) == b2_circleShape)
-            {
-                b2Circle circle = b2Shape_GetCircle(shapeId);
-                b2CastOutput output = b2RayCastCircle(&input, &circle);
                 if (output.hit)
                 {
-                    std::cout << "Ray hit the player (Circle) at local point: ("
-                            << output.point.x << ", " << output.point.y << ")" << std::endl;
-                    return true;
+                    if (performRayCastOnSegments(rayOrigin, rayEnd, room, output))
+                    {
+                        std::cout << "Ray hit the player" << std::endl;
+                        return true;
+                    }
                 }
             }
         }
-        // std::cout << "Ray did not hit the player." << std::endl;
+
         return false;
     }
 } // end anonymous namespace
@@ -256,7 +138,8 @@ void meleeEnemy::move(const b2Vec2& target, Room& room)
         return;
     }
     b2Vec2 nextPosition = room.
-            getPositionInMeters(path[1].x, path[1].y); // get the position in meters based on the room's tile system
+            getPositionInMeters(
+                path[1].x, path[1].y); // get the position in meters based on the room's tile system
     b2Vec2 direction = nextPosition - getPosition();
     float length = sqrt(direction.x * direction.x + direction.y * direction.y);
 
@@ -274,11 +157,17 @@ void meleeEnemy::doAttack(Player *player, const b2WorldId& worldId, Room& room)
 {
     m_debugRayStart = this->getPosition(); // Enemy's current position
     auto s = b2Vec2 { -getRotation().s, getRotation().c }; // FOV direction
-    m_debugRayEnd = m_debugRayStart + s * m_attackRange * 2;// FOV-Richtung
+    m_debugRayEnd = m_debugRayStart + s * m_attackRange * 5;// FOV-Richtung
     m_drawDebugRay = true;                 // Enable drawing for this frame/until disabled
 
     // Perform the raycast
+    static bool times {false};
     bool hitPlayer = performRaycastAndCheckHit(m_debugRayStart, m_debugRayEnd, player->m_bodyId, room);
+    if (hitPlayer || times)
+    {
+        move(player->getPosition(), room);
+        times = true;
+    }
     m_debugRayColor = hitPlayer ? sf::Color::Green : sf::Color::Red; // Green if hit, Red if miss
     if (!m_weapon && inReach(player->getPosition()))
     {

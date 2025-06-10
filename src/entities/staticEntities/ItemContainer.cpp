@@ -47,7 +47,7 @@ void ItemContainer::setRandomItems(const int amount)
 }
 void ItemContainer::clearItem(const int pos)
 {
-    inventory.getSlot(pos).setItem({});
+    inventory.getSlot(pos).setItem(Item::createItem(Items::None));
     inventory.getSlot(pos).setAmount(0);
 }
 

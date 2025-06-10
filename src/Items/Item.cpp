@@ -32,15 +32,7 @@ void Item::setAttributesById(const Items _id)
         return;
         m_price = 0;
     }
-
-    if (static_cast<int>(_id) <= 22) //Weapons
-    {
-        texturePath = "../../assets/items_sprite.png";
-    }
-    else if (static_cast<int>(_id) <= 26) //Potions
-    {
-        texturePath = "../../assets/potions_sprite.png";
-    }
+    texturePath = "../../assets/items_sprite.png";
 
     if (_id == Items::BroadSword)
     {
@@ -300,10 +292,10 @@ void Item::setAttributesById(const Items _id)
     {
         name = "Regeneration Potion";
         type = POTION;
-        textureTopPos = 0;
-        textureLeftPos = 0;
-        textureWidth = 84;
-        textureHeight = 135;
+        textureTopPos = 153;
+        textureLeftPos = 395;
+        textureWidth = 44;
+        textureHeight = 48;
         maxStackSize = 16;
         m_effects.emplace_back(effectType::REGENERATION, amountType::CONSTANT, 10);
         m_price = 8;
@@ -312,10 +304,10 @@ void Item::setAttributesById(const Items _id)
     {
         name = "Instant Heal Potion";
         type = POTION;
-        textureTopPos = 0;
-        textureLeftPos = 108;
-        textureWidth = 84;
-        textureHeight = 135;
+        textureTopPos = 153;
+        textureLeftPos = 307;
+        textureWidth = 44;
+        textureHeight = 48;
         maxStackSize = 16;
         m_effects.emplace_back(effectType::INSTANT_HEAL, amountType::CONSTANT, 40);
         m_price = 12;
@@ -324,10 +316,10 @@ void Item::setAttributesById(const Items _id)
     {
         name = "Mana Regeneration Potion";
         type = POTION;
-        textureTopPos = 0;
-        textureLeftPos = 209;
-        textureWidth = 84;
-        textureHeight = 135;
+        textureTopPos = 226;
+        textureLeftPos = 306;
+        textureWidth = 44;
+        textureHeight = 48;
         maxStackSize = 16;
         m_effects.emplace_back(effectType::MANA_REGENERATION, amountType::CONSTANT, 10);
         m_price = 8;
@@ -336,10 +328,10 @@ void Item::setAttributesById(const Items _id)
     {
         name = "Luck Potion";
         type = POTION;
-        textureTopPos = 0;
-        textureLeftPos = 317;
-        textureWidth = 84;
-        textureHeight = 135;
+        textureTopPos = 226;
+        textureLeftPos = 394;
+        textureWidth = 45;
+        textureHeight = 49;
         maxStackSize = 16;
         m_effects.emplace_back(effectType::LUCK, amountType::PERCENTAGE, 20);
         m_price = 42;

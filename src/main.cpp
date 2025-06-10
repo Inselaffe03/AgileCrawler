@@ -451,7 +451,7 @@ int main()
                             auto& enemy = enemies.front();
                             if (enemy->isSpawned())
                             {
-                                enemy->setCurrentHp(enemy->getCurrentHp() - 20);
+                                enemy->setCurrentHp(enemy->getCurrentHp() - entityHandler::getInstance().getPlayer()->getDamage());
                                 enemy->onHit(20);
                             }
                         }

@@ -62,10 +62,6 @@ set ( ITEM_SOURCE
         Items/Potions.h
         Items/Weapons.cpp
         Items/Weapons.h
-        Items/RangedWeapons.cpp
-        Items/RangedWeapons.h
-        Items/MeleeWeapon.cpp
-        Items/MeleeWeapon.h
 )
 
 set(Utilities_SOURCE

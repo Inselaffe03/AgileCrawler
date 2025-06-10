@@ -20,6 +20,7 @@ namespace Entity
         int hp;
         int hpMax;
         int m_xpAmount;
+        int m_damage { 10 };
         sf::Texture heartTexture;
         sf::Font font;
 
@@ -55,6 +56,9 @@ namespace Entity
         void increaseTraits(std::string trait);
 
         PlayerInventory& getInventory() { return inventory; }
+
+        int getDamage() const { return m_damage; }
+        void setDamage(int _damage) { m_damage = _damage; }
     };
 }
 

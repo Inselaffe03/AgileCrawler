@@ -31,6 +31,7 @@ public:
     int moveRightKey{};
     int attackKey{};
     int inventoryKey{};
+    int playerTraitsKey{};
 
     /**
      * @brief Loads all default settings, including volumes, difficulty, and default key bindings.

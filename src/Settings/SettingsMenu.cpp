@@ -17,6 +17,7 @@ SettingsMenu::SettingsMenu(sf::RenderWindow& window)
     { "Strafe Right", &settings.moveRightKey, 3 },
     { "Attack", &settings.attackKey, 4 },
     { "Open Inventory", &settings.inventoryKey, 5 },
+    { "Open Player Traits", &settings.playerTraitsKey, 6 },
     };
 }
 

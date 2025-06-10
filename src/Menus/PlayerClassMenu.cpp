@@ -29,6 +29,7 @@ void PlayerClassMenu::renderMenu()
     // Title
     ImGui::Spacing();
     ImGui::Spacing();
+    ImGui::SetWindowFontScale(1.5f);
     const auto title { "Choose your Class" };
     const float titleWidth { ImGui::CalcTextSize(title).x };
     ImGui::SetCursorPosX((windowWidth - titleWidth) * 0.5f);

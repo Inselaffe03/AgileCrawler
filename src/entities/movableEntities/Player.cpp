@@ -5,8 +5,8 @@
 using namespace Entity;
 
 Player::Player(int _hp, int _hpMax, int _xp) : MovableEntity("../../assets/Char_Barb_Sprite.png", 0, 0, 128, 128, 1.5f),
-                                               hp(_hp), hpMax(_hpMax), m_xpAmount(_xp), inventory(10, 5, INVENTORY_TYPES::PLAYER_INVENTORY)
-{
+                                               hp(_hp), hpMax(_hpMax), m_xpAmount(_xp),
+                                               inventory(10, 5, INVENTORY_TYPES::PLAYER_INVENTORY) {
     heartTexture.loadFromFile("../../assets/heart.png");
     font.loadFromFile("../../assets/fonts/arial.ttf");
 
@@ -19,14 +19,12 @@ Player::Player(int _hp, int _hpMax, int _xp) : MovableEntity("../../assets/Char_
     inventory.getSlot(2).setAmount(3);
 }
 
-void Player::damage(const int damage)
-{
+void Player::damage(const int damage) {
     hp -= damage;
     onHit(damage);
 }
 
-void Player::render(sf::RenderWindow& window)
-{
+void Player::render(sf::RenderWindow &window) {
     MovableEntity::render(window);
 
     // Heart Icon
@@ -43,12 +41,12 @@ void Player::render(sf::RenderWindow& window)
     hpText.setString(std::to_string(hp) + "/" + std::to_string(hpMax));
 
     // Positioning
-    constexpr float heartSpacing { 10.f };
-    constexpr float marginLeft { WINDOW_WIDTH / 2 - 130 };
-    constexpr float marginTop { 750.f };
+    constexpr float heartSpacing{10.f};
+    constexpr float marginLeft{WINDOW_WIDTH / 2 - 130};
+    constexpr float marginTop{750.f};
 
-    constexpr float x { marginLeft };
-    const float y { marginTop };
+    constexpr float x{marginLeft};
+    const float y{marginTop};
 
     heartSprite.setPosition(x, y);
     hpText.setPosition(x + heartSprite.getGlobalBounds().width + heartSpacing,
@@ -58,38 +56,32 @@ void Player::render(sf::RenderWindow& window)
     window.draw(hpText);
 }
 
-int Player::getHp()
-{
+int Player::getHp() {
     return hp;
 }
 
-void Player::setHp(int _hp)
-{
+void Player::setHp(int _hp) {
     hp = _hp;
 }
 
-int Player::getHpMax()
-{
+int Player::getHpMax() {
     return hpMax;
 }
 
-void Player::setHpMax(int _hpMax)
-{
+void Player::setHpMax(int _hpMax) {
     hpMax = _hpMax;
 }
 
-void Player::addExp(int _exp)
-{
+void Player::addExp(int _exp) {
     m_xpAmount += _exp;
 }
 
-void Player::increaseTraits(std::string trait)
-{
+void Player::increaseTraits(std::string trait) {
     if (m_level * 10 > m_xpAmount)
-       return;
+        return;
     m_traits.at(trait)++;
     m_level++;
-    m_xpAmount -= (m_level * 10)-10; // Subtract the required experience for the next level
+    m_xpAmount -= (m_level * 10) - 10; // Subtract the required experience for the next level
 }
 
 void Entity::Player::renderTraits(sf::RenderWindow &window, int leftPos, int topPos) {
@@ -102,15 +94,20 @@ void Entity::Player::renderTraits(sf::RenderWindow &window, int leftPos, int top
     background.setOutlineColor(sf::Color::White);
     window.draw(background);
 
-    renderText(window, leftPos + 10, topPos + 10, "Lvl: " + std::to_string(m_level));
-    renderText(window, leftPos + 10, topPos + 30, "HP: " + std::to_string(hp) + "/" + std::to_string(hpMax));
-    renderText(window, leftPos + 10, topPos + 50, "XP: " + std::to_string(m_xpAmount));
-    renderText(window, leftPos + 10, topPos + 70, "Gold: " + std::to_string(inventory.getGold()));
-    renderText(window, leftPos + 10, topPos+90, "Traits:");
-    renderText(window, leftPos + 10, topPos+110, " - Strength:" + std::to_string(m_traits.at("Strength")));
-    renderText(window, leftPos + 10, topPos+130, " - Dexterity:" + std::to_string(m_traits.at("Dexterity")));
-    renderText(window, leftPos + 10, topPos+150, " - Vigor:" + std::to_string(m_traits.at("Vigor")));
-    renderText(window, leftPos + 10, topPos+170, " - Charisma:" + std::to_string(m_traits.at("Charisma")));
+    renderText(
+            window,
+            leftPos + 10,
+            topPos + 10,
+            "Lvl: " + std::to_string(m_level) +
+            "\nHP: " + std::to_string(hp) + "/" + std::to_string(hpMax) +
+            "\nXP: " + std::to_string(m_xpAmount) +
+            "\nGold: " + std::to_string(inventory.getGold()) +
+            "\nTraits:" +
+            "\n - Strength:" + std::to_string(m_traits.at("Strength")) +
+            "\n - Dexterity:" + std::to_string(m_traits.at("Dexterity")) +
+            "\n - Vigor:" + std::to_string(m_traits.at("Vigor")) +
+            "\n - Charisma:" + std::to_string(m_traits.at("Charisma"))
+    );
 }
 
 void Player::renderText(sf::RenderWindow &window, int leftPos, int topPos, std::string text) {

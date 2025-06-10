@@ -91,3 +91,38 @@ void Player::increaseTraits(std::string trait)
     m_level++;
     m_xpAmount -= (m_level * 10)-10; // Subtract the required experience for the next level
 }
+
+void Entity::Player::renderTraits(sf::RenderWindow &window, int leftPos, int topPos) {
+    // render background
+    sf::RectangleShape background;
+    background.setSize(sf::Vector2f(200, 300));
+    background.setPosition(leftPos, topPos);
+    background.setFillColor(sf::Color(190, 190, 190));
+    background.setOutlineThickness(20.f);
+    background.setOutlineColor(sf::Color::White);
+    window.draw(background);
+
+    renderText(window, leftPos + 10, topPos + 10, "Lvl: " + std::to_string(m_level));
+    renderText(window, leftPos + 10, topPos + 30, "HP: " + std::to_string(hp) + "/" + std::to_string(hpMax));
+    renderText(window, leftPos + 10, topPos + 50, "XP: " + std::to_string(m_xpAmount));
+    renderText(window, leftPos + 10, topPos + 70, "Gold: " + std::to_string(inventory.getGold()));
+    renderText(window, leftPos + 10, topPos+90, "Traits:");
+    renderText(window, leftPos + 10, topPos+110, " - Strength:" + std::to_string(m_traits.at("Strength")));
+    renderText(window, leftPos + 10, topPos+130, " - Dexterity:" + std::to_string(m_traits.at("Dexterity")));
+    renderText(window, leftPos + 10, topPos+150, " - Vigor:" + std::to_string(m_traits.at("Vigor")));
+    renderText(window, leftPos + 10, topPos+170, " - Charisma:" + std::to_string(m_traits.at("Charisma")));
+}
+
+void Player::renderText(sf::RenderWindow &window, int leftPos, int topPos, std::string text) {
+    sf::Font font;
+    font.loadFromFile("../../assets/fonts/arial.ttf");
+
+    sf::Text label;
+    label.setFont(font);
+    label.setString(text);
+    label.setCharacterSize(16);
+    label.setFillColor(sf::Color::Black);
+    label.setPosition(leftPos, topPos);
+
+    window.draw(label);
+}

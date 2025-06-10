@@ -28,6 +28,8 @@ namespace Entity
         };
         PlayerInventory inventory;
 
+        void renderText(sf::RenderWindow &window, int leftPos, int topPos, std::string text);
+
     public:
         Player(int _hp, int _hpMax, int _xp);
 
@@ -55,6 +57,8 @@ namespace Entity
         void increaseTraits(std::string trait);
 
         PlayerInventory& getInventory() { return inventory; }
+
+        void renderTraits(sf::RenderWindow& window, int posX, int posY);
     };
 }
 

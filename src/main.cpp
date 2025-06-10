@@ -285,7 +285,8 @@ int main()
                 entityHandler::getInstance().createItemNPC(npcPosition, "gregor");
                 //creating an Inventory
                 Inventory hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
-                bool inventoryVisible = false;
+                bool inventoryVisible {false};
+                bool playerTraitsVisible {false};
 
                 bool m_GamePaused { false };
 
@@ -377,6 +378,7 @@ int main()
                     if (InputHandler::Instance()->keyPress(Settings::get().inventoryKey))
                     {
                         inventoryVisible = !inventoryVisible;
+                        playerTraitsVisible = !playerTraitsVisible;
                     }
 
                     if (InputHandler::Instance()->keyPress(Settings::get().attackKey))
@@ -530,6 +532,10 @@ int main()
                     if (inventoryVisible) //Draw all open inventories
                     {
                         InventoryManager::drawAllOpenInventories(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
+                        entityHandler::getInstance().getPlayer()->renderTraits(m_Window, WINDOW_WIDTH / 5, WINDOW_HEIGHT / 3);
+                    }
+                    else if (playerTraitsVisible) {
+
                     }
                     else //Hotbar is always visible
                     {

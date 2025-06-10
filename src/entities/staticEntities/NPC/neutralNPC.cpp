@@ -9,7 +9,7 @@
 namespace Entity
 {
     neutralNPC::neutralNPC(const std::string& name, std::string texturePath)
-        : m_name { name }, StaticEntity(texturePath, 0, 0, 128, 128)
+        : m_name { name }, StaticEntity(texturePath, 0, 0, 104, 48)
     {
     }
 

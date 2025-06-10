@@ -7,26 +7,51 @@
 
 #include "SFML/Graphics.hpp"
 #include "MovableEntity.h"
+#include "../staticEntities/Experience/FadingText.h"
 
 #define PLAYER_SIZE 20
 
+namespace Entity
+{
+    class Player : public MovableEntity
+    {
+        int m_level { 0 };
+        int hp;
+        int hpMax;
+        int m_xpAmount;
+        sf::Texture heartTexture;
+        sf::Font font;
 
-class Player : public MovableEntity {
-    int hp;
-    int hpMax;
-    int m_xpAmount;
-public:
-    Player(int _hp, int _hpMax, int _xp);
+        std::map<std::string, int> m_traits {
+        { "Strength", 0 }, { "Dexterity", 0 }, { "Vigor", 0 }, { "Charisma", 0 }
+        };
 
-    int getHp();
+    public:
+        Player(int _hp, int _hpMax, int _xp);
 
-    void setHp(int _hp);
+        ~Player() = default;
 
-    int getHpMax();
+        void damage(int damage);
 
-    void setHpMax(int _hpMax);
-    void addExp(int _exp);
-};
+        int getHp();
 
+        void setHp(int _hp);
+
+        int getHpMax();
+
+        void setHpMax(int _hpMax);
+
+        void addExp(int _exp);
+
+        int getExp() const { return m_xpAmount; }
+
+        void render(sf::RenderWindow& window) override;
+
+        auto getTraits() const { return m_traits; }
+        int getLevel() const { return m_level; }
+
+        void increaseTraits(std::string trait);
+    };
+}
 
 #endif //FH_PROJEKT_PLAYER_H

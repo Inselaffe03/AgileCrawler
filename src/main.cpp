@@ -31,13 +31,14 @@
 #include "Menus/DeathMenu.h"
 #include "Menus/PauseMenu.h"
 #include "entityHandler.h"
+#include "Menus/PlayerClassMenu.h"
 
 using namespace Entity;
 
 /// Application states for main loop
 enum class AppState
 {
-    Menu, Settings, Credits, Game, Exit, GameLoop
+    Menu, Settings, Credits, Game, Exit, ClassSelection
 };
 
 
@@ -80,9 +81,9 @@ int main()
                 // 0=NewGame,1=LoadGame -> Game
                 // 2=Settings -> Settings, 3=Credits -> Credits, else Exit
                 if (m_Choice == 0)
-                    m_State = AppState::Game;
+                    m_State = AppState::ClassSelection;
                 else if (m_Choice == 1)
-                    m_State = AppState::Game; // Load game logic can be added later)
+                    m_State = AppState::ClassSelection; // Load game logic can be added later)
                 else if (m_Choice == 2)
                     m_State = AppState::Settings;
                 else if (m_Choice == 3)
@@ -190,8 +191,24 @@ int main()
                 break;
             }
 
-            case AppState::GameLoop:
+            case AppState::ClassSelection:
             {
+                PlayerClassMenu m_PlayerClassMenu(m_Window);
+                const int m_Choice = m_PlayerClassMenu.run();
+
+                if (m_Choice == 1)
+                {
+                    //Barbar
+                }
+                else if (m_Choice == 2)
+                {
+                    //Ranger
+                }
+                else if (m_Choice == 3)
+                    m_State = AppState::Menu;
+                else if (m_Choice == -1)
+                    m_State = AppState::Exit;
+                break;
             }
 
             case AppState::Game:

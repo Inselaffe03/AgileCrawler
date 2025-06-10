@@ -9,6 +9,7 @@
 
 class Level {
 public:
+    int depth;
     int roomNumber;
     int maxRoomNumber;
     int X;
@@ -27,6 +28,8 @@ public:
     Level(int maxRoomNumber);
     Level(int maxRoomNumber, Level* parent, int direction);
 
+    int getDepth();
+    void setDepth(int depth);
     int getRoom();
 
     void setNorth(Level* northernRoom);
@@ -43,11 +46,17 @@ public:
     int getMapY();
 
     void blockadeNorth(bool block);
+    bool isBlockadeNorth();
     void blockadeEast(bool block);
+    bool isBlockadeEast();
     void blockadeSouth(bool block);
+    bool isBlockadeSouth();
     void blockadeWest(bool block);
+    bool isBlockadeWest();
 
-    void euclidifier(std::vector<Level> level, std::vector<Level*> ptr);
+    void euclidifier(std::vector<Level*> ptr);
+
+    bool operator==(Level* other) const;
 };
 
 

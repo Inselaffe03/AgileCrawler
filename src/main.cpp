@@ -182,7 +182,7 @@ int main()
                 Level* level_index {&currentRoom[0]};
                 int room_index {currentRoom[0].getRoom()};
 
-                room_list[room_index]->setIsRoomCleared(true);
+                room_list[room_index].setIsRoomCleared(true);
 
                 // Calculate physics scaling
                 const float m_WidthBox2D = WINDOW_WIDTH / PPM;
@@ -567,7 +567,7 @@ int main()
                     m_Window.clear();
 
                     m_Window.draw(xpText);
-                    if (room_list[room_index]->getIsRoomLoaded())
+                    if (room_list[room_index].getIsRoomLoaded())
                     {
                         //Render the room with the offset to center it on screen
                         room_list[room_index].render(m_Window);

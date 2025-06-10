@@ -692,7 +692,6 @@ int main()
                     // render loop
                     m_Window.setView(m_Window.getDefaultView());
                     m_Window.clear();
-
                     m_Window.draw(xpText);
                     if (room_list[room_index].getIsRoomLoaded())
                     {

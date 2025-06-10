@@ -138,6 +138,7 @@ bool AStarPathfinder::processNeighbors(Node& current, Room& room)
 void AStarPathfinder::reconstructPath()
 {
     path.clear();
+    path.resize(50); // Preallocate space for path, size can be adjusted as needed
 
     auto it_goal = closedList.find(goal);
     if (it_goal == closedList.end())
@@ -148,8 +149,10 @@ void AStarPathfinder::reconstructPath()
     Node *current_trace = &(it_goal->second);
 
     std::vector<b2Vec2> tempPath;
+    tempPath.resize(50); // Resize to fit the path, can be adjusted as needed
     while (!(current_trace->pos == start))
     {
+
         tempPath.push_back({ static_cast<float>(current_trace->pos.x), static_cast<float>(current_trace->pos.y) });
 
         Point parentPos = current_trace->parent;
@@ -170,6 +173,7 @@ void AStarPathfinder::reconstructPath()
         }
         current_trace = &(it_parent->second);
     }
+
 
     tempPath.emplace_back(b2Vec2{static_cast<float>(start.x), static_cast<float>(start.y)});
     std::reverse(tempPath.begin(), tempPath.end());

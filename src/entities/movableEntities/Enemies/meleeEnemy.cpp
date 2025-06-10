@@ -161,12 +161,12 @@ void meleeEnemy::doAttack(Player *player, const b2WorldId& worldId, Room& room)
     m_drawDebugRay = true;                 // Enable drawing for this frame/until disabled
 
     // Perform the raycast
-    static bool times {false};
+    static bool haveSeen {false};
     bool hitPlayer = performRaycastAndCheckHit(m_debugRayStart, m_debugRayEnd, player->m_bodyId, room);
-    if (hitPlayer || times)
+    if (hitPlayer || haveSeen)
     {
         move(player->getPosition(), room);
-        times = true;
+        haveSeen = true;
     }
     m_debugRayColor = hitPlayer ? sf::Color::Green : sf::Color::Red; // Green if hit, Red if miss
     if (!m_weapon && inReach(player->getPosition()))

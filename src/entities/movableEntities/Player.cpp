@@ -1,6 +1,4 @@
 #include "Player.h"
-#include "imgui-SFML.h"
-#include "../../Items/Item.h"
 
 using namespace Entity;
 

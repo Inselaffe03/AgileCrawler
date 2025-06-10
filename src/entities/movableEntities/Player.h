@@ -9,6 +9,8 @@
 #include "MovableEntity.h"
 #include "../staticEntities/Experience/FadingText.h"
 #include "../../Inventory/PlayerInventory.h"
+#include "imgui-SFML.h"
+#include "../../Items/Item.h"
 
 #define PLAYER_SIZE 20
 

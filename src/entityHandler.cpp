@@ -242,7 +242,10 @@ void entityHandler::render(sf::RenderWindow& window)
     for (auto& npc: npcs)
     {
         npc->render(window);
+        npc->openGUI();
     }
+
+
 }
 
 void entityHandler::createProjectile()

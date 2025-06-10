@@ -43,12 +43,19 @@ AgileCrawler
 │   │   ├── sprint_retrospective.md
 │   │   ├── team_velocity_sprint_1.md
 │   │   └── increment
-│   └── sprint_2
+│   ├── sprint_2
+│   │   ├── snapshot_product_backlog_start.png
+│   │   ├── snapshot_sprint_backlog_start.png
+│   │   ├── sprint_2_planing.md
+│   │   ├── sprint_goal.md
+│   │   ├── team_velocity_sprint_2.md
+│   │   └── increment
+│   └── sprint_3
 │       ├── snapshot_product_backlog_start.png
 │       ├── snapshot_sprint_backlog_start.png
-│       ├── sprint_2_planing.md
+│       ├── sprint_3_planing.md
 │       ├── sprint_goal.md
-│       ├── team_velocity_sprint_2.md
+│       ├── team_velocity_sprint_3.md
 │       └── increment
 └── .gitignore
 ```

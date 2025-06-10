@@ -39,3 +39,20 @@ void Enemy::setDropItems(std::vector<Item> &_dropItems, std::vector<int> &_amoun
 }
 
 
+void Enemy::render(sf::RenderWindow& window) {
+    MovableEntity::render(window); // Render enemy itself first
+
+    if (m_drawDebugRay) {
+        // Ensure PPM is defined and accessible (e.g. from Constants.h)
+        // extern const float PPM; // Or however it's defined
+
+        sf::Vertex line[] = {
+            sf::Vertex(sf::Vector2f(m_debugRayStart.x * PPM, m_debugRayStart.y * PPM), m_debugRayColor),
+            sf::Vertex(sf::Vector2f(m_debugRayEnd.x * PPM, m_debugRayEnd.y * PPM), m_debugRayColor)
+        };
+        window.draw(line, 2, sf::Lines);
+
+        // Optional: To draw the ray only for one frame after doAttack, set m_drawDebugRay = false; here.
+        // If you want it to persist as long as the enemy is trying to attack, manage its state in doAttack or update.
+    }
+};

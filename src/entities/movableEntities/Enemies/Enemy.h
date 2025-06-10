@@ -63,7 +63,7 @@ namespace Entity
         {
             return m_maxHp;
         }
-
+        void render(sf::RenderWindow& window);
         void setDropItems(std::vector<Item> &_dropItems, std::vector<int> &_amounts);
 
     protected:
@@ -77,6 +77,10 @@ namespace Entity
 
         std::vector<Item> dropItems;
         std::vector<int> dropItemAmounts;
+        b2Vec2 m_debugRayStart;
+        b2Vec2 m_debugRayEnd;
+        sf::Color m_debugRayColor;
+        bool m_drawDebugRay { true};
     };
 }
 

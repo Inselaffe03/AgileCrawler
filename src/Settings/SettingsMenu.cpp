@@ -153,6 +153,7 @@ void SettingsMenu::renderMenu()
         ImGui::SliderFloat("Music", &settings.volMusic, 0.f, 100.f);
         ImGui::SliderFloat("NPC", &settings.volNPC, 0.f, 100.f);
         ImGui::SliderFloat("Effects", &settings.volEffects, 0.f, 100.f);
+        ImGui::SliderFloat("Font Size", &settings.fontSize, 1.f, 5.f);
     }
 
     if (ImGui::CollapsingHeader("Keybinds", ImGuiTreeNodeFlags_DefaultOpen))
@@ -204,6 +205,8 @@ void SettingsMenu::renderMenu()
         settings.bindKeys();
         m_choice = 0;
         m_shouldExit = true;
+        ImGuiIO& io{ImGui::GetIO()};
+        io.FontGlobalScale = settings.fontSize; // or any other value hardcoded or loaded from your config logic
     }
     ImGui::SameLine();
     if (ImGui::Button("Reset Keybinds", ImVec2(c_buttonWidth, 40)))

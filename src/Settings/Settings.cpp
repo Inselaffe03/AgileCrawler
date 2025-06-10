@@ -37,6 +37,7 @@ void Settings::loadDefaults()
     volNPC = 100;
     volEffects = 100;
     difficulty = 2;
+    fontSize = 1;
     loadDefaultKeys();
 }
 

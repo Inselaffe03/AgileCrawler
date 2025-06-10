@@ -4,25 +4,17 @@
 //c++
 #include <iostream>
 
-//imgui-SFML integration
+// libs
 #include "imgui.h"
 #include "imgui-SFML.h"
-
-// SFML for rendering and window management
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/System/Clock.hpp>
 #include <SFML/Window/Event.hpp>
-
-// Box2D physics engine
 #include "SFML/Graphics/Sprite.hpp"
-#include <numbers>
-
-//box2d
 #include "box2d/box2d.h"
 
-//custom
+// custom
 #include "collisionHandler.h"
-#include "entities/movableEntities/Player.h"
 #include "Constants.h"
 #include "startmenu.h"
 #include "Settings/SettingsMenu.h"
@@ -49,6 +41,10 @@ enum class AppState
 {
     Menu, Settings, Credits, Game, Exit, GameLoop
 };
+
+
+
+
 
 /**
  * @brief Entry point of the AgileCrawler application.
@@ -134,16 +130,58 @@ int main()
 
                     ImGui::SFML::Update(m_Window, m_CreditsClock.restart());
 
+                    constexpr float c_padding = 300.0f;
+                    const sf::Vector2u c_winSize = m_Window.getSize();
+
+                    ImGui::SetNextWindowPos(ImVec2(2*c_padding, c_padding), ImGuiCond_Always);
+                    ImGui::SetNextWindowSize(
+                        ImVec2(c_winSize.x - 4*c_padding, c_winSize.y - 2 * c_padding),
+                        ImGuiCond_Always
+                    );
+
+
                     // Render Credits UI
                     ImGui::Begin("Credits",
                                  nullptr,
                                  ImGuiWindowFlags_NoTitleBar |
                                  ImGuiWindowFlags_NoResize |
-                                 ImGuiWindowFlags_AlwaysAutoResize);
+                                 ImGuiWindowFlags_AlwaysAutoResize |
+                                 ImGuiWindowFlags_NoMove
+                                 );
+                    ImGui::TextColored(ImVec4(1.0f, 0.0f, 1.0f, 1.0f),"Agile Crawler");
+
+                    ImGui::Spacing();
+                    ImGui::Separator();
+                    ImGui::Spacing();
+
+                    ImGui::Text("Product Owner - Mark Triloff");
+                    ImGui::Text("Scrum Master - Jason Buche");
+                    ImGui::Text("Dev - Max Bergmann");
+                    ImGui::Text("Dev - Christian Hohner");
+                    ImGui::Text("Dev - Patrik Kallaba");
+                    ImGui::Text("Dev - Malte Kiehn");
+                    ImGui::Text("Dev - Lukas Lensinger");
+                    ImGui::Text("Dev - Justus Sager");
+                    ImGui::Text("Dev - Lukas Schlicher");
+                    ImGui::Text("Dev - Michael Jerome Titze");
+
+                    ImGui::Spacing();
+                    ImGui::Separator();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Spacing();
+                    ImGui::Text("                      ");
+                    ImGui::SameLine();
                     if (ImGui::Button("<< Back"))
                         b_Back = true;
+                    ImGui::SameLine();
+                    ImGui::Text("                      ");
                     ImGui::End();
-
                     m_Window.clear();
                     ImGui::SFML::Render(m_Window);
                     m_Window.display();
@@ -160,6 +198,7 @@ int main()
 
             case AppState::Game:
             {
+                //==========================Initialization START==========================
                 // Initialize Box2D world
                 b2WorldDef worldDef = b2DefaultWorldDef();
                 worldDef.gravity = b2Vec2 { 0, 0 };
@@ -234,10 +273,8 @@ int main()
 
                 // create a chestsa
                 entityHandler::getInstance().createItemContainer(
-                    CONTAINER_TYPE::CHEST, 10, 5,
-                    { 10, 10 },
-                    { Item(15), Item(18), Item(26) },
-                    { 1, 2, 3 }
+                        CONTAINER_TYPE::CHEST, 10, 5,
+                        {10, 10}
                 );
 
                 //creating a MovingItem a la manzke
@@ -246,48 +283,47 @@ int main()
 
                 b2Vec2 enemyPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
                 //creating a melee enemy
-                entityHandler::getInstance().createEnemy(enemyPosition, { Item(15) }, { 1 });
+                entityHandler::getInstance().createEnemy(enemyPosition, {Item(Items::GreenStaff)}, {1});
 
                 b2Vec2 npcPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
                 entityHandler::getInstance().createExpNPC(npcPosition, "Achilles");
 
+                npcPosition =  { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
+                entityHandler::getInstance().createItemNPC(npcPosition, "gregor");
                 //creating an Inventory
                 Inventory hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
-
-                PlayerInventory playerInventory(10, 5, INVENTORY_TYPES::PLAYER_INVENTORY);
                 bool inventoryVisible = false;
-
-                //Test Item for the inventory
-                playerInventory.getSlot(0).setItem(Item(15));
-                playerInventory.getSlot(0).setAmount(1);
-                playerInventory.getSlot(1).setItem(Item(18));
-                playerInventory.getSlot(1).setAmount(2);
-                playerInventory.getSlot(2).setItem(Item(26));
-                playerInventory.getSlot(2).setAmount(3);
 
                 bool m_GamePaused { false };
 
                 sf::Vector2i mousePosition;
 
+
+
+                // Lade die Schriftart
+                sf::Font font;
+                if (!font.loadFromFile("../../assets/fonts/arial.ttf"))
+                {
+                    std::cerr << "Fehler beim Laden der Schriftart!" << std::endl;
+                    return -1;
+                }
+
+                // Erstelle das Text-Objekt für die XP-Anzeige
+                sf::Text xpText;
+                xpText.setFont(font);
+                xpText.setCharacterSize(24); // Textgröße
+                xpText.setFillColor(sf::Color::White); // Textfarbe
+                xpText.setPosition(10.f, 10.f); // Position in der oberen linken Ecke
+
+
+                //==========================Game Initialization END==========================
+
+                //==========================Game Input Handling START==========================
                 while (m_Window.isOpen())
                 {
                     auto player { entityHandler::getInstance().getPlayer() };
 
-                    // Death Screen
-                    if (player->getHp() <= 0)
-                    {
-                        DeathMenu m_DeathMenu(m_Window);
-                        const int m_Choice = m_DeathMenu.run();
-
-                        if (m_Choice == 1)
-                            m_State = AppState::Menu;
-                        else if (m_Choice == 2)
-                            m_State = AppState::Game;
-                        else if (m_Choice == -1)
-                            m_State = AppState::Exit;
-                        break;
-                    }
-
+                    // Pause Menu Handling
                     if (m_GamePaused)
                     {
                         PauseMenu m_PauseMenu(m_Window);
@@ -340,7 +376,7 @@ int main()
                             m_Window.close();
                         }
                     }
-                    ImGui::SFML::Update(m_Window, m_GameClock.restart());
+
 
                     if (InputHandler::Instance()->keyPress(sf::Keyboard::Escape))
                         m_GamePaused = !m_GamePaused;
@@ -350,7 +386,7 @@ int main()
                         inventoryVisible = !inventoryVisible;
                     }
 
-                    if (InputHandler::Instance()->keyDown(Settings::get().attackKey))
+                    if (InputHandler::Instance()->keyPress(Settings::get().attackKey))
                     {
                         if (!arrowSpawned)
                         {
@@ -385,8 +421,32 @@ int main()
                     {
                         player->setLinearVelocity({ 0, player->getLinearVelocity().y });
                     }
+
+                    InputHandler::Instance()->update();
+
                     // Rotation
                     mousePosition = InputHandler::Instance()->getMousePosition(m_Window);
+                //==========================Game Input Handling END==========================
+
+
+                //==========================Game Calculations START============================
+
+                    // Death Screen
+                    if (player->getHp() <= 0)
+                    {
+                        DeathMenu m_DeathMenu(m_Window);
+                        const int m_Choice = m_DeathMenu.run();
+
+                        if (m_Choice == 1)
+                            m_State = AppState::Menu;
+                        else if (m_Choice == 2)
+                            m_State = AppState::Game;
+                        else if (m_Choice == -1)
+                            m_State = AppState::Exit;
+                        break;
+                    }
+
+                    ImGui::SFML::Update(m_Window, m_GameClock.restart());
 
                     ImGui::Begin("Hello, world!");
                     ImGui::Begin("Hello, world!", nullptr, ImGuiWindowFlags_None);
@@ -512,46 +572,16 @@ int main()
                         room_list[room_index].setIsRoomLoaded(true);
                     }
 
-                    // Display enemy health
-
-                    ImGui::End();
-                    ImGui::End();
-
-                    for (auto& npc: entityHandler::getInstance().getNPCs())
-                    {
-                        npc->openShop();
-                    }
-
                     // Update loop
                     entityHandler::getInstance().updateEntities(deltaTime);
 
                     // update player rotation
                     b2Vec2 relativePos {
-                    static_cast<float>(mousePosition.x) - player->getPosition().x * PPM,
-                    static_cast<float>(mousePosition.y) - player->getPosition().y * PPM
-                    };
+                        static_cast<float>(mousePosition.x) - player->getPosition().x * PPM,
+                        static_cast<float>(mousePosition.y) - player->getPosition().y * PPM
+                        };
                     float rotation = atan2(relativePos.y, relativePos.x);
                     player->setRotation(b2MakeRot(rotation - PI / 2));
-
-                    InputHandler::Instance()->update();
-
-                    // =======================Test Code=======================
-
-
-                    // Lade die Schriftart
-                    sf::Font font;
-                    if (!font.loadFromFile("../../assets/fonts/arial.ttf"))
-                    {
-                        std::cerr << "Fehler beim Laden der Schriftart!" << std::endl;
-                        return -1;
-                    }
-
-                    // Erstelle das Text-Objekt für die XP-Anzeige
-                    sf::Text xpText;
-                    xpText.setFont(font);
-                    xpText.setCharacterSize(24); // Textgröße
-                    xpText.setFillColor(sf::Color::White); // Textfarbe
-                    xpText.setPosition(10.f, 10.f); // Position in der oberen linken Ecke
 
                     // Beispiel-XP des Spielers (normalerweise kommt dies aus der Player-Klasse)
                     int playerXP = entityHandler::getInstance().getPlayer()->getExp();
@@ -559,8 +589,21 @@ int main()
                     // Im Spiel-Loop, direkt nach m_Window.clear():
                     xpText.setString("XP: " + std::to_string(playerXP));
 
+                    if (ArrowCooldown > FPS * 1.5f)
+                    {
+                        arrowSpawned = false;
+                        ArrowCooldown = 0;
+                    }else{
+                        ArrowCooldown++;
+                    }
+                    //handle collisions
+                    collisionHandler.handleCollision(m_WorldId);
 
-                    //========================================================
+                //==========================Game Calculations END============================
+
+
+                //==========================Game Rendering START===============================
+
 
                     // render loop
                     m_Window.setView(m_Window.getDefaultView());
@@ -575,16 +618,6 @@ int main()
 
                     entityHandler::getInstance().render(m_Window);
 
-                    if (ArrowCooldown > FPS * 0.01)
-                    {
-                        arrowSpawned = false;
-                        ArrowCooldown = 0;
-                    }
-                    else
-                    {
-                        ArrowCooldown++;
-                    }
-
                     if (inventoryVisible) //Draw all open inventories
                     {
                         InventoryManager::drawAllOpenInventories(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
@@ -595,8 +628,18 @@ int main()
                         hotbar.drawItems(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                     }
 
-                    //handle collisions
-                    collisionHandler.handleCollision(m_WorldId);
+                //==========================Game Rendering END===============================
+
+                //==========================GUI Rendering START===============================
+
+                    ImGui::End();
+                    ImGui::End();
+
+                    m_Window.draw(xpText);
+
+                //==========================GUI Rendering END===============================
+                //==========================Game Cleanup START================================
+
 
                     //remove dead entities
                     entityHandler::getInstance().removeEnemies();
@@ -620,6 +663,8 @@ int main()
                 entityHandler::destroyInstance();
                 b2DestroyWorld(m_WorldId);
                 break;
+
+                //==========================Game Cleanup END================================
             }
             default:
                 break;

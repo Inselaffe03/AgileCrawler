@@ -11,13 +11,10 @@ namespace Entity
 {
     class experienceNPC: public neutralNPC {
     public:
-        experienceNPC() = delete;
+        experienceNPC(const std::string& name);
 
-        experienceNPC(std::string name):
-        neutralNPC(name, "../../assets/Char_Barb_Sprite.png") {}
-
-        void openShop() override;
-    private:
+        void drawMainContent() override;
+        void drawFooterContent() override;
     };
 }
 

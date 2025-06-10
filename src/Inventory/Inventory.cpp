@@ -4,7 +4,7 @@
 
 #include "InventoryManager.h"
 
-
+//std::vector<Item> Inventory::fillChest()
 Inventory::Inventory(const int size, const int rowLength, const INVENTORY_TYPES type) : rowLength(rowLength),
     type(type), size(size)
 {
@@ -51,7 +51,7 @@ void Inventory::moveSlot(const Inventory& fromInventory, const int fromIndex, co
     Slot& currentSlot = const_cast<Inventory&>(fromInventory).getSlot(fromIndex); //Get the current slot (Start)
     Slot& targetSlot = const_cast<Inventory&>(toInventory).getSlot(toIndex); //Target slot (End)
 
-    if (targetSlot.getItem().id == currentSlot.getItem().id && targetSlot.getItem().id != 0)
+    if (targetSlot.getItem().id == currentSlot.getItem().id && targetSlot.getItem().id != Items::None)
     { //Checking if both items are the same type and stack them if possible
         const int maxStack { currentSlot.getItem().maxStackSize };
         const int totalAmount { targetSlot.getAmount() + currentSlot.getAmount() };
@@ -104,7 +104,7 @@ void Inventory::adjustInventoryPosition(const int windowHeight, const int window
 
     if (type == HOTBAR)
     {
-        topPos = windowHeight - slotSize;
+        topPos = windowHeight - slotSize - 40;
     }
     if (InventoryManager::getAllInventories().size() == 3 && type != HOTBAR)
     {
@@ -186,4 +186,13 @@ int Inventory::getSlotIndex(const Slot& slot) const
         }
     }
     return -1; // Slot not found
+}
+
+Slot *Inventory::getEmptySlot() {
+    for (auto &slot : slots) {
+        if (!slot.hasItem) {
+            return &slot;
+        }
+    }
+    return nullptr;
 }

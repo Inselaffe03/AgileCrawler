@@ -5,36 +5,81 @@
 #include "experienceNPC.h"
 #include <imgui.h>
 #include <array>
-#include <iostream>
-
 #include "../../../entityHandler.h"
 
-void Entity::experienceNPC::openShop()
+namespace Entity
 {
-    if (hasCustomer())
+    experienceNPC::experienceNPC(const std::string& name) : neutralNPC(name)
     {
-        std::string tmp { "Shop of " + m_name };
-        ImGui::Begin(tmp.c_str());
+    }
+
+    void experienceNPC::drawMainContent()
+    {
+        auto player = entityHandler::getInstance().getPlayer();
+        auto playerTraits = player->getTraits();
+        int requiredExp = player->getLevel() * 10;
+        int currentExp = player->getExp();
+
+        // Player stats info
+        ImGui::TextColored(ImVec4(0.8f, 0.8f, 0.8f, 1.0f), "Player Level: %d", player->getLevel());
+        ImGui::TextColored(ImVec4(0.8f, 0.8f, 0.8f, 1.0f), "Experience: %d / %d", currentExp, requiredExp);
+        ImGui::Separator();
+
+        float content_width = ImGui::GetContentRegionAvail().x;
+        float column_width = content_width / 2.0f - 5.0f;
+
+        ImGui::Text("Character Traits");
+        ImGui::Separator();
 
         std::array<std::string, 4> options { "Strength", "Dexterity", "Vigor", "Charisma" };
-        auto playerTraits { entityHandler::getInstance().getPlayer()->getTraits()};
-        std::string tmp2 { "Required Experience: " + std::to_string(entityHandler::getInstance().getPlayer()->getLevel() * 10)};
-        ImGui::Text("%s", tmp2.c_str());
+        std::array<std::string, 4> traitDescriptions {
+        "Erhöht die Angriffskraft.",
+        "Verbessert die Beweglichkeit",
+        "Erhalte mehr Lebenspunkte.",
+        "Werde charismatischer, um bessere Preise zu erhalten."
+        };
 
-        for (int i { 0 }; i < options.size(); ++i)
+        for (int i = 0; i < options.size(); ++i)
         {
+            ImGui::BeginGroup();
             ImGui::Text("%s", options[i].c_str());
-            ImGui::SameLine();
-            if (ImGui::Button(("Buy##" + std::to_string(i)).c_str()))
+            if (ImGui::IsItemHovered())
             {
-                entityHandler::getInstance().getPlayer()->increaseTraits(options[i]);
+                ImGui::BeginTooltip();
+                ImGui::Text("%s", traitDescriptions[i].c_str());
+                ImGui::EndTooltip();
             }
-            ImGui::SameLine();
+            int playerTrait = playerTraits.at(options[i]);
+            ImGui::SameLine(column_width * 0.5f);
+            ImGui::TextColored(ImVec4(1.0f, 0.7f, 0.0f, 1.0f), "Level: %d", playerTrait);
 
-            int playerTrait {playerTraits.at(options[i])};
+            ImGui::SameLine(content_width - 80);
+            ImGui::PushID(i);
+            bool canAfford = currentExp >= requiredExp;
 
-            ImGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f), "%d", playerTrait);
+            if (!canAfford)
+                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.3f, 0.3f, 0.3f, 0.6f));
+
+            if (ImGui::Button("Upgrade", ImVec2(80, 0)) && canAfford)
+            {
+                player->increaseTraits(options[i]);
+            }
+
+            if (!canAfford)
+                ImGui::PopStyleColor();
+
+            ImGui::PopID();
+            ImGui::EndGroup();
+
+            if (i < options.size() - 1)
+                ImGui::Separator();
         }
-        ImGui::End();
+    }
+
+    void experienceNPC::drawFooterContent()
+    {
+        int requiredExp = entityHandler::getInstance().getPlayer()->getLevel() * 10;
+        ImGui::TextColored(ImVec4(0.9f, 0.4f, 0.4f, 1.0f),
+                           "Each upgrade costs %d experience points", requiredExp);
     }
 }

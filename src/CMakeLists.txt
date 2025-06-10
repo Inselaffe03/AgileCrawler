@@ -60,6 +60,14 @@ set ( ITEM_SOURCE
         entities/movableEntities/Projectile/Projectile.h
         Items/Effects.cpp
         Items/Effects.h
+        Items/Potions.cpp
+        Items/Potions.h
+        Items/Weapons.cpp
+        Items/Weapons.h
+        Items/RangedWeapons.cpp
+        Items/RangedWeapons.h
+        Items/MeleeWeapon.cpp
+        Items/MeleeWeapon.h
 )
 
 set(Utilities_SOURCE

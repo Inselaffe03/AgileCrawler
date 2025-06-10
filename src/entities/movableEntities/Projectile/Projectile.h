@@ -43,6 +43,7 @@ private:
     float m_elapsedTime;// unused, but can be used for future enhancements
     int m_damage;
     bool m_timeExceeded = false;
+    std::vector<b2Rot> prefRotation;
 };
 
 

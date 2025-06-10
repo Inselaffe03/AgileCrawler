@@ -64,7 +64,7 @@ void entityHandler::updateEntities(float deltaTime)
     // update if a lootbag is empty, remove it
     for (int i = 0; i < itemContainer.size(); i++)
     {
-        if (itemContainer[i]->getContainerType() == CONTAINER_TYPE::LOOTBAG && itemContainer[i]->isEmpty()) {
+        if (itemContainer[i]->getContainerType() == CONTAINER_TYPE::LOOTBAG && itemContainer[i]->hasBeenOpened && itemContainer[i]->isEmpty()) {
             itemContainer.erase(itemContainer.begin()+i);
         }
     }
@@ -84,6 +84,13 @@ void entityHandler::updateEntities(float deltaTime)
         InventoryManager::removeInventory(INVENTORY_TYPES::OTHER);
     } else
     {
+        if (itemContainer[closestContainerIndex]->isEmpty() && !itemContainer[closestContainerIndex]->hasBeenOpened) {
+            // TODO hier kann noch ein etwas besserer Code zur generierung von Loot in einer Kiste rein
+
+                itemContainer[closestContainerIndex]->setRandomItems(3);
+
+            itemContainer[closestContainerIndex]->hasBeenOpened = true;
+        }
         itemContainer[closestContainerIndex]->openInventory();
     }
 
@@ -235,7 +242,10 @@ void entityHandler::render(sf::RenderWindow& window)
     for (auto& npc: npcs)
     {
         npc->render(window);
+        npc->openGUI();
     }
+
+
 }
 
 void entityHandler::createProjectile()
@@ -246,13 +256,16 @@ void entityHandler::createProjectile()
     );
 }
 
+void entityHandler::createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, const b2Vec2 _position)
+{
+    itemContainer.emplace_back(std::make_unique<ItemContainer>(_inventorySize, _inventoryRowLength, _type));
+    itemContainer.back()->Spawn(m_WorldId, _position, 2);
+}
+
 void entityHandler::createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, const b2Vec2 _position, std::vector<Item> _items, std::vector<int> _amounts)
 {
     itemContainer.emplace_back(std::make_unique<ItemContainer>(_inventorySize, _inventoryRowLength, _type));
-    for (int i = 0; i < _items.size(); i++)
-    {
-        itemContainer.back()->setItem(i, _items[i], _amounts[i]);
-    }
+    itemContainer.back()->setAllItems(_items, _amounts);
     itemContainer.back()->Spawn(m_WorldId, _position, 2);
 }
 
@@ -314,4 +327,12 @@ void entityHandler::removeNPC(const neutralNPC& npc)
 std::vector<std::unique_ptr<Entity::neutralNPC> >& entityHandler::getNPCs()
 {
     return npcs;
+}
+
+void entityHandler::setPlayerPosition(b2Vec2 _position) {
+    player->setPosition(_position);
+}
+
+void entityHandler::setPlayerPosition(float x, float y) {
+    player->setPosition({x, y});
 }

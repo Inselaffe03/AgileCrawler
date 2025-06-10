@@ -80,6 +80,7 @@ public:
     /// @param _position spawn position of the itemContainers in the world
     /// @param _items
     /// @param _amounts
+    void createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, b2Vec2 _position);
     void createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, b2Vec2 _position, std::vector<Item> _items, std::vector<int> _amounts);
 
     void createExpNPC(const b2Vec2& position, std::string name);
@@ -108,6 +109,15 @@ public:
     void removeAllItemContainer();
 
     void removeNPC(const Entity::neutralNPC& npc);
+
+    /// sets the players new position in the physics world
+    /// \param _position new position
+    void setPlayerPosition(b2Vec2 _position);
+
+    /// sets the players new position in the physics world
+    /// \param x x coordinate in the physics world
+    /// \param y y coordinate in the physics world
+    void setPlayerPosition(float x, float y);
 
     ///
     /// @param window

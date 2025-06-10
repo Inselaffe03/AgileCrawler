@@ -1,21 +1,14 @@
-//
-// Created by findus on 02.06.25.
-//
-
 #ifndef ITEMCONTAINER_H
 #define ITEMCONTAINER_H
 #include "StaticEntity.h"
-#include "../../Items/Item.h"
 #include "../../Inventory/Inventory.h"
-#include "../../Inventory/InventoryManager.h"
-#include <utility>
-#include <math.h>
+#include "../../Items/Item.h"
 
 namespace Entity
 {
     enum class CONTAINER_TYPE : unsigned short { DEFAULT, CHEST, LOOTBAG };
 
-    class ItemContainer : public StaticEntity
+    class ItemContainer final : public StaticEntity
     {
         CONTAINER_TYPE containerType;
         Inventory inventory;
@@ -30,13 +23,13 @@ namespace Entity
         /// Set all Items in an inventory, clears the inventory.
         /// \param _items the items to add to the inventory
         /// \param _amounts the amounts of the items
-        void setAllItems(std::vector<Item> _items, std::vector<int> _amounts);
+        void setAllItems(const std::vector<std::shared_ptr<Item> >& _items, const std::vector<int>& _amounts);
 
         /// sets a specific item at a specific position, with a specific amount
         /// \param pos
         /// \param item
         /// \param amount
-        void setItem(int pos, Item item, int amount);
+        void setItem(int pos, const std::shared_ptr<Item>& item, int amount);
 
         void setRandomItems(int amount);
 
@@ -55,7 +48,7 @@ namespace Entity
         void openInventory();
 
         /// remove inventory from the inventoryHandlers list of inventories to render
-        void closeInventory();
+        static void closeInventory();
     };
 }
 

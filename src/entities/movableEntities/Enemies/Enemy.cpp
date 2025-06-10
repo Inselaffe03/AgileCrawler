@@ -33,7 +33,14 @@ void Enemy::onHit(int damage)
 
 }
 
-void Enemy::setDropItems(std::vector<Item> &_dropItems, std::vector<int> &_amounts) {
+void Enemy::setDropItems(std::vector<std::shared_ptr<Item>>& _dropItems, std::vector<int>& _amounts)
+{
+    // dropItems.clear();
+    // dropItems.reserve(_dropItems.size());
+    // for (auto& item: _dropItems)
+    // {
+    //     dropItems.push_back(std::make_shared<Item>(std::move(item)));
+    // }
     dropItems = std::move(_dropItems);
     dropItemAmounts = std::move(_amounts);
 }

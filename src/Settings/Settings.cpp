@@ -26,6 +26,7 @@ void Settings::bindKeys() const
     InputHandler::Instance()->bindKey(moveBackwardKey);
     InputHandler::Instance()->bindKey(attackKey);
     InputHandler::Instance()->bindKey(inventoryKey);
+    InputHandler::Instance()->bindKey(playerTraitsKey);
 }
 
 
@@ -48,6 +49,7 @@ void Settings::loadDefaultKeys()
     moveRightKey = static_cast<int>(sf::Keyboard::D);
     attackKey = static_cast<int>(sf::Keyboard::Space);
     inventoryKey = static_cast<int>(sf::Keyboard::E);
+    playerTraitsKey = static_cast<int>(sf::Keyboard::C);
 }
 
 
@@ -79,6 +81,7 @@ void Settings::load()
         else if (key == "moveRightKey") moveRightKey = std::stoi(value);
         else if (key == "attackKey") attackKey = std::stoi(value);
         else if (key == "inventoryKey") inventoryKey = std::stoi(value);
+        else if (key == "playerTraitsKey") playerTraitsKey = std::stoi(value);
     }
 }
 
@@ -98,4 +101,5 @@ void Settings::save() const
     file << "moveRightKey = " << moveRightKey << "\n";
     file << "attackKey = " << attackKey << "\n";
     file << "inventoryKey = " << inventoryKey << "\n";
+    file << "playerTraitsKey = " << playerTraitsKey << "\n";
 }

@@ -511,6 +511,7 @@ int main()
                                 {
                                     currentRoomPointer[i] = &currentRoom[i];
                                 }
+                                //w
                                 currentRoom[level_index].euclidifier(currentRoomPointer);
                                 room_index = currentRoom[level_index].getRoom();
                             }

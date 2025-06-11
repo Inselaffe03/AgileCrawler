@@ -1,10 +1,14 @@
 #include "RangedWeapons.h"
 #include "Item.h"
 
-RangedWeapons::RangedWeapons(const Items _id, const int damage, const float velocity): Weapons(_id, damage),
-    velocity(velocity)
+RangedWeapons::RangedWeapons(const Items _id, std::string name, const int maxStackSize, const int textureTopPos,
+                             const int textureLeftPos, const int textureWidth, const int textureHeight, const int price,
+                             const int damage, const float _velocity) : Weapons(_id, std::move(name), maxStackSize,
+                                                                            textureTopPos, textureLeftPos, textureWidth,
+                                                                            textureHeight, price, damage),
+                                                                        velocity(_velocity)
 {
-};
+}
 
 std::string RangedWeapons::getAdditionalDisplayInfo()
 {

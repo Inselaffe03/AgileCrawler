@@ -107,11 +107,13 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
                     //Hover Effect to display item information
                     //Display details based on the item type
                     std::string itemInfo { item->name };
-                    // if (item->id != Items::CrossbowBolt) //Change to item type ammunition once that's done...
-                    // {
-                    //     itemInfo += "\n" + item->getAdditionalDisplayInfo();
-                    //     std::cout << item->getAdditionalDisplayInfo() << std::endl;
-                    // }
+                    if (item->type != ITEM_TYPE::AMMO)
+                    {
+                        if (std::string additionalInfo { item->getAdditionalDisplayInfo() }; !additionalInfo.empty())
+                        {
+                            itemInfo += "\n" + additionalInfo;
+                        }
+                    }
                     if (item->maxStackSize > 1)
                     {
                         itemInfo += "\nAmount: " + std::to_string(amount);

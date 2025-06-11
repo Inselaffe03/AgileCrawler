@@ -66,6 +66,8 @@ set ( ITEM_SOURCE
         Items/RangedWeapons.h
         Items/MeleeWeapon.cpp
         Items/MeleeWeapon.h
+        Items/ItemFactory.cpp
+        Items/ItemFactory.h
 )
 
 set(Utilities_SOURCE

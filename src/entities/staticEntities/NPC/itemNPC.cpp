@@ -7,6 +7,7 @@
 #include <array>
 #include <imgui.h>
 #include "../../../entityHandler.h"
+#include "../../../Items/ItemFactory.h"
 
 std::vector<std::array<std::string, 3> > getItemNamesAndDescriptionAndPrice();
 
@@ -57,7 +58,7 @@ void Entity::itemNPC::drawMainContent()
             auto inventorySpace { entityHandler::getInstance().getPlayer()->getInventory().getEmptySlot() };
             if (inventorySpace)
             {
-                const std::shared_ptr<Item> newItem { Item::createItem(static_cast<Items>(id - 1)) };
+                const std::shared_ptr<Item> newItem { ItemFactory::createItem(static_cast<Items>(id - 1)) };
                 inventorySpace->setItem(newItem);
                 inventorySpace->setAmount(1);
                 entityHandler::getInstance().getPlayer()->getInventory().addGold(-itemPrice);
@@ -96,7 +97,7 @@ std::vector<std::array<std::string, 3> > getItemNamesAndDescriptionAndPrice()
     std::array<std::string, 3> inserter;
     for (int i { 1 }; i < 27; ++i)
     {
-        auto tmpItem {Item::createItem(static_cast<Items>(i))};
+        auto tmpItem {ItemFactory::createItem(static_cast<Items>(i))};
         inserter[0] = tmpItem->name;
         std::string additionalInfo { tmpItem->getDisplayEffects() + "\n" };
         inserter[1] = additionalInfo;

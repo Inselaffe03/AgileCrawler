@@ -49,7 +49,7 @@ namespace Entity
 
         void render(sf::RenderWindow& window) override;
 
-        auto getTraits() const { return m_traits; }
+        auto getTraits() { return &m_traits; }
         int getLevel() const { return m_level; }
 
         void increaseTraits(std::string trait);

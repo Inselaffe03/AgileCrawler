@@ -138,22 +138,25 @@ void entityHandler::createPlayer(const b2Vec2& position, const PlayerClass selec
 {
     if (!player)
     {
-        int playerHp;
         if (selectedClass == BARBAR)
         {
+            player = std::make_unique<Entity::Player>(100, 100, 200);
+
             hotbar.getEmptySlot()->setItem(Item(Items::BroadSword));
-            playerHp = 100;
+
+            player->getTraits()->at("Strength") += 2;
         }
         else
         {
+            player = std::make_unique<Entity::Player>(80, 80, 200);
+
             hotbar.getEmptySlot()->setItem(Item(Items::Bow));
             Slot* arrowSlot {hotbar.getEmptySlot()};
             arrowSlot->setItem(Item(Items::Arrow));
             arrowSlot->setAmount(25);
 
-            playerHp = 80;
+            player->getTraits()->at("Charisma") += 2;
         }
-        player = std::make_unique<Entity::Player>(playerHp, playerHp, 200);
         player->Spawn(m_WorldId, position);
     }
     else

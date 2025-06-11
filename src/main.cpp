@@ -399,7 +399,7 @@ int main()
                         inventoryVisible = !inventoryVisible;
                     }
 
-                    if (InputHandler::Instance()->keyPress(Settings::get().attackKey))
+                    if (InputHandler::Instance()->keyDown(Settings::get().attackKey))
                     {
                         if (!arrowSpawned)
                         {
@@ -524,7 +524,7 @@ int main()
                         arrowSpawned = false;
                         ArrowCooldown = 0;
                     }else{
-                        ArrowCooldown++;
+                        ArrowCooldown += selectedClass == BARBAR ? 1 : 2; // Different cooldown based on class
                     }
                     //handle collisions
                     collisionHandler.handleCollision(m_WorldId);

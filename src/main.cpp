@@ -202,7 +202,7 @@ int main()
                 AudioManager::getInstance().init();
 
                 // Starte Hintergrundmusik
-                AudioManager::getInstance().playMusic("../../assets/sounds/music/background_music.mp3", true);
+                AudioManager::getInstance().playMusic("../../assets/sounds/music/background_music.ogg", true);
 
                 // Initialize Box2D world
                 b2WorldDef worldDef = b2DefaultWorldDef();

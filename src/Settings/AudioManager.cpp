@@ -2,6 +2,10 @@
 #include <iostream>
 #include <algorithm>
 
+AudioManager::AudioManager()
+{
+}
+
 AudioManager& AudioManager::getInstance()
 {
     static AudioManager instance;

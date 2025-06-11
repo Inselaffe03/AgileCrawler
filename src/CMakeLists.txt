@@ -80,6 +80,8 @@ set(Utilities_SOURCE
         Menus/PauseMenu.cpp
         collisionHandler.h
         Menus/PauseMenu.h
+        Settings/AudioManager.cpp
+        Settings/AudioManager.h
 )
 
 add_executable(agilecrawler main.cpp

@@ -6,6 +6,7 @@
 
 #include "Settings.h"
 #include "../InputHandler.h"
+#include "AudioManager.h"
 
 SettingsMenu::SettingsMenu(sf::RenderWindow& window)
     : Menu(window), m_waitingForKey(-1), settings(Settings::get())
@@ -199,6 +200,10 @@ void SettingsMenu::renderMenu()
 
     if (ImGui::Button("<< Save & Back", ImVec2(c_buttonWidth, 40)))
     {
+        AudioManager::getInstance().setMusicVolume(settings.volMusic);
+        AudioManager::getInstance().setEffectsVolume(settings.volEffects);
+        AudioManager::getInstance().setMasterVolume(settings.volAll);
+
         settings.save();
         settings.bindKeys();
         m_choice = 0;

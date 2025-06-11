@@ -1,4 +1,5 @@
 #include "Player.h"
+#include "../../Settings/AudioManager.h"
 
 #include "imgui-SFML.h"
 

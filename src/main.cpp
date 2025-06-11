@@ -25,12 +25,10 @@
 #include "Items/Item.h"
 #include "Inventory/Inventory.h"
 #include "Inventory/InventoryManager.h"
-#include "Inventory/Slot.h"
-#include "entities/staticEntities/Experience/Experience.h"
-#include "entities/staticEntities/Experience/FadingText.h"
 #include "Menus/DeathMenu.h"
 #include "Menus/PauseMenu.h"
 #include "entityHandler.h"
+#include "Settings/AudioManager.h"
 
 using namespace Entity;
 
@@ -39,10 +37,6 @@ enum class AppState
 {
     Menu, Settings, Credits, Game, Exit, GameLoop
 };
-
-
-
-
 
 /**
  * @brief Entry point of the AgileCrawler application.
@@ -82,7 +76,7 @@ int main()
                 if (m_Choice == 0)
                     m_State = AppState::Game;
                 else if (m_Choice == 1)
-                    m_State = AppState::Game; // Load game logic can be added later)
+                    m_State = AppState::Game; // Load game logic can be added later
                 else if (m_Choice == 2)
                     m_State = AppState::Settings;
                 else if (m_Choice == 3)
@@ -106,6 +100,12 @@ int main()
                 // Empty credits screen with back button
                 bool b_Back = false;
                 sf::Clock m_CreditsClock;
+
+                // Initialisiere den AudioManager
+                AudioManager::getInstance().init();
+
+                // Starte Hintergrundmusik
+                AudioManager::getInstance().playMusic("../../assets/sounds/music/background_music.ogg", true);
 
                 while (m_Window.isOpen() && !b_Back)
                 {

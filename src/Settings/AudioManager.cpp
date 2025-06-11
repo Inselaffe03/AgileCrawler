@@ -1,15 +1,11 @@
 #include "AudioManager.h"
 #include <iostream>
+#include <algorithm>
 
 AudioManager& AudioManager::getInstance()
 {
     static AudioManager instance;
     return instance;
-}
-
-AudioManager::AudioManager()
-{
-    // Optional: init kann hier oder explizit aufgerufen werden
 }
 
 void AudioManager::init()
@@ -25,11 +21,6 @@ void AudioManager::init()
     loadSound("weapon_swing", "../../assets/sounds/effects/weapon_swing.ogg");
     loadSound("projectile_fire", "../../assets/sounds/effects/projectile_fire.ogg");
 
-    // Hier könnte auch Musik geladen/gestartet werden, z.B.:
-    // m_music.openFromFile("../../assets/sounds/music/background_music.ogg");
-    // m_music.setLoop(true);
-    // m_music.setVolume(m_musicVolume);
-    // m_music.play();
 }
 
 bool AudioManager::loadSound(const std::string& key, const std::string& filepath)
@@ -59,6 +50,21 @@ void AudioManager::playSound(const std::string& soundKey)
     auto it = m_sounds.find(soundKey);
     if (it != m_sounds.end())
     {
+        it->second.play();
+    }
+    else
+    {
+        std::cerr << "Sound not found: " << soundKey << std::endl;
+    }
+}
+
+void AudioManager::playSound(const std::string& soundKey, float customVolume)
+{
+    auto it = m_sounds.find(soundKey);
+    if (it != m_sounds.end())
+    {
+        float clampedVolume = std::max(0.f, std::min(customVolume, 100.f));
+        it->second.setVolume((clampedVolume / 100.f) * m_masterVolume);
         it->second.play();
     }
     else

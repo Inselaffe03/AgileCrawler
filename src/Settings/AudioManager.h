@@ -14,6 +14,7 @@ public:
 
     // Spielt einen Soundeffekt
     void playSound(const std::string& soundKey);
+    void playSound(const std::string& soundKey, float customVolume);
 
     // Spielt Hintergrundmusik (optional)
     void playMusic(const std::string& musicKey, bool loop = true);

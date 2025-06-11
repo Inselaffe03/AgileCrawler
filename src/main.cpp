@@ -197,6 +197,13 @@ int main()
             case AppState::Game:
             {
                 //==========================Initialization START==========================
+
+                // Initialisiere den AudioManager
+                AudioManager::getInstance().init();
+
+                // Starte Hintergrundmusik
+                AudioManager::getInstance().playMusic("../../assets/sounds/music/background_music.mp3", true);
+
                 // Initialize Box2D world
                 b2WorldDef worldDef = b2DefaultWorldDef();
                 worldDef.gravity = b2Vec2 { 0, 0 };

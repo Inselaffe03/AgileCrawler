@@ -150,11 +150,23 @@ void SettingsMenu::renderMenu()
 
     if (ImGui::CollapsingHeader("Audio", ImGuiTreeNodeFlags_DefaultOpen))
     {
+        float prevVolAll     = settings.volAll;
+        float prevVolMusic   = settings.volMusic;
+        float prevVolEffects = settings.volEffects;
+
         ImGui::SliderFloat("Volume", &settings.volAll, 0.f, 100.f);
         ImGui::SliderFloat("Music", &settings.volMusic, 0.f, 100.f);
         ImGui::SliderFloat("NPC", &settings.volNPC, 0.f, 100.f);
         ImGui::SliderFloat("Effects", &settings.volEffects, 0.f, 100.f);
         ImGui::SliderFloat("Font Size", &settings.fontSize, 1.f, 5.f);
+
+        // Change Volume instant if changed
+        if (settings.volAll != prevVolAll)
+            AudioManager::getInstance().setMasterVolume(settings.volAll);
+        if (settings.volMusic != prevVolMusic)
+            AudioManager::getInstance().setMusicVolume(settings.volMusic);
+        if (settings.volEffects != prevVolEffects)
+            AudioManager::getInstance().setEffectsVolume(settings.volEffects);
     }
 
     if (ImGui::CollapsingHeader("Keybinds", ImGuiTreeNodeFlags_DefaultOpen))

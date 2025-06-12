@@ -45,7 +45,7 @@ void Entity::itemNPC::drawMainContent()
 
         ImGui::SameLine(content_width - 80);
         ImGui::PushID(id++);
-        int itemPrice { 10 };
+        int itemPrice = std::stoi(item[2]);
         bool canAfford = playerGold >= itemPrice;
 
         if (!canAfford)
@@ -54,12 +54,19 @@ void Entity::itemNPC::drawMainContent()
 
         if (ImGui::Button("Buy", ImVec2(80, 0)) && canAfford)
         {
-            auto inventorySpace { entityHandler::getInstance().getPlayer()->getInventory().getEmptySlot() };
-            if (inventorySpace)
+
+            auto inventorySpaceSameItem {entityHandler::getInstance().getPlayer()->getInventory().getSlotWithItem(static_cast<Items>(id - 1)) };
+            auto inventorySpaceEmpty {entityHandler::getInstance().getPlayer()->getInventory().getEmptySlot() };
+
+            if (inventorySpaceSameItem) {
+                inventorySpaceSameItem->setAmount(inventorySpaceSameItem->getAmount() + 1);
+                entityHandler::getInstance().getPlayer()->getInventory().addGold(-itemPrice);
+            }
+            else if (inventorySpaceEmpty)
             {
                 const std::shared_ptr<Item> newItem { Item::createItem(static_cast<Items>(id - 1)) };
-                inventorySpace->setItem(newItem);
-                inventorySpace->setAmount(1);
+                inventorySpaceEmpty->setItem(newItem);
+                inventorySpaceEmpty->setAmount(1);
                 entityHandler::getInstance().getPlayer()->getInventory().addGold(-itemPrice);
             }
             else

@@ -23,7 +23,8 @@ void entityHandler::destroyInstance()
     m_instance.reset();
 }
 
-void entityHandler::updateEntities(float deltaTime)
+void entityHandler::updateEntities(float deltaTime, Room& room,bool inventoryVisible)
+
 {
     for (auto& enemy : enemies)
     {
@@ -33,8 +34,8 @@ void entityHandler::updateEntities(float deltaTime)
 
             if (meleeEnemy->isSpawned() && meleeEnemy->getCurrentHp() > 0)
             {
-                meleeEnemy->update(getPlayer()->getPosition());
-                meleeEnemy->doAttack(getPlayer(), m_WorldId);
+                meleeEnemy->update();
+                meleeEnemy->doAttack(getPlayer(), m_WorldId, room);
             }
         }
         catch (const std::bad_cast& e)
@@ -63,20 +64,23 @@ void entityHandler::updateEntities(float deltaTime)
         }
     }
 
-    // update if a lootbag is empty, remove it
+    // update itemContainer
+    int closestContainerIndex{-1};
+    float distanceToClosestContainer{CHEST_OPEN_DISTANCE};
     for (int i = 0; i < itemContainer.size(); i++)
     {
-        if (itemContainer[i]->getContainerType() == CONTAINER_TYPE::LOOTBAG && itemContainer[i]->hasBeenOpened && itemContainer[i]->isEmpty()) {
-            itemContainer.erase(itemContainer.begin()+i);
+        // update if a lootbag is empty, remove it
+        if (itemContainer[i]->getContainerType() == CONTAINER_TYPE::LOOTBAG &&
+            CONTAINER_STATE::OPEN == itemContainer[i]->containerState &&
+            itemContainer[i]->isEmpty())
+        {
+            itemContainer.erase(itemContainer.begin() + i);
+            continue;
         }
-    }
 
-    // update if a chest is in the players range to be opened with inventory
-    int closestContainerIndex {-1};
-    float distanceToClosestContainer {CHEST_OPEN_DISTANCE};
-    for (int i = 0; i < itemContainer.size(); i++)
-    {
-        if (itemContainer[i]->isSpawned() && b2Distance(itemContainer[i]->getPosition(), player->getPosition()) < distanceToClosestContainer)
+        // find index of the closest itemContainer thats in distance
+        if (itemContainer[i]->isSpawned() &&
+            b2Distance(itemContainer[i]->getPosition(), player->getPosition()) < distanceToClosestContainer)
         {
             closestContainerIndex = i;
         }
@@ -86,12 +90,17 @@ void entityHandler::updateEntities(float deltaTime)
         InventoryManager::removeInventory(INVENTORY_TYPES::OTHER);
     } else
     {
-        if (itemContainer[closestContainerIndex]->isEmpty() && !itemContainer[closestContainerIndex]->hasBeenOpened) {
-            // TODO hier kann noch ein etwas besserer Code zur generierung von Loot in einer Kiste rein
+        if (CONTAINER_STATE::CLOSED == itemContainer[closestContainerIndex]->containerState && inventoryVisible)
+        {
+            itemContainer[closestContainerIndex]->containerState = CONTAINER_STATE::OPEN;
+            itemContainer[closestContainerIndex]->updateSprite();
 
+            // if chest was not opened before and items has not been placed, then add random loot to itemContainer
+            if (itemContainer[closestContainerIndex]->isEmpty())
+            {
+                // TODO hier kann noch ein etwas besserer Code zur generierung von Loot in einer Kiste rein
                 itemContainer[closestContainerIndex]->setRandomItems(3);
-
-            itemContainer[closestContainerIndex]->hasBeenOpened = true;
+            }
         }
         itemContainer[closestContainerIndex]->openInventory();
     }
@@ -99,7 +108,7 @@ void entityHandler::updateEntities(float deltaTime)
     player->update();
 }
 
-Entity::Player* entityHandler::getPlayer() const
+Entity::Player *entityHandler::getPlayer() const
 {
     return player.get();
 }

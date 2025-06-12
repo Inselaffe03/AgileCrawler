@@ -41,7 +41,7 @@ public:
 
     ~Inventory();
 
-    void drawSlots(sf::RenderWindow& window, sf::Event& event, int windowHeight, int windowWidth);
+    virtual void drawSlots(sf::RenderWindow& window, sf::Event& event, int windowHeight, int windowWidth);
 
     void drawItems(sf::RenderWindow& window, const sf::Event& event, int windowHeight, int windowWidth);
 
@@ -50,6 +50,8 @@ public:
     Slot& getSlot(int index);
 
     Slot* getEmptySlot();
+
+    Slot* getSlotWithItem(Items items);
 
     //Static to allow different inventories to move items between each other
     static void moveSlot(const Inventory& fromInventory, int fromIndex, const Inventory& toInventory, int toIndex);

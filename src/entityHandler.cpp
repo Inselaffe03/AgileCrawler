@@ -1,13 +1,14 @@
 //
 // Created by patrik on 5/31/25.
 //
-#include <algorithm>
 #include "entityHandler.h"
+#include <algorithm>
 #include "entities/movableEntities/Player.h"
 #include "entities/movableEntities/Enemies/Enemy.h"
 #include "entities/movableEntities/Enemies/meleeEnemy.h"
 #include "entities/staticEntities/NPC/experienceNPC.h"
 #include "entities/staticEntities/NPC/itemNPC.h"
+#include "Inventory/InventoryManager.h"
 using namespace Entity;
 std::unique_ptr<entityHandler> entityHandler::m_instance = nullptr;
 
@@ -148,7 +149,7 @@ void entityHandler::createPlayer(const b2Vec2& position)
     }
 }
 
-void entityHandler::createEnemy(const b2Vec2& position, std::vector<Item> _items, std::vector<int> _amounts)
+void entityHandler::createEnemy(const b2Vec2& position, std::vector<std::shared_ptr<Item>>& _items, std::vector<int> _amounts)
 {
     enemies.emplace_back(
         std::make_unique<meleeEnemy>(
@@ -262,7 +263,9 @@ void entityHandler::createItemContainer(Entity::CONTAINER_TYPE _type, int _inven
     itemContainer.back()->Spawn(m_WorldId, _position, 2);
 }
 
-void entityHandler::createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, const b2Vec2 _position, std::vector<Item> _items, std::vector<int> _amounts)
+void entityHandler::createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength,
+                                        const b2Vec2 _position, const std::vector<
+                                            std::shared_ptr<Item> >& _items, const std::vector<int>& _amounts)
 {
     itemContainer.emplace_back(std::make_unique<ItemContainer>(_inventorySize, _inventoryRowLength, _type));
     itemContainer.back()->setAllItems(_items, _amounts);

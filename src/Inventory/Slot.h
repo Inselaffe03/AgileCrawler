@@ -17,11 +17,13 @@ public:
     {
     }
 
-    void setItem(const Item& _item); //Set the _item in the slot
+    void setItem(const std::shared_ptr<Item>& _item); //Set the _item in the slot
     void setAmount(int _amount); //Set the _amount of the item in the slot
-    Item getItem() const; //Get the item in the slot
+    std::shared_ptr<Item> getItem() const; //Get the item in the slot
     int getAmount() const; //Get the amount of the item in the slot
     void drawSlot(float x, float y, float SlotSize, sf::RenderWindow& window); //Drawing the slot
+    void swapWith(Slot& other);
+
     void drawItem(float x, float y, float SlotSize, sf::RenderWindow& window, const sf::Event& event);
 
     bool hasItem { false };
@@ -30,7 +32,7 @@ private:
     sf::Vector2i dragOffset;
     Inventory& inventory;
     sf::RectangleShape inventorySlot; //Slot to be drawn
-    Item item; //Item currently in the slot
+    std::shared_ptr<Item> item; //Item currently in the slot
     int amount { 0 }; //Amount of the item if stackable. 0 = Slot is empty.
     sf::Font font; //Font for the label
     sf::Text label; //Used to display item information on hover

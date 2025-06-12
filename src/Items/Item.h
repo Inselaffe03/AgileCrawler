@@ -1,6 +1,7 @@
 #ifndef ITEM_H
 #define ITEM_H
 
+#include <memory>
 #include <string>
 #include <vector>
 #include "Effects.h"
@@ -16,7 +17,6 @@ enum ITEM_TYPE
     AMMO,
     POTION,
 };
-
 
 
 enum class Items
@@ -50,7 +50,8 @@ enum class Items
     LuckPotion,
 };
 
-class Item {
+class Item
+{
 protected:
     // texture stuff
     std::string texturePath;
@@ -58,25 +59,19 @@ protected:
     sf::Texture m_texture;
     sf::Sprite m_sprite;
     std::vector<Effects> m_effects;
-    int m_price;
-
-
+    int m_price {};
+    ITEM_TYPE type {};
 
 public:
+    static std::shared_ptr<Item> createItem(Items _id);
 
-    ITEM_TYPE type;
+    explicit Item(Items items);
 
     virtual ~Item() = default;
 
     Items id { Items::None }; //Enum ID of the item
     std::string name;
     int maxStackSize { 64 }; //Max stack size of the item
-
-    Item(Item const& _item);
-
-    Item(Item&& _item) noexcept;
-
-    explicit Item(Items items);
 
     void setAttributesById(Items _id);
 
@@ -89,10 +84,6 @@ public:
     std::string getDisplayEffects() const;
 
     virtual std::string getAdditionalDisplayInfo(); //Displaying additional info such as damage, range, duration
-
-    Item& operator=(Item const& _item);
-
-    Item& operator=(Item&& _item) noexcept;
 
     int getPrice() const;
 };

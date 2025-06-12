@@ -14,11 +14,13 @@ StaticEntity::StaticEntity(std::string _texturePath, int _textureTopPos, int _te
                                                 textureWidth(_textureWidth), textureHeight(_textureHeight),
                                                 m_bodyId({}),
                                                 bm_isSpawned(false)
+
+
 {
     m_texture.loadFromFile(texturePath, sf::IntRect(textureLeftPos, textureTopPos, textureWidth, textureHeight));
     m_texture.setSmooth(true);
     m_sprite.setTexture(m_texture);
-    m_sprite.setScale(.5, .5);
+    m_sprite.setScale(0.75, .75);
     m_sprite.setOrigin(m_sprite.getLocalBounds().width / 2.f, m_sprite.getLocalBounds().height / 2.f);
 }
 

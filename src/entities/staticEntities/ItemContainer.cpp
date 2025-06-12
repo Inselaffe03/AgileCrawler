@@ -7,18 +7,24 @@ ItemContainer::ItemContainer(const int _inventorySize, const int _inventoryRowLe
     containerType(_containerType),
     inventory(_inventorySize, _inventoryRowLength, INVENTORY_TYPES::OTHER)
 {
-    switch (_containerType)
-    {
-    case CONTAINER_TYPE::DEFAULT:
-        setTexture("../../assets/moving-items.png", 150, 150, 130, 130);
-        break;
-    case CONTAINER_TYPE::CHEST:
-        setTexture("../../assets/moving-items.png", 300, 20, 130, 130);
-        break;
-    case CONTAINER_TYPE::LOOTBAG:
-        setTexture("../../assets/moving-items.png", 300, 150, 130, 130);
-        break;
+    switch (containerType) {
+        case CONTAINER_TYPE::IRON_CHEST:
+            addTexture("../../assets/chest/Chest_Iron_Closed.png", 0, 0, 84, 56);
+            addTexture("../../assets/chest/Chest_Iron_Open.png", 0, 0, 84, 56);
+            addTexture("../../assets/chest/Chest_Iron_Open_Exclamation_mark.png", 0, 0, 84, 72);
+            addTexture("../../assets/chest/Chest_Iron_Open_Question_mark.png", 0, 0, 84, 72);
+            break;
+        case CONTAINER_TYPE::GOLD_CHEST:
+            addTexture("../../assets/chest/Chest_Gold_Closed.png", 0, 0, 84, 56);
+            addTexture("../../assets/chest/Chest_Gold_Open.png", 0, 0, 84, 56);
+            addTexture("../../assets/chest/Chest_Gold_Open_Exclamation_mark.png", 0, 0, 84, 72);
+            addTexture("../../assets/chest/Chest_Gold_Open_Question_mark.png", 0, 0, 84, 72);
+            break;
+        case CONTAINER_TYPE::LOOTBAG:
+            addTexture("../../assets/moving-items.png", 300, 150, 130, 130);
+            break;
     }
+    updateSprite();
 }
 
 CONTAINER_TYPE ItemContainer::getContainerType() const
@@ -85,3 +91,31 @@ void ItemContainer::setAllItems(const std::vector<std::shared_ptr<Item> >& _item
         setItem(i, _items[i], _amounts[i]);
     }
 }
+
+void ItemContainer::updateSprite()
+{
+    switch (containerType)
+    {
+        case CONTAINER_TYPE::IRON_CHEST:
+        case CONTAINER_TYPE::GOLD_CHEST:
+            switch (containerState) {
+                case CONTAINER_STATE::CLOSED:
+                    setCurrentTextureIndex(0);
+                    break;
+                case CONTAINER_STATE::OPEN:
+                    setCurrentTextureIndex(1);
+                    break;
+                case CONTAINER_STATE::OPEN_EXCLAMATION:
+                    setCurrentTextureIndex(2);
+                    break;
+                case CONTAINER_STATE::OPEN_QUESTION:
+                    setCurrentTextureIndex(3);
+                    break;
+            }
+            break;
+        case CONTAINER_TYPE::LOOTBAG:
+            setCurrentTextureIndex(0);
+            break;
+    }
+}
+

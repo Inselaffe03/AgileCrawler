@@ -15,6 +15,8 @@ public:
 
     int getGold() const;
 
+    void drawSlots(sf::RenderWindow& window, sf::Event& event, int windowHeight, int windowWidth) override;
+
     void updateView(sf::RenderWindow& window);
 
 private:

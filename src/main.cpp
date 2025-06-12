@@ -262,7 +262,7 @@ int main()
 
                 // create a chestsa
                 entityHandler::getInstance().createItemContainer(
-                        CONTAINER_TYPE::CHEST, 10, 5,
+                        CONTAINER_TYPE::IRON_CHEST, 10, 5,
                         {10, 10}
                 );
 
@@ -270,7 +270,7 @@ int main()
                 b2Vec2 playerPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
                 entityHandler::getInstance().createPlayer(playerPosition);
 
-                b2Vec2 enemyPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
+                b2Vec2 enemyPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
                 //creating a melee enemy
 
                 std::vector<std::shared_ptr<Item>> enemyItems = {Item::createItem(Items::GreenStaff)};
@@ -481,7 +481,7 @@ int main()
                     }
 
                     // Update loop
-                    entityHandler::getInstance().updateEntities(deltaTime, *currentRoom);
+                    entityHandler::getInstance().updateEntities(deltaTime, *currentRoom, inventoryVisible);
 
                     // update player rotation
                     b2Vec2 relativePos{

@@ -8,7 +8,7 @@
 #include <iostream>
 #include <vector>
 #include <bits/ostream.tcc>
-
+#include "Room.h"
 Level::Level(int maxRoomNumber)
 {
     this->maxRoomNumber = maxRoomNumber;
@@ -123,7 +123,7 @@ Level::Level(int maxRoomNumber, Level* parent, int direction)
 
 void Level::setNorth(Level *northernRoom)
 {
-    this->setDepth(this->getDepth() - 1);
+    //this->setDepth(this->getDepth() - 1);
     this->north = northernRoom;
     northernRoom->south = this;
     northernRoom->X = this->X;
@@ -133,7 +133,7 @@ void Level::setNorth(Level *northernRoom)
 
 void Level::setEast(Level *easternRoom)
 {
-    this->setDepth(this->getDepth() - 1);
+    //this->setDepth(this->getDepth() - 1);
     this->east = easternRoom;
     easternRoom->west = this;
     easternRoom->X = this->X + 1;
@@ -144,7 +144,7 @@ void Level::setEast(Level *easternRoom)
 
 void Level::setSouth(Level *southernRoom)
 {
-    this->setDepth(this->getDepth() - 1);
+    //this->setDepth(this->getDepth() - 1);
     this->south = southernRoom;
     southernRoom->north= this;
     southernRoom->X = this->X;
@@ -154,7 +154,7 @@ void Level::setSouth(Level *southernRoom)
 
 void Level::setWest(Level *westernRoom)
 {
-    this->setDepth(this->getDepth() - 1);
+    //this->setDepth(this->getDepth() - 1);
     this->west = westernRoom;
     westernRoom->east = this;
     westernRoom->X = this->X - 1;
@@ -241,26 +241,26 @@ void Level::euclidifier(std::vector<Level*> ptr)
         {
             if ( i->getMapY()-this->getMapY() == 1 and this->getNorth() == nullptr)
             {
-                i->setSouth(this);
-                //this->setNorth(i);
+                i->south = this;
+                this->north = i;
 
                 if (this->blockNorth or i->blockNorth)
                 {
-                    this->blockadeNorth(true);
-                    i->blockadeNorth(true);
+                    //this->blockadeNorth(true);
+                    //i->blockadeNorth(true);
                 }
             }
 
 
             if (i->getMapY()-this->getMapY() == -1 and this->getSouth() == nullptr)
             {
-                i->setNorth(this);
-                //this->setSouth(i);
+                i->north = this;
+                this->south = i;
 
                 if (this->blockSouth or i->blockSouth)
                 {
-                    this->blockadeSouth(true);
-                    i->blockadeSouth(true);
+                    //this->blockadeSouth(true);
+                    //i->blockadeSouth(true);
                 }
             }
         }
@@ -269,25 +269,25 @@ void Level::euclidifier(std::vector<Level*> ptr)
         {
             if (i->getMapX()-this->getMapX() == 1 and this->getEast() == nullptr)
             {
-                i->setWest(this);
-                //this->setEast(i);
+                i->west = this;
+                this->east = i;
 
                 if (this->blockEast or i->blockEast)
                 {
-                    this->blockadeEast(true);
-                    i->blockadeEast(true);
+                    //this->blockadeEast(true);
+                    //i->blockadeEast(true);
                 }
             }
 
             if (i->getMapX()-this->getMapX() == -1 and this->getWest() == nullptr)
             {
-                i->setEast(this);
-                //this->setWest(i);
+                i->east = this;
+                this->west = i;
 
                 if (this->blockWest or i->blockWest)
                 {
-                    this->blockadeWest(true);
-                    i->blockadeWest(true);
+                    //this->blockadeWest(true);
+                    //i->blockadeWest(true);
                 }
             }
         }
@@ -304,4 +304,110 @@ bool Level::operator==(Level* other) const
     {
         return false;
     }
+}
+
+Level Level::changeRoom(b2WorldId m_WorldId, int dir)
+{
+    std::vector<Room> room_list = readRoomData("../../assets/rooms/roomlist.txt", m_WorldId);
+    int room_index = this->getRoom();
+    int searchX;
+    int searchY;
+    
+    switch (dir)
+    {
+        case 0:
+        {
+            if (room_list[room_index].getIsRoomLoaded())
+            {
+                room_index = this->getRoom();
+                room_list[room_index].unload();
+                room_list[room_index].setIsRoomLoaded(false);
+                if (this->getNorth() == nullptr)
+                {
+                    if (this->getDepth() != 0)
+                    {
+                        Level tempRoom {static_cast<int>(room_list.size())};
+                        room_list[room_index].load();
+                        room_list[room_index].setIsRoomLoaded(true);
+                        return tempRoom;
+                    }
+                }
+                else
+                {
+                    return *this->getNorth();
+                }
+            }
+        }
+        case 1:
+        {
+            if (room_list[room_index].getIsRoomLoaded())
+            {
+                room_index = this->getRoom();
+                room_list[room_index].unload();
+                room_list[room_index].setIsRoomLoaded(false);
+                if (this->getWest() == nullptr)
+                {
+                    if (this->getDepth() != 0)
+                    {
+                        Level tempRoom {static_cast<int>(room_list.size())};
+                        room_list[room_index].load();
+                        room_list[room_index].setIsRoomLoaded(true);
+                        return tempRoom;
+                    }
+                }
+                else
+                {
+                    return *this->getWest();
+                }
+            }
+        }
+        case 2:
+        {
+            if (room_list[room_index].getIsRoomLoaded())
+            {
+                room_index = this->getRoom();
+                room_list[room_index].unload();
+                room_list[room_index].setIsRoomLoaded(false);
+                if (this->getEast() == nullptr)
+                {
+                    if (this->getDepth() != 0)
+                    {
+                        Level tempRoom {static_cast<int>(room_list.size())};
+                        room_list[room_index].load();
+                        room_list[room_index].setIsRoomLoaded(true);
+                        return tempRoom;
+                    }
+                }
+                else
+                {
+                    return *this->getEast();
+                }
+            }
+        }
+        case 3:
+        {
+            if (room_list[room_index].getIsRoomLoaded())
+            {
+                room_index = this->getRoom();
+                room_list[room_index].unload();
+                room_list[room_index].setIsRoomLoaded(false);
+                if (this->getSouth() == nullptr)
+                {
+                    if (this->getDepth() != 0)
+                    {
+                        Level tempRoom {static_cast<int>(room_list.size())};
+                        room_list[room_index].load();
+                        room_list[room_index].setIsRoomLoaded(true);
+                        return tempRoom;
+                    }
+                }
+                else
+                {
+                    return *this->getSouth();
+                }
+            }
+        }
+    }
+
+
 }

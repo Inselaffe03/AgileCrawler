@@ -5,7 +5,7 @@
 #ifndef LEVEL_H
 #define LEVEL_H
 #include <vector>
-
+#include <box2d/id.h>
 
 class Level {
 public:
@@ -57,8 +57,9 @@ public:
     void euclidifier(std::vector<Level*> ptr);
 
     bool operator==(Level* other) const;
-};
 
+    Level changeRoom(b2WorldId m_WorldId, int dir);
+};
 
 
 #endif //LEVEL_H

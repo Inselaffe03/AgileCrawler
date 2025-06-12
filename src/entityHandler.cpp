@@ -140,7 +140,7 @@ void entityHandler::createPlayer(const b2Vec2& position, const PlayerClass selec
     {
         if (selectedClass == BARBAR)
         {
-            player = std::make_unique<Entity::Player>(100, 100, 200);
+            player = std::make_unique<Entity::Player>(100, 100, 200, "../../assets/Char_Barb_Sprite.png");
 
             hotbar.getEmptySlot()->setItem(Item(Items::BroadSword));
 
@@ -148,7 +148,7 @@ void entityHandler::createPlayer(const b2Vec2& position, const PlayerClass selec
         }
         else
         {
-            player = std::make_unique<Entity::Player>(80, 80, 200);
+            player = std::make_unique<Entity::Player>(80, 80, 200, "../../assets/Char_Ranger_Sprite.png");
 
             hotbar.getEmptySlot()->setItem(Item(Items::Bow));
             Slot* arrowSlot {hotbar.getEmptySlot()};

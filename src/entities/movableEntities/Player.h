@@ -29,7 +29,7 @@ namespace Entity
         PlayerInventory inventory;
 
     public:
-        Player(int _hp, int _hpMax, int _xp);
+        Player(int _hp, int _hpMax, int _xp, const std::string& texturePath);
 
         ~Player() = default;
 

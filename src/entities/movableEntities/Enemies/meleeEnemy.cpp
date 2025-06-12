@@ -86,14 +86,14 @@ void meleeEnemy::doAttack(Player* player, const b2WorldId& worldId, Room& room)
             m_astarCooldownCounter = 30;
         }
 
-       // moveToPathTarget(room);
+
     }
     else
     {
         // Random movement if player not seen
-        static std::mt19937 rng(static_cast<unsigned>(std::time(nullptr))); // Initialisierung des Zufallsgenerators
-        std::uniform_int_distribution<int> randX(0, 20); // Bereich für X-Koordinaten
-        std::uniform_int_distribution<int> randY(0, 30); // Bereich für Y-Koordinaten
+        static std::mt19937 rng(static_cast<unsigned>(std::time(nullptr))); // Initialising random number generator
+        std::uniform_int_distribution<int> randX(0, room.room_width); // Area for X
+        std::uniform_int_distribution<int> randY(0, room.room_height); // rea for Y
 
 
 
@@ -101,13 +101,13 @@ void meleeEnemy::doAttack(Player* player, const b2WorldId& worldId, Room& room)
         int randomY = randY(rng);
 
 
-        // Schleife zur Suche eines gültigen Tiles mit Wert 1
+        // Loop Look only for Valid tiles (value 0) in the room layout
         do {
             randomX = randX(rng);
             randomY = randY(rng);
         } while (room.room_layout[randomY][randomX] != 0);
 
-        // Jetzt ist die Position gültig
+
         auto randVec = room.getPositionInMeters(randomX, randomY);
         auto [sx, sy] = room.getTilePosition(getPosition());
 

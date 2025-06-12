@@ -24,6 +24,7 @@ public:
     float volMusic{};
     float volNPC{};
     float volEffects{};
+    float fontSize{};
     int difficulty{}; // 0 = easy, 1 = medium, 2 = hard
     int moveForwardKey{};
     int moveLeftKey{};
@@ -31,6 +32,7 @@ public:
     int moveRightKey{};
     int attackKey{};
     int inventoryKey{};
+    int playerTraitsKey{};
 
     /**
      * @brief Loads all default settings, including volumes, difficulty, and default key bindings.

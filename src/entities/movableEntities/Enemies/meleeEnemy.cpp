@@ -26,7 +26,7 @@ void meleeEnemy::moveToPathTarget(Room& room)
     b2Vec2 direction = targetPos - currentPos;
 
     float distance = b2Distance(currentPos, targetPos);
-    if (distance < 0.1f)
+    if (distance < 0.2f)
     {
         ++m_currentPathIndex;
         return;

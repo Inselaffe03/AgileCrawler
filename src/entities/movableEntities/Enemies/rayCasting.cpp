@@ -89,7 +89,8 @@ bool performRaycastAndCheckHit(const b2Vec2& rayOrigin, const b2Vec2& rayEnd, co
             b2CastOutput output = b2RayCastPolygon(&input, &polygon);
             if (output.hit)
             {
-                if (performRayCastOnSegments(rayOrigin, rayEnd, room, output))
+
+                if (room.getIsRoomLoaded() && performRayCastOnSegments(rayOrigin, rayEnd, room, output))
                 {
                     return true;
                 }

@@ -6,7 +6,7 @@
 #define MELEEENEMY_H
 
 #include <memory>
-
+#include <vector>
 #include "Enemy.h"
 #include "Weapon.h"
 #include "../../../Room.h"
@@ -17,7 +17,6 @@ namespace Entity
     {
     public:
         using Enemy::Enemy;
-
         ~meleeEnemy() = default;
 
         ///aaaa
@@ -31,31 +30,25 @@ namespace Entity
         void render(sf::RenderWindow& window);
 
         void Despawn() override;
-
-        ///
-        /// @param player
-        /// @param worldId
-        /// attack the player with the weapon
         void doAttack(Player *player, const b2WorldId& worldId, Room& room) override;
-
         const Weapon *getWeapon() const { return m_weapon.get(); }
 
-
     private:
-        ///
-        /// @param target
-        /// moves the enemy towards the target position
-        void move(const b2Vec2& target, Room& room);
 
-        ///
-        /// @param target
-        /// @return true if the target is in reach to the target
+        void moveToPathTarget(Room& room);
         bool inReach(const b2Vec2& target) const;
+
         b2JointId m_weaponJoint;
         int m_frameCounter { 0 };
+
         std::unique_ptr<Entity::Weapon> m_weapon;
+
         std::vector<b2Vec2> m_path;
+        bool m_hasRandomTarget {false};
+        int m_currentPathIndex { 1 }; // skip [0] = current position
+        int m_astarCooldownCounter { 0 };
+        int m_wanderCooldown { 0 };
     };
 }
 
-#endif //MELEEENEMY_H
+#endif // MELEEENEMY_H

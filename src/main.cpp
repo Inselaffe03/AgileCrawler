@@ -385,6 +385,9 @@ int main()
                             entityHandler::getInstance().createProjectile();
                             arrowSpawned = true;
                         }
+                        mousePosition = InputHandler::Instance()->getMousePosition(m_Window);
+                        b2Vec2 mousePos { static_cast<float>(mousePosition.x) / PPM, static_cast<float>(mousePosition.y) / PPM};
+                        entityHandler::getInstance().createEnemy(mousePos, enemyItems, {1});
                     }
 
                     // Up-Down Movement
@@ -478,7 +481,7 @@ int main()
                     }
 
                     // Update loop
-                    entityHandler::getInstance().updateEntities(deltaTime, inventoryVisible);
+                    entityHandler::getInstance().updateEntities(deltaTime, *currentRoom, inventoryVisible);
 
                     // update player rotation
                     b2Vec2 relativePos{

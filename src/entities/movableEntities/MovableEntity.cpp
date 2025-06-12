@@ -116,6 +116,7 @@ void MovableEntity::update() const
 
 void MovableEntity::render(sf::RenderWindow& window)
 {
+    // Render the sprite
     m_sprite.setPosition(getPosition().x * PPM, getPosition().y * PPM);
     m_sprite.setRotation(b2Rot_GetAngle(getRotation()) * DEG_PER_RAD);
     window.draw(m_sprite);

@@ -45,7 +45,7 @@ void Entity::itemNPC::drawMainContent()
 
         ImGui::SameLine(content_width - 80);
         ImGui::PushID(id++);
-        int itemPrice { 10 };
+        int itemPrice = std::stoi(item[2]);
         bool canAfford = playerGold >= itemPrice;
 
         if (!canAfford)

@@ -208,12 +208,6 @@ int main()
 
                 entityHandler::getInstance(m_WorldId);
                 collisionHandler collisionHandler;
-                //creating the default room
-                Room room(m_WorldId);
-
-                std::vector<Room> room_list;
-                room_list.push_back(room);
-                writeRoomData(room_list[0], "../../assets/rooms/savedRooms.txt");
 
                 //Initialising the Level
                 levelGenerator Level {m_WorldId};

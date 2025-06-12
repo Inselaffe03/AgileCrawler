@@ -1,5 +1,7 @@
 #include "RangedWeapons.h"
 #include "Item.h"
+#include <iomanip>
+#include <sstream>
 
 RangedWeapons::RangedWeapons(const Items _id, std::string name, const int maxStackSize, const int textureTopPos,
                              const int textureLeftPos, const int textureWidth, const int textureHeight, const int price,
@@ -12,6 +14,8 @@ RangedWeapons::RangedWeapons(const Items _id, std::string name, const int maxSta
 
 std::string RangedWeapons::getAdditionalDisplayInfo()
 {
-    return "Damage: " + std::to_string(getDamage()) + "\n" + "Projectile Velocity: " +
-           std::to_string(velocity); // Display damage and projectile velocity
+    std::stringstream ss;
+    ss << "Damage: " << getDamage() << "\n" << "Range: "
+       << std::fixed << std::setprecision(1) << velocity; // Display damage and projectile velocity with only one decimal space
+    return ss.str();
 }

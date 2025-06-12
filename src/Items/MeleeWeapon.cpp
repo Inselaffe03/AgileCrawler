@@ -1,5 +1,7 @@
 #include "MeleeWeapon.h"
 #include "Item.h"
+#include <iomanip>
+#include <sstream>
 
 MeleeWeapon::MeleeWeapon(const Items _id, std::string name, const int maxStackSize, const int textureTopPos,
                          const int textureLeftPos, const int textureWidth, const int textureHeight, const int price,
@@ -11,6 +13,8 @@ MeleeWeapon::MeleeWeapon(const Items _id, std::string name, const int maxStackSi
 
 std::string MeleeWeapon::getAdditionalDisplayInfo()
 {
-    return "Damage: " + std::to_string(getDamage()) + "\n" + "Range: " +
-           std::to_string(range); // Display damage and range
+    std::stringstream ss;
+    ss << "Damage: " << getDamage() << "\n" << "Range: "
+       << std::fixed << std::setprecision(1) << range; //Display only one decimal space
+    return ss.str();
 }

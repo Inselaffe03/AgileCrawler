@@ -9,11 +9,12 @@
 #include "entities/staticEntities/NPC/experienceNPC.h"
 #include "entities/staticEntities/NPC/itemNPC.h"
 #include "Inventory/InventoryManager.h"
+
 using namespace Entity;
 std::unique_ptr<entityHandler> entityHandler::m_instance = nullptr;
 
 entityHandler::entityHandler(const b2WorldId worldId)
-    : m_WorldId(worldId)
+        : m_WorldId(worldId)
 {
 }
 
@@ -24,11 +25,11 @@ void entityHandler::destroyInstance()
 
 void entityHandler::updateEntities(float deltaTime)
 {
-    for (auto& enemy : enemies)
+    for (auto& enemy: enemies)
     {
         try
         {
-            auto meleeEnemy = dynamic_cast<Entity::meleeEnemy*>(enemy.get());
+            auto meleeEnemy = dynamic_cast<Entity::meleeEnemy *>(enemy.get());
 
             if (meleeEnemy->isSpawned() && meleeEnemy->getCurrentHp() > 0)
             {
@@ -47,14 +48,13 @@ void entityHandler::updateEntities(float deltaTime)
         if (!it->get()->update(deltaTime))
         {
             it = fadingTexts.erase(it);
-        }
-        else
+        } else
         {
             ++it;
         }
     }
 
-    for (auto& projectile : projectiles)
+    for (auto& projectile: projectiles)
     {
         if (projectile->isSpawned())
         {
@@ -63,18 +63,24 @@ void entityHandler::updateEntities(float deltaTime)
     }
 
     // update itemContainer
-    int closestContainerIndex {-1};
-    float distanceToClosestContainer {CHEST_OPEN_DISTANCE};
+    int closestContainerIndex{-1};
+    float distanceToClosestContainer{CHEST_OPEN_DISTANCE};
     for (int i = 0; i < itemContainer.size(); i++)
     {
+        // update the sprites and textures of the itemContainer
+        //itemContainer[i]->loadTextureAndSprite();
+
         // update if a lootbag is empty, remove it
-        if (itemContainer[i]->getContainerType() == CONTAINER_TYPE::LOOTBAG && itemContainer[i]->hasBeenOpened && itemContainer[i]->isEmpty()) {
-            itemContainer.erase(itemContainer.begin()+i);
+        if (itemContainer[i]->getContainerType() == CONTAINER_TYPE::LOOTBAG && itemContainer[i]->hasBeenOpened &&
+            itemContainer[i]->isEmpty())
+        {
+            itemContainer.erase(itemContainer.begin() + i);
             continue;
         }
 
         // find index of the closest itemContainer thats in distance
-        if (itemContainer[i]->isSpawned() && b2Distance(itemContainer[i]->getPosition(), player->getPosition()) < distanceToClosestContainer)
+        if (itemContainer[i]->isSpawned() &&
+            b2Distance(itemContainer[i]->getPosition(), player->getPosition()) < distanceToClosestContainer)
         {
             closestContainerIndex = i;
         }
@@ -84,12 +90,18 @@ void entityHandler::updateEntities(float deltaTime)
         InventoryManager::removeInventory(INVENTORY_TYPES::OTHER);
     } else
     {
-        if (itemContainer[closestContainerIndex]->isEmpty() && !itemContainer[closestContainerIndex]->hasBeenOpened) {
-            // TODO hier kann noch ein etwas besserer Code zur generierung von Loot in einer Kiste rein
-
-                itemContainer[closestContainerIndex]->setRandomItems(3);
-
+        if (CONTAINER_STATE::CLOSED == itemContainer[closestContainerIndex]->containerState)
+        {
             itemContainer[closestContainerIndex]->hasBeenOpened = true;
+            itemContainer[closestContainerIndex]->containerState = CONTAINER_STATE::OPEN;
+            itemContainer[closestContainerIndex]->updateTextureAndSprite();
+
+            // if chest was not opened before and items has not been placed, then add random loot to itemContainer
+            if (itemContainer[closestContainerIndex]->isEmpty())
+            {
+                // TODO hier kann noch ein etwas besserer Code zur generierung von Loot in einer Kiste rein
+                itemContainer[closestContainerIndex]->setRandomItems(3);
+            }
         }
         itemContainer[closestContainerIndex]->openInventory();
     }
@@ -97,7 +109,7 @@ void entityHandler::updateEntities(float deltaTime)
     player->update();
 }
 
-Entity::Player* entityHandler::getPlayer() const
+Entity::Player *entityHandler::getPlayer() const
 {
     return player.get();
 }
@@ -139,8 +151,7 @@ void entityHandler::createPlayer(const b2Vec2& position)
     {
         player = std::make_unique<Entity::Player>(100, 100, 200);
         player->Spawn(m_WorldId, position);
-    }
-    else
+    } else
     {
         std::cout << "Player already exists, respawning at new position." << std::endl;
         player->Despawn();
@@ -148,11 +159,12 @@ void entityHandler::createPlayer(const b2Vec2& position)
     }
 }
 
-void entityHandler::createEnemy(const b2Vec2& position, std::vector<std::shared_ptr<Item>>& _items, std::vector<int> _amounts)
+void
+entityHandler::createEnemy(const b2Vec2& position, std::vector<std::shared_ptr<Item>>& _items, std::vector<int> _amounts)
 {
     enemies.emplace_back(
-        std::make_unique<meleeEnemy>(
-            10, 10, 100, 100, 2.73f, 2.5f)
+            std::make_unique<meleeEnemy>(
+                    10, 10, 100, 100, 2.73f, 2.5f)
     );
 
     enemies.back()->Spawn(m_WorldId, position);
@@ -162,7 +174,7 @@ void entityHandler::createEnemy(const b2Vec2& position, std::vector<std::shared_
 void entityHandler::createExperience(const b2Vec2& position, int expAmount)
 {
     experiences.emplace_back(
-        std::make_unique<Experience>(expAmount)
+            std::make_unique<Experience>(expAmount)
     );
 
     experiences.back()->Spawn(m_WorldId, position, 1.0f);
@@ -181,15 +193,14 @@ void entityHandler::removeEnemies()
                 (*it)->drop(tmpVec);
             }
             it = enemies.erase(it);
-        }
-        else
+        } else
         {
             ++it;
         }
     }
 }
 
-void entityHandler::removeExperience(Entity::Experience* experience)
+void entityHandler::removeExperience(Entity::Experience *experience)
 {
     auto it = std::find_if(experiences.begin(), experiences.end(),
                            [experience](const std::unique_ptr<Entity::Experience>& ptr)
@@ -208,32 +219,32 @@ void entityHandler::removeExperience(Entity::Experience* experience)
 
 void entityHandler::render(sf::RenderWindow& window)
 {
-    for (const auto& enemy : enemies)
+    for (const auto& enemy: enemies)
     {
-        if (auto melee = dynamic_cast<meleeEnemy*>(enemy.get()))
+        if (auto melee = dynamic_cast<meleeEnemy *>(enemy.get()))
             melee->render(window);
         else
             enemy->render(window);
     }
 
-    for (const auto& experience : experiences)
+    for (const auto& experience: experiences)
     {
         experience->render(window);
     }
 
-    for (const auto& container : itemContainer)
+    for (const auto& container: itemContainer)
     {
         container->render(window);
     }
 
     player->render(window);
 
-    for (const auto& fadingText : fadingTexts)
+    for (const auto& fadingText: fadingTexts)
     {
         fadingText->render(window);
     }
 
-    for (auto& projectile : projectiles)
+    for (auto& projectile: projectiles)
     {
         if (projectile->isSpawned())
             projectile->render(window);
@@ -251,12 +262,13 @@ void entityHandler::render(sf::RenderWindow& window)
 void entityHandler::createProjectile()
 {
     projectiles.emplace_back(
-        Projectile::createAndFireFromPlayer(getPlayer()->getPosition(), getPlayer()->getRotation(), m_WorldId,
-                                            "../../assets/Arrow_Sprite.png", 52, 12, 0.8f)
+            Projectile::createAndFireFromPlayer(getPlayer()->getPosition(), getPlayer()->getRotation(), m_WorldId,
+                                                "../../assets/Arrow_Sprite.png", 52, 12, 0.8f)
     );
 }
 
-void entityHandler::createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, const b2Vec2 _position)
+void entityHandler::createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength,
+                                        const b2Vec2 _position)
 {
     itemContainer.emplace_back(std::make_unique<ItemContainer>(_inventorySize, _inventoryRowLength, _type));
     itemContainer.back()->Spawn(m_WorldId, _position, 2);
@@ -264,7 +276,7 @@ void entityHandler::createItemContainer(Entity::CONTAINER_TYPE _type, int _inven
 
 void entityHandler::createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength,
                                         const b2Vec2 _position, const std::vector<
-                                            std::shared_ptr<Item> >& _items, const std::vector<int>& _amounts)
+        std::shared_ptr<Item> >& _items, const std::vector<int>& _amounts)
 {
     itemContainer.emplace_back(std::make_unique<ItemContainer>(_inventorySize, _inventoryRowLength, _type));
     itemContainer.back()->setAllItems(_items, _amounts);
@@ -282,8 +294,7 @@ void entityHandler::removeProjectiles()
                 (*it)->Despawn();
                 it = projectiles.erase(it);
             }
-        }
-        else
+        } else
         {
             ++it;
         }
@@ -331,10 +342,12 @@ std::vector<std::unique_ptr<Entity::neutralNPC> >& entityHandler::getNPCs()
     return npcs;
 }
 
-void entityHandler::setPlayerPosition(b2Vec2 _position) {
+void entityHandler::setPlayerPosition(b2Vec2 _position)
+{
     player->setPosition(_position);
 }
 
-void entityHandler::setPlayerPosition(float x, float y) {
+void entityHandler::setPlayerPosition(float x, float y)
+{
     player->setPosition({x, y});
 }

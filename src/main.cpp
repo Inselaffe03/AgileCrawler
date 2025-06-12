@@ -392,23 +392,23 @@ int main()
                     }
                     if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey1))
                     {
-                        hotbar.setActiveSlotIndex(0);
+                        hotbar.setActiveSlotIndex(0, m_WorldId, player);
                     }
                     else if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey2))
                     {
-                        hotbar.setActiveSlotIndex(1);
+                        hotbar.setActiveSlotIndex(1, m_WorldId, player);
                     }
                     else if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey3))
                     {
-                        hotbar.setActiveSlotIndex(2);
+                        hotbar.setActiveSlotIndex(2, m_WorldId, player);
                     }
                     else if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey4))
                     {
-                        hotbar.setActiveSlotIndex(3);
+                        hotbar.setActiveSlotIndex(3, m_WorldId, player);
                     }
                     else if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey5))
                     {
-                        hotbar.setActiveSlotIndex(4);
+                        hotbar.setActiveSlotIndex(4, m_WorldId, player);
                     }
 
 

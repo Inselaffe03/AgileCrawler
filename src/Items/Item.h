@@ -85,6 +85,16 @@ public:
     virtual std::string getAdditionalDisplayInfo(); //Displaying additional info such as damage, range, duration
 
     int getPrice() const;
+
+    const std::string& getTexturePath() const;
+
+    int getTextureTopPos() const;
+
+    int getTextureLeftPos() const;
+
+    int getTextureWidth() const;
+
+    int getTextureHeight() const;
 };
 
 #endif

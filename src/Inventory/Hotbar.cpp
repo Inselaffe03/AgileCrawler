@@ -3,9 +3,15 @@
 #include <iostream>
 
 #include "InventoryManager.h"
+#include "../entities/movableEntities/Player.h"
 
 
-void Hotbar::setActiveSlotIndex(const int index)
+namespace Entity
+{
+    class Player;
+}
+
+void Hotbar::setActiveSlotIndex(const int index, const b2WorldId worldId, Entity::Player * player)
 {
     if (index < 0 || index >= slots.size())
     {
@@ -13,6 +19,9 @@ void Hotbar::setActiveSlotIndex(const int index)
         return;
     }
     activeSlotIndex = index;
+
+    const auto item {slots[activeSlotIndex].getItem()};
+    player->equipItem(worldId, item);
 }
 
 Slot Hotbar::getActiveSlot() const
@@ -23,12 +32,13 @@ Slot Hotbar::getActiveSlot() const
 
 void Hotbar::handleAction() const
 {
+    const auto item {slots[activeSlotIndex].getItem()};
+    if (item == nullptr)
+        return;
+
     std::cout << "Hotbar::handleAction()" << std::endl;
     std::cout << "Active Slot Index: " << activeSlotIndex << std::endl;
-    if (slots[activeSlotIndex].hasItem)
-    {
-        std::cout << "Used Item: " << slots[activeSlotIndex].getItem()->name << std::endl;
-    }
+    std::cout << "Used Item: " << item->name << std::endl;
 }
 
 void Hotbar::drawActiveSlot(sf::RenderWindow& window, const int windowHeight, const int windowWidth)

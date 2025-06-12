@@ -17,6 +17,8 @@ namespace Entity
 {
     class Player : public MovableEntity
     {
+        std::unique_ptr<MovableEntity> m_equipedItem;
+        b2JointId m_itemJoint;
         int m_level { 0 };
         int hp;
         int hpMax;
@@ -35,6 +37,8 @@ namespace Entity
         ~Player() = default;
 
         void damage(int damage);
+
+        void equipItem(b2WorldId worldId, const std::shared_ptr<Item>& item);
 
         int getHp();
 

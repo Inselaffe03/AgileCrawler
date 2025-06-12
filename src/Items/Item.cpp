@@ -84,3 +84,23 @@ int Item::getPrice() const
 {
     return m_price;
 }
+
+const std::string& Item::getTexturePath() const {
+    return texturePath;
+}
+
+int Item::getTextureTopPos() const {
+    return textureTopPos;
+}
+
+int Item::getTextureLeftPos() const {
+    return textureLeftPos;
+}
+
+int Item::getTextureWidth() const {
+    return textureWidth;
+}
+
+int Item::getTextureHeight() const {
+    return textureHeight;
+}

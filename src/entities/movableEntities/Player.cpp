@@ -2,7 +2,10 @@
 #include "imgui-SFML.h"
 #include "../../Items/Item.h"
 #include "../../Items/ItemFactory.h"
+#include "../../Items/Weapons.h"
+#include "Enemies/Weapon.h"
 
+class MeleeWeapon;
 using namespace Entity;
 
 Player::Player(int _hp, int _hpMax, int _xp) : MovableEntity("../../assets/Char_Barb_Sprite.png", 0, 0, 128, 128, 1.5f),
@@ -30,12 +33,58 @@ void Player::damage(const int damage)
     onHit(damage);
 }
 
+void Player::equipItem(const b2WorldId worldId, const std::shared_ptr<Item>& item)
+{
+    if (nullptr == item)
+    {
+        m_equipedItem = nullptr;
+        return;
+    }
+    m_equipedItem = std::make_unique<MovableEntity>(item->getTexturePath(), item->getTextureTopPos(), item->getTextureLeftPos(), item->getTextureWidth(), item->getTextureHeight(), 1.f);
+
+    // Get enemy position and spawn weapon nearby
+    b2Vec2 enemyPos = getPosition();
+    b2Vec2 worldAnchor { enemyPos.x + 0.3f, enemyPos.y + 0.9f };
+    m_equipedItem->Spawn(worldId, worldAnchor);
+
+    // Create joint configuration
+    b2RevoluteJointDef jointDef = b2DefaultRevoluteJointDef();
+    jointDef.bodyIdA = m_bodyId;
+    jointDef.bodyIdB = m_equipedItem->m_bodyId;
+    jointDef.collideConnected = false;
+
+
+    // Set anchor points (right hand of enemy)
+    jointDef.localAnchorA = b2Body_GetLocalPoint(m_bodyId, worldAnchor);
+
+    worldAnchor = { m_equipedItem->getPosition().x, m_equipedItem->getPosition().y + 0.9f };
+    jointDef.localAnchorB = b2Body_GetLocalPoint(m_equipedItem->m_bodyId, worldAnchor);
+
+    // Configure joint limits and motor
+    jointDef.enableLimit = true;
+    jointDef.lowerAngle = -0.5 * PI;
+    jointDef.upperAngle = 0.5 * PI;
+
+    jointDef.referenceAngle = 180.f;
+
+    jointDef.enableMotor = true;
+    jointDef.motorSpeed = 0.0f;
+    jointDef.maxMotorTorque = 20.0f;
+
+    // Create joint
+    m_itemJoint = b2CreateRevoluteJoint(worldId, &jointDef);
+}
+
 void Player::render(sf::RenderWindow& window)
 {
     if(m_weapon){
         m_weapon->render(window);
     }
     MovableEntity::render(window);
+    if (m_equipedItem)
+    {
+        this->m_equipedItem->render(window);
+    }
 
     // Heart Icon
     sf::Sprite heartSprite;

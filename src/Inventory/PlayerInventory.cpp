@@ -37,3 +37,9 @@ int PlayerInventory::getGold() const
     return gold;
 }
 
+void PlayerInventory::drawSlots(sf::RenderWindow& window, sf::Event& event, int windowHeight, int windowWidth)
+{
+    Inventory::drawSlots(window, event, windowHeight, windowWidth);
+    drawGold(window, windowHeight, windowWidth);
+}
+

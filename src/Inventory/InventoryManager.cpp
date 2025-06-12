@@ -24,10 +24,16 @@ void InventoryManager::drawAllOpenInventories(sf::RenderWindow& window, sf::Even
     //Two separate loops to ensure that items are always rendered in front of the slots.
     for (const auto& [type, inventory]: OpenInventories)
     {
-        inventory->drawSlots(window, event, windowHeight, windowWidth);
+        if (type != INVENTORY_TYPES::HOTBAR)
+        {
+            inventory->drawSlots(window, event, windowHeight, windowWidth);
+        }
     }
     for (const auto& [type, inventory]: OpenInventories)
     {
-        inventory->drawItems(window, event, windowHeight, windowWidth);
+        if (type != INVENTORY_TYPES::HOTBAR)
+        {
+            inventory->drawItems(window, event, windowHeight, windowWidth);
+        }
     }
 }

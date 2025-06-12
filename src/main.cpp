@@ -552,15 +552,14 @@ int main()
 
                     entityHandler::getInstance().render(m_Window);
 
-                    if (inventoryVisible) //Draw all open inventories
-                    {
-                        InventoryManager::drawAllOpenInventories(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
-                    }
                     //Hotbar is always visible
                     hotbar.drawSlots(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                     hotbar.drawActiveSlot(m_Window, WINDOW_HEIGHT, WINDOW_WIDTH);
                     hotbar.drawItems(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
-
+                    if (inventoryVisible) //Draw other Inventories if needed
+                    {
+                        InventoryManager::drawAllOpenInventories(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
+                    }
 
                 //==========================Game Rendering END===============================
 

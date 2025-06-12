@@ -198,7 +198,7 @@ int main()
 
             case AppState::Game:
             {
-                //==========================Initialization START==========================
+                //==========================Initialization START==========================//
 
                 // Initialisiere den AudioManager
                 AudioManager::getInstance().init();

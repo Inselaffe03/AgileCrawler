@@ -24,6 +24,11 @@ void Player::damage(const int damage)
 {
     hp -= damage;
     onHit(damage);
+
+    AudioManager::getInstance().playSound("player_hit");
+
+    if (hp <= 0)
+        AudioManager::getInstance().playSound("player_death");
 }
 
 void Player::render(sf::RenderWindow& window)

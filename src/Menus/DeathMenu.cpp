@@ -2,11 +2,13 @@
 
 #include "imgui-SFML.h"
 #include "imgui.h"
-#include "../Constants.h"
 #include "SFML/Window/Event.hpp"
+#include "../Settings/AudioManager.h"
 
 DeathMenu::DeathMenu(sf::RenderWindow& window): Menu(window)
 {
+    AudioManager::getInstance().stopMusic();
+    AudioManager::getInstance().playMusic("../../assets/sounds/music/deathmenu_music.ogg", false);
 }
 
 void DeathMenu::renderMenu()

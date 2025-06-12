@@ -14,8 +14,10 @@ AudioManager& AudioManager::getInstance()
 
 void AudioManager::init()
 {
-    loadSound("player_hit", "../../assets/sounds/effects/hit_player.ogg");
-    loadSound("enemy_hit", "../../assets/sounds/effects/hit_enemy.ogg");
+    loadSound("player_hit",   "../../assets/sounds/effects/player_hit.ogg");
+    loadSound("player_death", "../../assets/sounds/effects/player_death.ogg");
+    loadSound("enemy_hit",    "../../assets/sounds/effects/enemy_hit.ogg");
+    loadSound("enemy_death",  "../../assets/sounds/effects/enemy_death.ogg");
     loadSound("level_up", "../../assets/sounds/effects/level_up.ogg");
     loadSound("npc_greeting", "../../assets/sounds/effects/npc_greeting.ogg");
     loadSound("npc_trade", "../../assets/sounds/effects/npc_trade.ogg");

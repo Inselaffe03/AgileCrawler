@@ -212,7 +212,7 @@ int main()
                 std::vector<Room> room_list = readRoomData("../../assets/rooms/roomlist.txt", m_WorldId);
 
                 //Choosing the current room
-                Room* currentRoom{&room_list[0]};
+                Room* currentRoom{&room};
                 currentRoom->setIsRoomCleared(true);
 
                 // Calculate physics scaling
@@ -507,6 +507,21 @@ int main()
                     }
                     //handle collisions
                     collisionHandler.handleCollision(m_WorldId);
+
+                    //check player distance to doors in the room for transition
+                    if (currentRoom->getIsRoomCleared() && currentRoom->getIsRoomLoaded()) {
+                        float distanceToDoor {CHEST_OPEN_DISTANCE/2};
+                        for (int i {0}; i<currentRoom->door_positions.size(); i++) {
+                            if (b2Distance(player->getPosition(), currentRoom->door_positions[i]) <= distanceToDoor) {
+                                currentRoom->unload();
+                                currentRoom->setIsRoomLoaded(false);
+                                currentRoom = &room_list[rand() % room_list.size()];
+                                currentRoom->load();
+                                currentRoom->setIsRoomLoaded(true);
+                                player->setPosition(currentRoom->getPositionInMeters(16, 11));
+                            }
+                        }
+                    }
 
                 //==========================Game Calculations END============================
 

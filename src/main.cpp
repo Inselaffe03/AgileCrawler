@@ -289,6 +289,7 @@ int main()
                 //creating an Inventory
                 Inventory hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
                 bool inventoryVisible {false};
+                bool playerTraitsVisible{false};
 
                 //creating a MovingItem a la manzke
                 b2Vec2 playerPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};

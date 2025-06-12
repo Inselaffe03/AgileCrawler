@@ -31,6 +31,7 @@
 #include "Menus/DeathMenu.h"
 #include "Menus/PauseMenu.h"
 #include "entityHandler.h"
+#include "Inventory/Hotbar.h"
 #include "Items/ItemFactory.h"
 
 using namespace Entity;
@@ -285,7 +286,7 @@ int main()
                 npcPosition =  { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
                 entityHandler::getInstance().createItemNPC(npcPosition, "gregor");
                 //creating an Inventory
-                Inventory hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
+                Hotbar hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
                 bool inventoryVisible = false;
 
                 bool m_GamePaused { false };
@@ -382,12 +383,34 @@ int main()
 
                     if (InputHandler::Instance()->keyPress(Settings::get().attackKey))
                     {
+                        hotbar.handleAction();
                         if (!arrowSpawned)
                         {
                             entityHandler::getInstance().createProjectile();
                             arrowSpawned = true;
                         }
                     }
+                    if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey1))
+                    {
+                        hotbar.setActiveSlotIndex(0);
+                    }
+                    else if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey2))
+                    {
+                        hotbar.setActiveSlotIndex(1);
+                    }
+                    else if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey3))
+                    {
+                        hotbar.setActiveSlotIndex(2);
+                    }
+                    else if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey4))
+                    {
+                        hotbar.setActiveSlotIndex(3);
+                    }
+                    else if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey5))
+                    {
+                        hotbar.setActiveSlotIndex(4);
+                    }
+
 
                     // Up-Down Movement
                     if (InputHandler::Instance()->keyDown(Settings::get().moveForwardKey))

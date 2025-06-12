@@ -67,6 +67,7 @@ int main()
             case AppState::Menu:
             {
                 // Display Start Menu and capture choice
+                AudioManager::getInstance().playMusic("../../assets/sounds/music/startmenu_music.ogg", true);
                 StartMenu m_StartMenu(m_Window);
                 const int m_Choice = m_StartMenu.run();
 
@@ -88,6 +89,7 @@ int main()
 
             case AppState::Settings:
             {
+                AudioManager::getInstance().playMusic("../../assets/sounds/music/settings_menu_music.ogg", true);
                 SettingsMenu m_SettingsMenu(m_Window);
                 const int m_Choice = m_SettingsMenu.run();
 

@@ -14,7 +14,6 @@ AudioManager& AudioManager::getInstance()
 
 void AudioManager::init()
 {
-    // Beispiel: Sounds laden
     loadSound("player_hit", "../../assets/sounds/effects/hit_player.ogg");
     loadSound("enemy_hit", "../../assets/sounds/effects/hit_enemy.ogg");
     loadSound("level_up", "../../assets/sounds/effects/level_up.ogg");
@@ -24,7 +23,8 @@ void AudioManager::init()
     loadSound("chest_close", "../../assets/sounds/effects/chest_close.ogg");
     loadSound("weapon_swing", "../../assets/sounds/effects/weapon_swing.ogg");
     loadSound("projectile_fire", "../../assets/sounds/effects/projectile_fire.ogg");
-
+    loadSound("menu", "../../assets/sounds/msuic/startmenu_music.ogg");
+    loadSound("game", "../../assets/sounds/music/background_music.ogg");
 }
 
 bool AudioManager::loadSound(const std::string& key, const std::string& filepath)

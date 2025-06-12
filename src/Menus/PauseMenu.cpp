@@ -57,7 +57,7 @@ void PauseMenu::renderMenu()
 
     // Title
     ImGui::PushFont(ImGui::GetIO().Fonts->Fonts[0]);
-    ImGui::SetWindowFontScale(2.5f);
+    //ImGui::SetWindowFontScale(2.5f);
     ImVec2 textSize = ImGui::CalcTextSize("Pause Menu");
     ImGui::SetWindowFontScale(1.0f);
     ImGui::PopFont();
@@ -70,9 +70,10 @@ void PauseMenu::renderMenu()
     ImGui::Text("Pause Menu");
     ImGui::SetWindowFontScale(1.0f);
     ImGui::PopFont();
-
-    constexpr float buttonWidth { 250.f };
-    constexpr float buttonHeight { 50.f };
+    ImGuiIO& io{ImGui::GetIO()};
+    float scale{io.FontGlobalScale};
+    float buttonWidth { 250.f * scale};
+    float buttonHeight { 50.f * scale};
     constexpr float spacing { 20.f };
     const sf::Color normalColor { 70, 70, 70, 255 };
     const sf::Color hoverColor { 100, 100, 100, 255 };

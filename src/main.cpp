@@ -556,11 +556,11 @@ int main()
                     {
                         InventoryManager::drawAllOpenInventories(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                     }
-                    else //Hotbar is always visible
-                    {
-                        hotbar.drawSlots(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
-                        hotbar.drawItems(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
-                    }
+                    //Hotbar is always visible
+                    hotbar.drawSlots(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
+                    hotbar.drawActiveSlot(m_Window, WINDOW_HEIGHT, WINDOW_WIDTH);
+                    hotbar.drawItems(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
+
 
                 //==========================Game Rendering END===============================
 

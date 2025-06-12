@@ -1,6 +1,8 @@
 #ifndef HOTBAR_H
 #define HOTBAR_H
 #include "Inventory.h"
+#include "SFML/Graphics/RectangleShape.hpp"
+#include "SFML/Graphics/RenderWindow.hpp"
 
 class Hotbar : public Inventory
 {
@@ -11,8 +13,11 @@ public:
     void setActiveSlotIndex(int index); // Sets the active slot index in the hotbar
     void handleAction() const;
 
+    void drawActiveSlot(sf::RenderWindow& window, int windowHeight, int windowWidth);
+
 private:
-    int activeSlotIndex { 0 }; // Index of the currently active slot in the hotbar
+    sf::RectangleShape activeSlot; //Currently Selected Slot
+    int activeSlotIndex {0}; // Index of the currently active slot in the hotbar
 };
 
 #endif

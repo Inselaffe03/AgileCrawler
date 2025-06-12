@@ -6,14 +6,16 @@
 
 namespace Entity
 {
-    enum class CONTAINER_TYPE : unsigned short { DEFAULT, CHEST, LOOTBAG };
+    enum class CONTAINER_TYPE : unsigned short { IRON_CHEST, GOLD_CHEST, LOOTBAG };
+
+    enum class CONTAINER_STATE : unsigned short {CLOSED, OPEN, OPEN_EXCLAMATION, OPEN_QUESTION};
 
     class ItemContainer final : public StaticEntity
     {
         CONTAINER_TYPE containerType;
         Inventory inventory;
     public:
-        bool hasBeenOpened {false};
+        CONTAINER_STATE containerState {CONTAINER_STATE::CLOSED};
 
         ItemContainer(int _inventorySize, int _inventoryRowLength, CONTAINER_TYPE _containerType);
         ///
@@ -49,6 +51,9 @@ namespace Entity
 
         /// remove inventory from the inventoryHandlers list of inventories to render
         static void closeInventory();
+
+        /// update texture depending on type and state
+        void updateSprite();
     };
 }
 

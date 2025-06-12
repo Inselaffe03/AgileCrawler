@@ -67,11 +67,9 @@ void entityHandler::updateEntities(float deltaTime)
     float distanceToClosestContainer{CHEST_OPEN_DISTANCE};
     for (int i = 0; i < itemContainer.size(); i++)
     {
-        // update the sprites and textures of the itemContainer
-        //itemContainer[i]->loadTextureAndSprite();
-
         // update if a lootbag is empty, remove it
-        if (itemContainer[i]->getContainerType() == CONTAINER_TYPE::LOOTBAG && itemContainer[i]->hasBeenOpened &&
+        if (itemContainer[i]->getContainerType() == CONTAINER_TYPE::LOOTBAG &&
+            CONTAINER_STATE::OPEN == itemContainer[i]->containerState &&
             itemContainer[i]->isEmpty())
         {
             itemContainer.erase(itemContainer.begin() + i);
@@ -92,9 +90,8 @@ void entityHandler::updateEntities(float deltaTime)
     {
         if (CONTAINER_STATE::CLOSED == itemContainer[closestContainerIndex]->containerState)
         {
-            itemContainer[closestContainerIndex]->hasBeenOpened = true;
             itemContainer[closestContainerIndex]->containerState = CONTAINER_STATE::OPEN;
-            itemContainer[closestContainerIndex]->updateTextureAndSprite();
+            itemContainer[closestContainerIndex]->updateSprite();
 
             // if chest was not opened before and items has not been placed, then add random loot to itemContainer
             if (itemContainer[closestContainerIndex]->isEmpty())

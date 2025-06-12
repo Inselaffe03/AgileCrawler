@@ -262,7 +262,7 @@ int main()
 
                 // create a chestsa
                 entityHandler::getInstance().createItemContainer(
-                        CONTAINER_TYPE::CHEST, 10, 5,
+                        CONTAINER_TYPE::IRON_CHEST, 10, 5,
                         {10, 10}
                 );
 

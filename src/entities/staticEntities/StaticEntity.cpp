@@ -3,21 +3,17 @@
 using namespace Entity;
 
 StaticEntity::StaticEntity() :
-    m_bodyId({}),
-    bm_isSpawned(false)
+        m_bodyId({}),
+        bm_isSpawned(false)
 {
 };
 
 StaticEntity::StaticEntity(std::string _texturePath, int _textureTopPos, int _textureLeftPos, int _textureWidth,
-                           int _textureHeight): texturePath(std::move(_texturePath)),
-                                                textureTopPos(_textureTopPos), textureLeftPos(_textureLeftPos),
-                                                textureWidth(_textureWidth), textureHeight(_textureHeight),
-                                                m_bodyId({}),
-                                                bm_isSpawned(false)
-
-
+                           int _textureHeight) :
+        m_bodyId({}), bm_isSpawned(false)
 {
-    loadTextureAndSprite();
+    addTexture(_texturePath, _textureTopPos, _textureLeftPos, _textureWidth, _textureHeight);
+    m_currentTextureIndex = 0;
 }
 
 StaticEntity::~StaticEntity()
@@ -28,17 +24,14 @@ StaticEntity::~StaticEntity()
     }
 }
 
-void StaticEntity::setTexture(std::string _texturePath, const int _textureTopPos, const int _textureLeftPos,
+void StaticEntity::addTexture(std::string _texturePath, const int _textureTopPos, const int _textureLeftPos,
                               const int _textureWidth,
                               const int _textureHeight)
 {
-    texturePath = std::move(_texturePath);
-    textureTopPos = _textureTopPos;
-    textureLeftPos = _textureLeftPos;
-    textureWidth = _textureWidth;
-    textureHeight = _textureHeight;
-
-    loadTextureAndSprite();
+    sf::Texture texture;
+    texture.loadFromFile(_texturePath, sf::IntRect(_textureLeftPos, _textureTopPos, _textureWidth, _textureHeight));
+    texture.setSmooth(true);
+    m_textures.emplace_back(texture);
 }
 
 void StaticEntity::Spawn(b2WorldId worldId, b2Vec2 position, float scale)
@@ -81,16 +74,13 @@ b2Vec2 StaticEntity::getPosition() const
 
 void StaticEntity::render(sf::RenderWindow& window)
 {
-    m_sprite.setTexture(m_texture);
+    m_sprite.setTexture(m_textures[m_currentTextureIndex]);
+    m_sprite.setScale(0.75, .75); // TODO scale as parameter?
     m_sprite.setPosition(getPosition().x * PPM, getPosition().y * PPM);
     window.draw(m_sprite);
 }
 
-void StaticEntity::loadTextureAndSprite()
+void StaticEntity::setCurrentTextureIndex(int newTextureIndex)
 {
-    m_texture.loadFromFile(texturePath, sf::IntRect(textureLeftPos, textureTopPos, textureWidth, textureHeight));
-    m_texture.setSmooth(true);
-    m_sprite.setTexture(m_texture);
-    m_sprite.setScale(.5, .5);
-    m_sprite.setOrigin(m_sprite.getLocalBounds().width / 2.f, m_sprite.getLocalBounds().height / 2.f);
+    m_currentTextureIndex = newTextureIndex;
 }

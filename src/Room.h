@@ -12,8 +12,14 @@
 //box2d
 #include "box2d/box2d.h"
 
+//customs
+#include "entities/staticEntities/ItemContainer.h"
+#include "entities/staticEntities/NPC/experienceNPC.h"
+#include "entities/staticEntities/NPC/itemNPC.h"
+
 /*Globals*/
 #include "Constants.h"
+
 
 #ifndef ROOM_H
 #define ROOM_H
@@ -35,6 +41,9 @@ public:
     std::vector<b2Vec2> enemy_spawns, chest_spawns, trader_spawns, trainer_spawns;
     b2Vec2 player_spawn;
     std::vector<b2Vec2> door_positions;
+    std::vector<Entity::itemNPC*> traders_in_room;
+    std::vector<Entity::experienceNPC*> trainers_in_room;
+    std::vector<Entity::ItemContainer*> chests_in_room;
     Room(b2WorldId myWorldId);
     Room(b2WorldId myWorldId, int layout[ROOM_HEIGHT][ROOM_WIDTH]);
     Room(const Room& copy);

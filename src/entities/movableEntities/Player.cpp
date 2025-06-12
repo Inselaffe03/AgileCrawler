@@ -2,9 +2,9 @@
 
 using namespace Entity;
 
-Player::Player(int _hp, int _hpMax, int _xp) : MovableEntity("../../assets/Char_Barb_Sprite.png", 0, 0, 128, 128, 1.5f),
-                                               hp(_hp), hpMax(_hpMax), m_xpAmount(_xp),
-                                               inventory(10, 5, INVENTORY_TYPES::PLAYER_INVENTORY) {
+Player::Player(int _hp, int _hpMax, int _xp, const std::string& texturePath) : MovableEntity(texturePath, 0, 0, 128, 128, 1.5f),
+                                               hp(_hp), hpMax(_hpMax), m_xpAmount(_xp), inventory(10, 5, INVENTORY_TYPES::PLAYER_INVENTORY)
+{
     heartTexture.loadFromFile("../../assets/heart.png");
     font.loadFromFile("../../assets/fonts/arial.ttf");
 
@@ -54,23 +54,28 @@ void Player::render(sf::RenderWindow &window) {
     window.draw(hpText);
 }
 
-int Player::getHp() {
+int Player::getHp()
+{
     return hp;
 }
 
-void Player::setHp(int _hp) {
+void Player::setHp(int _hp)
+{
     hp = _hp;
 }
 
-int Player::getHpMax() {
+int Player::getHpMax()
+{
     return hpMax;
 }
 
-void Player::setHpMax(int _hpMax) {
+void Player::setHpMax(int _hpMax)
+{
     hpMax = _hpMax;
 }
 
-void Player::addExp(int _exp) {
+void Player::addExp(int _exp)
+{
     m_xpAmount += _exp;
 }
 

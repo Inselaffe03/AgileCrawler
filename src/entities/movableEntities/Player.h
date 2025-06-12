@@ -33,7 +33,7 @@ namespace Entity
         void renderText(sf::RenderWindow &window, int leftPos, int topPos, std::string text);
 
     public:
-        Player(int _hp, int _hpMax, int _xp);
+        Player(int _hp, int _hpMax, int _xp, const std::string& texturePath);
 
         ~Player() = default;
 
@@ -53,7 +53,7 @@ namespace Entity
 
         void render(sf::RenderWindow& window) override;
 
-        auto getTraits() const { return m_traits; }
+        auto getTraits() { return &m_traits; }
         int getLevel() const { return m_level; }
 
         void increaseTraits(std::string trait);

@@ -84,6 +84,8 @@ set(Utilities_SOURCE
         Menus/PauseMenu.cpp
         collisionHandler.h
         Menus/PauseMenu.h
+        Menus/PlayerClassMenu.cpp
+        Menus/PlayerClassMenu.h
 )
 
 add_executable(agilecrawler main.cpp

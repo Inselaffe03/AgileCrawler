@@ -236,7 +236,7 @@ void levelGenerator::loadRoom(bool load)
 
 bool levelGenerator::isRoomLoaded()
 {
-    if (currentRoom()->getIsRoomLoaded())
+    if (currentRoom->getIsRoomLoaded())
     {
         return true;
     }

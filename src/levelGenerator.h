@@ -22,7 +22,7 @@ class levelGenerator {
 public:
     levelGenerator(b2WorldId worldId);
 
-    Room currentRoom();
+    Room* currentRoom;
     void loadRoom(bool);
     Level currentLevel();
 

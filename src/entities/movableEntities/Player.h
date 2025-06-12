@@ -9,6 +9,7 @@
 #include "MovableEntity.h"
 #include "../staticEntities/Experience/FadingText.h"
 #include "../../Inventory/PlayerInventory.h"
+#include "Enemies/Weapon.h"
 
 #define PLAYER_SIZE 20
 
@@ -51,10 +52,16 @@ namespace Entity
 
         auto getTraits() const { return m_traits; }
         int getLevel() const { return m_level; }
-
+        void doAttack(Player *player, const b2WorldId& worldId);
         void increaseTraits(std::string trait);
 
         PlayerInventory& getInventory() { return inventory; }
+    private:
+        void equipWeapon(b2WorldId worldId);
+        int m_frameCounter { 0 };
+        std::unique_ptr<Entity::Weapon> m_weapon;
+        b2JointId m_weaponJoint;
+
     };
 }
 

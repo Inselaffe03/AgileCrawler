@@ -470,6 +470,7 @@ int main()
 
                     if (ImGui::Button("attack enemy"))
                     {
+                        player->doAttack(player, m_WorldId);
                         auto& enemies = entityHandler::getInstance().getEnemies();
                         if (!enemies.empty())
                         {

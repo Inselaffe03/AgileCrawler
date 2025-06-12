@@ -32,6 +32,9 @@ void Player::damage(const int damage)
 
 void Player::render(sf::RenderWindow& window)
 {
+    if(m_weapon){
+        m_weapon->render(window);
+    }
     MovableEntity::render(window);
 
     // Heart Icon
@@ -95,4 +98,63 @@ void Player::increaseTraits(std::string trait)
     m_traits.at(trait)++;
     m_level++;
     m_xpAmount -= (m_level * 10)-10; // Subtract the required experience for the next level
+}
+
+
+void Player::equipWeapon(const b2WorldId worldId)
+{
+    // Create and spawn the weapon
+    m_weapon = std::make_unique<Weapon>(10);
+
+    // Get enemy position and spawn weapon nearby
+    b2Vec2 enemyPos = getPosition();
+    b2Vec2 worldAnchor { enemyPos.x + 0.3f, enemyPos.y + 0.9f };
+    m_weapon->Spawn(worldId, worldAnchor);
+
+    // Create joint configuration
+    b2RevoluteJointDef jointDef = b2DefaultRevoluteJointDef();
+    jointDef.bodyIdA = m_bodyId;
+    jointDef.bodyIdB = m_weapon->m_bodyId;
+    jointDef.collideConnected = false;
+
+
+    // Set anchor points (right hand of enemy)
+    jointDef.localAnchorA = b2Body_GetLocalPoint(m_bodyId, worldAnchor);
+
+    worldAnchor = { m_weapon->getPosition().x, m_weapon->getPosition().y + 0.9f };
+    jointDef.localAnchorB = b2Body_GetLocalPoint(m_weapon->m_bodyId, worldAnchor);
+
+    // Configure joint limits and motor
+    jointDef.enableLimit = true;
+    jointDef.lowerAngle = -0.5 * PI;
+    jointDef.upperAngle = 0.5 * PI;
+
+    jointDef.referenceAngle = 180.f;
+
+    jointDef.enableMotor = true;
+    jointDef.motorSpeed = 0.0f;
+    jointDef.maxMotorTorque = 20.0f;
+
+    // Create joint
+    m_weaponJoint = b2CreateRevoluteJoint(worldId, &jointDef);
+}
+
+void Player::doAttack(Entity::Player *player, const b2WorldId &worldId) {
+    equipWeapon(worldId);
+    b2RevoluteJoint_EnableMotor(m_weaponJoint, true);
+    if (b2RevoluteJoint_GetAngle(m_weaponJoint) <= -0.45 * PI)
+        m_weapon->attack(20);
+    else if (b2RevoluteJoint_GetAngle(m_weaponJoint) >= 0.45 * PI)
+        m_weapon->attack(-20);
+    if (m_weapon)
+    {
+        if (m_frameCounter % 60 == 0)
+        {
+            b2RevoluteJoint_EnableMotor(m_weaponJoint, true);
+            if (b2RevoluteJoint_GetAngle(m_weaponJoint) <= -0.45 * PI)
+                m_weapon->attack(20);
+            else if (b2RevoluteJoint_GetAngle(m_weaponJoint) >= 0.45 * PI)
+                m_weapon->attack(-20);
+        }
+    }
 }

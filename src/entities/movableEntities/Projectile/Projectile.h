@@ -46,7 +46,4 @@ private:
     std::vector<b2Rot> prefRotation;
 };
 
-
-
-
 #endif //PROJECTILE_H

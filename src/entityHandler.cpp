@@ -32,7 +32,7 @@ void entityHandler::updateEntities(float deltaTime, Room& room)
 
             if (meleeEnemy->isSpawned() && meleeEnemy->getCurrentHp() > 0)
             {
-                meleeEnemy->update(getPlayer()->getPosition());
+                meleeEnemy->update();
                 meleeEnemy->doAttack(getPlayer(), m_WorldId, room);
             }
         }

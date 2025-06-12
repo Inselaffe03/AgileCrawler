@@ -31,7 +31,7 @@ namespace Entity
         ///
         /// @param target
         /// update the enemy's position and rotation towards the target
-        void update(const b2Vec2& target);
+        void update();
 
         ///
         /// @param expPos
@@ -63,9 +63,9 @@ namespace Entity
         {
             return m_maxHp;
         }
-        void render(sf::RenderWindow& window);
         void setDropItems(std::vector<std::shared_ptr<Item>>& _dropItems, std::vector<int>& _amounts);
-
+        b2Vec2 getNextMovement() const {return m_nextMovement;}
+        void setNextMovement(b2Vec2 nextMovement) {m_nextMovement = nextMovement;}
     protected:
         int m_currentHp;
         int m_maxHp;
@@ -77,10 +77,8 @@ namespace Entity
 
         std::vector<std::shared_ptr<Item> > dropItems;
         std::vector<int> dropItemAmounts;
-        b2Vec2 m_debugRayStart;
-        b2Vec2 m_debugRayEnd;
-        sf::Color m_debugRayColor;
-        bool m_drawDebugRay { true};
+        bool m_haveSeen{false};
+        b2Vec2 m_nextMovement {b2Vec2_zero};
     };
 }
 

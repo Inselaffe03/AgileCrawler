@@ -24,6 +24,8 @@ set( ENTITY_SOURCE
         entities/staticEntities/ItemContainer.h
         entities/movableEntities/Enemies/AStarPathfinder.cpp
         entities/movableEntities/Enemies/AStarPathfinder.h
+        entities/movableEntities/Enemies/rayCasting.cpp
+        entities/movableEntities/Enemies/rayCasting.h
 )
 
 set ( STARTMENU_SOURCE

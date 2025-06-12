@@ -6,15 +6,31 @@
 #include "../../../entityHandler.h"
 
 using namespace Entity;
-
-void Enemy::update(const b2Vec2& target)
+namespace
 {
-    b2Vec2 relativePos = { (target.x - getPosition().x) * PPM, (target.y - getPosition().y) * PPM };
-    float rotation = atan2(relativePos.y, relativePos.x);
-    setRotation(b2MakeRot(rotation + PI + PI / 2));
+    auto makeRot(b2Vec2 from, b2Vec2 to)
+    {
+        b2Vec2 relativePos = { (to.x - from.x) * PPM, (to.y - from.y) * PPM };
+        float rotation = atan2(relativePos.y, relativePos.x);
+        return b2MakeRot(rotation + PI + PI / 2);
+    }
+}
+void Enemy::update()
+{
+
+    if (m_nextMovement != b2Vec2_zero && !m_haveSeen)
+    {
+        auto target = m_nextMovement;
+        setRotation(makeRot(this->getPosition(), target));
+    }
+    else if (m_haveSeen)
+    {
+       auto target = entityHandler::getInstance().getPlayer()->getPosition();
+        setRotation(makeRot(this->getPosition(), target));
+
+    }
     MovableEntity::update();
 }
-
 void Enemy::drop(b2Vec2 expPos)
 {
     if (m_currentHp <= 0)
@@ -44,22 +60,3 @@ void Enemy::setDropItems(std::vector<std::shared_ptr<Item>>& _dropItems, std::ve
     dropItems = std::move(_dropItems);
     dropItemAmounts = std::move(_amounts);
 }
-
-
-void Enemy::render(sf::RenderWindow& window) {
-    MovableEntity::render(window); // Render enemy itself first
-
-    if (m_drawDebugRay) {
-        // Ensure PPM is defined and accessible (e.g. from Constants.h)
-        // extern const float PPM; // Or however it's defined
-
-        sf::Vertex line[] = {
-            sf::Vertex(sf::Vector2f(m_debugRayStart.x * PPM, m_debugRayStart.y * PPM), m_debugRayColor),
-            sf::Vertex(sf::Vector2f(m_debugRayEnd.x * PPM, m_debugRayEnd.y * PPM), m_debugRayColor)
-        };
-        window.draw(line, 2, sf::Lines);
-
-        // Optional: To draw the ray only for one frame after doAttack, set m_drawDebugRay = false; here.
-        // If you want it to persist as long as the enemy is trying to attack, manage its state in doAttack or update.
-    }
-};

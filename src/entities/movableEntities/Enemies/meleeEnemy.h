@@ -51,7 +51,6 @@ namespace Entity
         /// @param target
         /// @return true if the target is in reach to the target
         bool inReach(const b2Vec2& target) const;
-
         b2JointId m_weaponJoint;
         int m_frameCounter { 0 };
         std::unique_ptr<Entity::Weapon> m_weapon;

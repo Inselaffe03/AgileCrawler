@@ -24,6 +24,7 @@ public:
 
     Room currentRoom();
     void loadRoom(bool);
+    bool isRoomLoaded();
     Level currentLevel();
 
     void goNorth();

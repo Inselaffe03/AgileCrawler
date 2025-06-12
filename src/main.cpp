@@ -33,6 +33,7 @@
 #include "Menus/DeathMenu.h"
 #include "Menus/PauseMenu.h"
 #include "entityHandler.h"
+#include "levelGenerator.h"
 
 using namespace Entity;
 
@@ -210,21 +211,9 @@ int main()
                 //creating the default room
                 Room room(m_WorldId);
 
-                //Reading a list of rooms from a file and saving them in a vector
-                std::vector<Room> room_list = readRoomData("../../assets/rooms/roomlist.txt", m_WorldId);
+                //Initialising the Level
+                levelGenerator Level {m_WorldId};
 
-                //Choosing the current room
-                Level tempRoom {static_cast<int>(room_list.size()),0};
-                std::vector<Level> currentRoom {tempRoom};
-                std::vector<Level*> currentRoomPointer {&currentRoom[0]};
-                int level_index {0};
-                Level* searchTarget;
-                int room_index {currentRoom[0].getRoom()};
-
-                room_list[room_index].setIsRoomCleared(true);
-
-                room_list[room_index].load();
-                room_list[room_index].setIsRoomLoaded(true);
 
                 // Calculate physics scaling
                 const float m_WidthBox2D = WINDOW_WIDTH / PPM;
@@ -475,186 +464,22 @@ int main()
                     }
                     if (ImGui::Button("Go North"))
                     {
-                        std::cout << "N" << currentRoom[level_index].getDepth() << std::endl;
-                        if (room_list[room_index].getIsRoomLoaded())
-                        {
-                            room_index = currentRoom[level_index].getRoom();
-                            room_list[room_index].unload();
-                            room_list[room_index].setIsRoomLoaded(false);
-                            if (currentRoom[level_index].getNorth() == nullptr)
-                            {
-                                if (currentRoom[level_index].getDepth() != 0)
-                                {
-                                    tempRoom = Level(room_list.size());
-                                    currentRoom.push_back(tempRoom);
-                                    currentRoomPointer.push_back(&currentRoom.back());
-                                    currentRoom[level_index].setNorth(&currentRoom.back());
-                                }
-
-                                else
-                                {
-                                    currentRoom[level_index].blockadeNorth(true);
-                                }
-                            }
-
-                            if (!currentRoom[level_index].isBlockadeNorth())
-                            {
-                                searchTarget = currentRoom[level_index].getNorth();
-                                for (int i = 0; i < currentRoom.size(); ++i)
-                                {
-                                    if (currentRoom[i] == searchTarget)
-                                    {
-                                        level_index = i;
-                                    }
-                                }
-                                for (int i = 0; i < currentRoom.size(); ++i)
-                                {
-                                    currentRoomPointer[i] = &currentRoom[i];
-                                }
-                                //w
-                                currentRoom[level_index].euclidifier(currentRoomPointer);
-                                room_index = currentRoom[level_index].getRoom();
-                            }
-                            std::cout << "Room: " << currentRoom[level_index].getRoom() << " X: " << currentRoom[level_index].getMapX() << ", Y: " << currentRoom[level_index].getMapY() << std::endl;
-                        }
-                        room_list[room_index].load();
-                        room_list[room_index].setIsRoomLoaded(true);
+                        Level.goNorth();
                     }
 
                     if (ImGui::Button("Go West"))
                     {
-                        std::cout << "W" << currentRoom[level_index].getDepth() << std::endl;
-                        if (room_list[room_index].getIsRoomLoaded())
-                        {
-                            room_index = currentRoom[level_index].getRoom();
-                            room_list[room_index].unload();
-                            room_list[room_index].setIsRoomLoaded(false);
-                            if (currentRoom[level_index].getWest() == nullptr)
-                            {
-                                if (currentRoom[level_index].getDepth() != 0)
-                                {
-                                    tempRoom = Level(room_list.size());
-                                    currentRoom.push_back(tempRoom);
-                                    currentRoom[level_index].setWest(&currentRoom.back());
-                                }
-                                else
-                                {
-                                    currentRoom[level_index].blockadeWest(true);
-                                }
-                            }
-
-                            if (!currentRoom[level_index].isBlockadeWest())
-                            {
-                                searchTarget = currentRoom[level_index].getWest();
-                                for (int i = 0; i < currentRoom.size(); ++i)
-                                {
-                                    if (currentRoom[i] == searchTarget)
-                                    {
-                                        level_index = i;
-                                    }
-                                }
-                                for (int i = 0; i < currentRoom.size(); ++i)
-                                {
-                                    currentRoomPointer[i] = &currentRoom[i];
-                                }
-                                currentRoom[level_index].euclidifier(currentRoomPointer);
-                                room_index = currentRoom[level_index].getRoom();
-                            }
-                            std::cout << "Room: " << currentRoom[level_index].getRoom() << " X: " << currentRoom[level_index].getMapX() << ", Y: " << currentRoom[level_index].getMapY() <<std::endl;
-                        }
-                        room_list[room_index].load();
-                        room_list[room_index].setIsRoomLoaded(true);
+                        Level.goWest();
                     }
                     ImGui::SameLine();
                     if (ImGui::Button("Go East"))
                     {
-                        std::cout << "E" << currentRoom[level_index].getDepth() << std::endl;
-                        if (room_list[room_index].getIsRoomLoaded())
-                        {
-                            room_index = currentRoom[level_index].getRoom();
-                            room_list[room_index].unload();
-                            room_list[room_index].setIsRoomLoaded(false);
-                            if (currentRoom[level_index].getEast() == nullptr)
-                            {
-                                if (currentRoom[level_index].getDepth() != 0)
-                                {
-                                    tempRoom = Level(room_list.size());
-                                    currentRoom.push_back(tempRoom);
-                                    currentRoom[level_index].setEast(&currentRoom.back());
-                                }
-                                else
-                                {
-                                    currentRoom[level_index].blockadeEast(true);
-                                }
-                            }
-
-                            if (!currentRoom[level_index].isBlockadeEast())
-                            {
-                                searchTarget = currentRoom[level_index].getEast();
-                                for (int i = 0; i < currentRoom.size(); ++i)
-                                {
-                                    if (currentRoom[i] == searchTarget)
-                                    {
-                                        level_index = i;
-                                    }
-                                }
-                                for (int i = 0; i < currentRoom.size(); ++i)
-                                {
-                                    currentRoomPointer[i] = &currentRoom[i];
-                                }
-                                currentRoom[level_index].euclidifier(currentRoomPointer);
-                                room_index = currentRoom[level_index].getRoom();
-                            }
-                            std::cout << "Room: " << currentRoom[level_index].getRoom() << " X: " << currentRoom[level_index].getMapX() << ", Y: " << currentRoom[level_index].getMapY() << std::endl;
-
-                        }
-                        room_list[room_index].load();
-                        room_list[room_index].setIsRoomLoaded(true);
+                        Level.goEast();
                     }
 
                     if (ImGui::Button("Go South"))
                     {
-                        std::cout << "S" << currentRoom[level_index].getDepth() << std::endl;
-                        if (room_list[room_index].getIsRoomLoaded())
-                        {
-                            room_index = currentRoom[level_index].getRoom();
-                            room_list[room_index].unload();
-                            room_list[room_index].setIsRoomLoaded(false);
-                            if (currentRoom[level_index].getSouth() == nullptr)
-                            {
-                                if (currentRoom[level_index].getDepth() != 0)
-                                {
-                                    tempRoom = Level(room_list.size());
-                                    currentRoom.push_back(tempRoom);
-                                    currentRoom[level_index].setSouth(&currentRoom.back());
-                                }
-                                else
-                                {
-                                    currentRoom[level_index].blockadeSouth(true);
-                                }
-                            }
-
-                            if (!currentRoom[level_index].isBlockadeSouth())
-                            {
-                                searchTarget = currentRoom[level_index].getSouth();
-                                for (int i = 0; i < currentRoom.size(); ++i)
-                                {
-                                    if (currentRoom[i] == searchTarget)
-                                    {
-                                        level_index = i;
-                                    }
-                                }
-                                for (int i = 0; i < currentRoom.size(); ++i)
-                                {
-                                    currentRoomPointer[i] = &currentRoom[i];
-                                }
-                                currentRoom[level_index].euclidifier(currentRoomPointer);
-                                room_index = currentRoom[level_index].getRoom();
-                            }
-                            std::cout << "Room: " << currentRoom[level_index].getRoom() << " X: " << currentRoom[level_index].getMapX() << ", Y: " << currentRoom[level_index].getMapY() << std::endl;
-                        }
-                        room_list[room_index].load();
-                        room_list[room_index].setIsRoomLoaded(true);
+                        Level.goSouth();
                     }
 
                     // Update loop
@@ -694,11 +519,12 @@ int main()
                     m_Window.setView(m_Window.getDefaultView());
                     m_Window.clear();
                     m_Window.draw(xpText);
-                    if (room_list[room_index].getIsRoomLoaded())
-                    {
+
+                    //if (Ebene.currentRoom().getIsRoomLoaded())
+                    //{
                         //Render the room with the offset to center it on screen
-                        room_list[room_index].render(m_Window);
-                    }
+                    Level.render(m_Window);
+                    //}
 
                     entityHandler::getInstance().render(m_Window);
 
@@ -739,9 +565,9 @@ int main()
 
                 //ending the program, destructing all objects
                 //destroying the created world
-                if (room_list[room_index].getIsRoomLoaded())
+                if (Level.currentRoom().getIsRoomLoaded())
                 {
-                    room_list[room_index].unload();
+                    Level.currentRoom().unload();
                 }
 
                 entityHandler::destroyInstance();

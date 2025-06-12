@@ -154,7 +154,7 @@ void Room::load() {
         };
         for (auto& e : edges)
         {
-          b2CreateSegmentShape(boundaryId, &shapeDef, &e);
+          m_segmentShapes.emplace_back(b2CreateSegmentShape(boundaryId, &shapeDef, &e));
         }
       }
     }
@@ -342,4 +342,18 @@ void writeRoomData(Room room, const char* fileName) {
   } catch (int e) {
     std::cout << "Error " << e << ": File '" << fileName << "' does not exist.\n";
   }
+}
+std::pair<int, int> Room::getTilePosition(b2Vec2 positionInMeters) {
+  float offsetXinMeter {OFFSETX / PPM};
+  float offsetYinMeter {OFFSETY / PPM};
+
+  // Calculate tile position, accounting for offset and center-of-tile placement
+  int tileX = static_cast<int>((positionInMeters.x - offsetXinMeter - TILE_SIZE/2/PPM) / (TILE_SIZE/PPM) + 0.5f);
+  int tileY = static_cast<int>((positionInMeters.y - offsetYinMeter - TILE_SIZE/2/PPM) / (TILE_SIZE/PPM) + 0.5f);
+
+  // Clamp values to valid range
+  tileX = std::max(0, std::min(tileX, ROOM_WIDTH - 1));
+  tileY = std::max(0, std::min(tileY, ROOM_HEIGHT - 1));
+
+  return {tileX, tileY};
 }

@@ -274,7 +274,7 @@ int main()
 
                 // create a chestsa
                 entityHandler::getInstance().createItemContainer(
-                        CONTAINER_TYPE::CHEST, 10, 5,
+                        CONTAINER_TYPE::IRON_CHEST, 10, 5,
                         {10, 10}
                 );
 
@@ -397,6 +397,9 @@ int main()
                             entityHandler::getInstance().createProjectile();
                             arrowSpawned = true;
                         }
+                        mousePosition = InputHandler::Instance()->getMousePosition(m_Window);
+                        b2Vec2 mousePos { static_cast<float>(mousePosition.x) / PPM, static_cast<float>(mousePosition.y) / PPM};
+                        entityHandler::getInstance().createEnemy(mousePos, enemyItems, {1});
                     }
 
                     // Up-Down Movement
@@ -490,7 +493,7 @@ int main()
                     }
 
                     // Update loop
-                    entityHandler::getInstance().updateEntities(deltaTime);
+                    entityHandler::getInstance().updateEntities(deltaTime, *currentRoom, inventoryVisible);
 
                     // update player rotation
                     b2Vec2 relativePos{

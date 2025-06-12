@@ -92,7 +92,7 @@ public:
     ///
     /// @param deltaTime
     /// updates all entities in the world
-    void updateEntities(float deltaTime);
+    void updateEntities(float deltaTime,Room& room ,bool inventoryVisible);
 
     ///
     ///removes enemies that are no longer alive

@@ -41,7 +41,7 @@ public:
 
     ~Inventory();
 
-    void drawSlots(sf::RenderWindow& window, sf::Event& event, int windowHeight, int windowWidth);
+    virtual void drawSlots(sf::RenderWindow& window, sf::Event& event, int windowHeight, int windowWidth);
 
     void drawItems(sf::RenderWindow& window, const sf::Event& event, int windowHeight, int windowWidth);
 

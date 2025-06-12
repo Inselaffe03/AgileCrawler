@@ -478,7 +478,7 @@ int main()
                     }
 
                     // Update loop
-                    entityHandler::getInstance().updateEntities(deltaTime);
+                    entityHandler::getInstance().updateEntities(deltaTime, inventoryVisible);
 
                     // update player rotation
                     b2Vec2 relativePos{

@@ -23,7 +23,7 @@ void entityHandler::destroyInstance()
     m_instance.reset();
 }
 
-void entityHandler::updateEntities(float deltaTime)
+void entityHandler::updateEntities(float deltaTime, bool inventoryVisible)
 {
     for (auto& enemy: enemies)
     {
@@ -88,7 +88,7 @@ void entityHandler::updateEntities(float deltaTime)
         InventoryManager::removeInventory(INVENTORY_TYPES::OTHER);
     } else
     {
-        if (CONTAINER_STATE::CLOSED == itemContainer[closestContainerIndex]->containerState)
+        if (CONTAINER_STATE::CLOSED == itemContainer[closestContainerIndex]->containerState && inventoryVisible)
         {
             itemContainer[closestContainerIndex]->containerState = CONTAINER_STATE::OPEN;
             itemContainer[closestContainerIndex]->updateSprite();

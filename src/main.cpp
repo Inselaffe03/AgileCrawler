@@ -262,7 +262,7 @@ int main()
 
                 // create a chestsa
                 entityHandler::getInstance().createItemContainer(
-                        CONTAINER_TYPE::CHEST, 10, 5,
+                        CONTAINER_TYPE::IRON_CHEST, 10, 5,
                         {10, 10}
                 );
 
@@ -478,7 +478,7 @@ int main()
                     }
 
                     // Update loop
-                    entityHandler::getInstance().updateEntities(deltaTime);
+                    entityHandler::getInstance().updateEntities(deltaTime, inventoryVisible);
 
                     // update player rotation
                     b2Vec2 relativePos{

@@ -211,7 +211,9 @@ int main()
                 Room room(m_WorldId);
 
                 //Reading a list of rooms from a file and saving them in a vector
-                std::vector<Room> room_list = readRoomData("../../assets/rooms/roomlist.txt", m_WorldId);
+                std::vector<Room> room_list;
+                room_list.push_back(room);
+                writeRoomData(room_list[0], "../../assets/rooms/savedRooms.txt");
 
                 //Choosing the current room
                 Level tempRoom {static_cast<int>(room_list.size()),0};

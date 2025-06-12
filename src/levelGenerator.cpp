@@ -18,10 +18,12 @@ levelGenerator::levelGenerator(b2WorldId worldId): tempRoom(static_cast<int>(roo
     this->level_index = 0;
     this->room_index = levels[0].getRoom();
 
-    this->room_list[room_index].setIsRoomCleared(true);
+    this->currentRoom = &room_list[room_index];
 
-    room_list[room_index].load();
-    room_list[room_index].setIsRoomLoaded(true);
+    currentRoom->setIsRoomCleared(true);
+    currentRoom->load();
+    currentRoom->setIsRoomLoaded(true);
+
     std::cout << "[" << levels[level_index].getMapX() << "|" << levels[level_index].getMapY() << "] " << &levels[level_index] << std::endl;
     std::cout << "---North:" << levels[level_index].getNorth() << std::endl;
     std::cout << "---South:" << levels[level_index].getSouth() << std::endl;
@@ -31,7 +33,8 @@ levelGenerator::levelGenerator(b2WorldId worldId): tempRoom(static_cast<int>(roo
 
 void levelGenerator::goNorth()
 {
-    this->loadRoom(false);
+    currentRoom->setIsRoomLoaded(false);
+    currentRoom->unload();
     if (this->levels[this->level_index].getNorth() == nullptr)
     {
         if (this->levels[this->level_index].getDepth() != 0)
@@ -64,8 +67,11 @@ void levelGenerator::goNorth()
         }
         this->levels[this->level_index].euclidifier(this->levelsPointer);
         this->room_index = this->levels[this->level_index].getRoom();
+        currentRoom = &room_list[room_index];
     }
-    this->loadRoom(true);
+    currentRoom->setIsRoomLoaded(true);
+    currentRoom->load();
+
     std::cout << "N[" << levels[level_index].getMapX() << "|" << levels[level_index].getMapY() << "] " << &levels[level_index] << std::endl;
     std::cout << "---North:" << levels[level_index].getNorth() << std::endl;
     std::cout << "---South:" << levels[level_index].getSouth() << std::endl;
@@ -74,7 +80,8 @@ void levelGenerator::goNorth()
 }
 void levelGenerator::goEast()
 {
-    this->loadRoom(false);
+    currentRoom->setIsRoomLoaded(false);
+    currentRoom->unload();
     if (this->levels[this->level_index].getEast() == nullptr)
     {
         if (this->levels[this->level_index].getDepth() != 0)
@@ -107,8 +114,11 @@ void levelGenerator::goEast()
         }
         this->levels[this->level_index].euclidifier(this->levelsPointer);
         this->room_index = this->levels[this->level_index].getRoom();
+        currentRoom = &room_list[room_index];
     }
-    this->loadRoom(true);
+    currentRoom->setIsRoomLoaded(true);
+    currentRoom->load();
+
     std::cout << "E[" << levels[level_index].getMapX() << "|" << levels[level_index].getMapY() << "] " << &levels[level_index] << std::endl;
     std::cout << "---North:" << levels[level_index].getNorth() << std::endl;
     std::cout << "---South:" << levels[level_index].getSouth() << std::endl;
@@ -117,7 +127,8 @@ void levelGenerator::goEast()
 }
 void levelGenerator::goSouth()
 {
-    this->loadRoom(false);
+    currentRoom->setIsRoomLoaded(false);
+    currentRoom->unload();
     if (this->levels[this->level_index].getSouth() == nullptr)
     {
         if (this->levels[this->level_index].getDepth() != 0)
@@ -150,8 +161,11 @@ void levelGenerator::goSouth()
         }
         this->levels[this->level_index].euclidifier(this->levelsPointer);
         this->room_index = this->levels[this->level_index].getRoom();
+        currentRoom = &room_list[room_index];
     }
-    this->loadRoom(true);
+    currentRoom->setIsRoomLoaded(true);
+    currentRoom->load();
+
     std::cout << "S[" << levels[level_index].getMapX() << "|" << levels[level_index].getMapY() << "] " << &levels[level_index] << std::endl;
     std::cout << "---North:" << levels[level_index].getNorth() << std::endl;
     std::cout << "---South:" << levels[level_index].getSouth() << std::endl;
@@ -160,7 +174,8 @@ void levelGenerator::goSouth()
 }
 void levelGenerator::goWest()
 {
-    this->loadRoom(false);
+    currentRoom->setIsRoomLoaded(false);
+    currentRoom->unload();
     if (this->levels[this->level_index].getWest() == nullptr)
     {
         if (this->levels[this->level_index].getDepth() != 0)
@@ -193,8 +208,11 @@ void levelGenerator::goWest()
         }
         this->levels[this->level_index].euclidifier(this->levelsPointer);
         this->room_index = this->levels[this->level_index].getRoom();
+        currentRoom = &room_list[room_index];
     }
-    this->loadRoom(true);
+    currentRoom->setIsRoomLoaded(true);
+    currentRoom->load();
+
     std::cout << "N[" << levels[level_index].getMapX() << "|" << levels[level_index].getMapY() << "] " << &levels[level_index] << std::endl;
     std::cout << "---North:" << levels[level_index].getNorth() << std::endl;
     std::cout << "---South:" << levels[level_index].getSouth() << std::endl;
@@ -202,28 +220,23 @@ void levelGenerator::goWest()
     std::cout << "---West:" << levels[level_index].getWest() << std::endl;
 }
 
-Room levelGenerator::currentRoom()
-{
-    return room_list[room_index];
-}
-
 void levelGenerator::loadRoom(bool load)
 {
     if (load)
     {
-        this->room_list[room_index].load();
-        this->room_list[room_index].setIsRoomLoaded(true);
+        currentRoom->load();
+        currentRoom->setIsRoomLoaded(true);
     }
     else
     {
-        this->room_list[room_index].unload();
-        this->room_list[room_index].setIsRoomLoaded(false);
+        currentRoom->unload();
+        currentRoom->setIsRoomLoaded(false);
     }
 }
 
 bool levelGenerator::isRoomLoaded()
 {
-    if (this->currentRoom().getIsRoomLoaded())
+    if (currentRoom()->getIsRoomLoaded())
     {
         return true;
     }
@@ -240,5 +253,5 @@ Level levelGenerator::currentLevel()
 
 void levelGenerator::render(sf::RenderWindow& window)
 {
-    this->currentRoom().render(window);
+    currentRoom->render(window);
 }

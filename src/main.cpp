@@ -477,11 +477,11 @@ int main()
                     if (ImGui::Button("Go North"))
                     {
                         std::cout << "N" << currentRoom[level_index].getDepth() << std::endl;
-                        if (room_list[room_index].getIsRoomLoaded())
+                        if (currentRoomRoom->getIsRoomLoaded())
                         {
                             room_index = currentRoom[level_index].getRoom();
-                            room_list[room_index].unload();
-                            room_list[room_index].setIsRoomLoaded(false);
+                            currentRoomRoom->unload();
+                            currentRoomRoom->setIsRoomLoaded(false);
                             if (currentRoom[level_index].getNorth() == nullptr)
                             {
                                 if (currentRoom[level_index].getDepth() != 0)
@@ -518,18 +518,19 @@ int main()
                             }
                             std::cout << "Room: " << currentRoom[level_index].getRoom() << " X: " << currentRoom[level_index].getMapX() << ", Y: " << currentRoom[level_index].getMapY() << std::endl;
                         }
-                        room_list[room_index].load();
-                        room_list[room_index].setIsRoomLoaded(true);
+                        currentRoomRoom = &room_list[room_index];
+                        currentRoomRoom->load();
+                        currentRoomRoom->setIsRoomLoaded(true);
                     }
 
                     if (ImGui::Button("Go West"))
                     {
                         std::cout << "W" << currentRoom[level_index].getDepth() << std::endl;
-                        if (room_list[room_index].getIsRoomLoaded())
+                        if (currentRoomRoom->getIsRoomLoaded())
                         {
                             room_index = currentRoom[level_index].getRoom();
-                            room_list[room_index].unload();
-                            room_list[room_index].setIsRoomLoaded(false);
+                            currentRoomRoom->unload();
+                            currentRoomRoom->setIsRoomLoaded(false);
                             if (currentRoom[level_index].getWest() == nullptr)
                             {
                                 if (currentRoom[level_index].getDepth() != 0)
@@ -563,18 +564,19 @@ int main()
                             }
                             std::cout << "Room: " << currentRoom[level_index].getRoom() << " X: " << currentRoom[level_index].getMapX() << ", Y: " << currentRoom[level_index].getMapY() <<std::endl;
                         }
-                        room_list[room_index].load();
-                        room_list[room_index].setIsRoomLoaded(true);
+                        currentRoomRoom = &room_list[room_index];
+                        currentRoomRoom->load();
+                        currentRoomRoom->setIsRoomLoaded(true);
                     }
                     ImGui::SameLine();
                     if (ImGui::Button("Go East"))
                     {
                         std::cout << "E" << currentRoom[level_index].getDepth() << std::endl;
-                        if (room_list[room_index].getIsRoomLoaded())
+                        if (currentRoomRoom->getIsRoomLoaded())
                         {
                             room_index = currentRoom[level_index].getRoom();
-                            room_list[room_index].unload();
-                            room_list[room_index].setIsRoomLoaded(false);
+                            currentRoomRoom->unload();
+                            currentRoomRoom->setIsRoomLoaded(false);
                             if (currentRoom[level_index].getEast() == nullptr)
                             {
                                 if (currentRoom[level_index].getDepth() != 0)
@@ -609,18 +611,19 @@ int main()
                             std::cout << "Room: " << currentRoom[level_index].getRoom() << " X: " << currentRoom[level_index].getMapX() << ", Y: " << currentRoom[level_index].getMapY() << std::endl;
 
                         }
-                        room_list[room_index].load();
-                        room_list[room_index].setIsRoomLoaded(true);
+                        currentRoomRoom = &room_list[room_index];
+                        currentRoomRoom->load();
+                        currentRoomRoom->setIsRoomLoaded(true);
                     }
 
                     if (ImGui::Button("Go South"))
                     {
                         std::cout << "S" << currentRoom[level_index].getDepth() << std::endl;
-                        if (room_list[room_index].getIsRoomLoaded())
+                        if (currentRoomRoom->getIsRoomLoaded())
                         {
                             room_index = currentRoom[level_index].getRoom();
-                            room_list[room_index].unload();
-                            room_list[room_index].setIsRoomLoaded(false);
+                            currentRoomRoom->unload();
+                            currentRoomRoom->setIsRoomLoaded(false);
                             if (currentRoom[level_index].getSouth() == nullptr)
                             {
                                 if (currentRoom[level_index].getDepth() != 0)
@@ -654,8 +657,9 @@ int main()
                             }
                             std::cout << "Room: " << currentRoom[level_index].getRoom() << " X: " << currentRoom[level_index].getMapX() << ", Y: " << currentRoom[level_index].getMapY() << std::endl;
                         }
-                        room_list[room_index].load();
-                        room_list[room_index].setIsRoomLoaded(true);
+                        currentRoomRoom = &room_list[room_index];
+                        currentRoomRoom->load();
+                        currentRoomRoom->setIsRoomLoaded(true);
                     }
 
                     // Update loop
@@ -686,16 +690,29 @@ int main()
                     collisionHandler.handleCollision(m_WorldId);
 
                     //check player distance to doors in the room for transition
-                    if (currentRoom->getIsRoomCleared() && currentRoom->getIsRoomLoaded()) {
+                    if (currentRoomRoom->getIsRoomCleared() && currentRoomRoom->getIsRoomLoaded()) {
                         float distanceToDoor {CHEST_OPEN_DISTANCE/2};
-                        for (int i {0}; i<currentRoom->door_positions.size(); i++) {
-                            if (b2Distance(player->getPosition(), currentRoom->door_positions[i]) <= distanceToDoor) {
-                                currentRoom->unload();
-                                currentRoom->setIsRoomLoaded(false);
-                                currentRoom = &room_list[rand() % room_list.size()];
-                                currentRoom->load();
-                                currentRoom->setIsRoomLoaded(true);
-                                player->setPosition(currentRoom->getPositionInMeters(16, 11));
+                        for (int i {0}; i<currentRoomRoom->door_positions.size(); i++) {
+                            std::cout << currentRoomRoom->door_positions[i].x << " " << currentRoomRoom->door_positions[i].y << std::endl;
+                            if (b2Distance(player->getPosition(), currentRoomRoom->door_positions[i]) <= distanceToDoor) {
+                                int x {static_cast<int>(currentRoomRoom->door_positions[i].x)};
+                                int y {static_cast<int>(currentRoomRoom->door_positions[i].y)};
+                                int z {x+y};
+                                switch (z) {
+                                    case (30): //North
+                                        ImGui::Button("Go North"); // simulate press
+                                    break;
+                                    case (25): //West
+                                        ImGui::Button("Go West");
+                                    break;
+                                    case (57): //East
+                                        ImGui::Button("Go East");
+                                    break;
+                                    case (51):
+                                        ImGui::Button("Go South");
+                                    break;
+                                }
+                                player->setPosition(currentRoomRoom->getPositionInMeters(16, 11));
                             }
                         }
                     }
@@ -710,10 +727,10 @@ int main()
                     m_Window.setView(m_Window.getDefaultView());
                     m_Window.clear();
 
-                    if (currentRoom->getIsRoomLoaded())
+                    if (currentRoomRoom->getIsRoomLoaded())
                     {
                         //Render the room with the offset to center it on screen
-                        currentRoom->render(m_Window);
+                        currentRoomRoom->render(m_Window);
                     }
 
                     entityHandler::getInstance().render(m_Window);
@@ -755,9 +772,9 @@ int main()
 
                 //ending the program, destructing all objects
                 //destroying the created world
-                if (currentRoom->getIsRoomLoaded())
+                if (currentRoomRoom->getIsRoomLoaded())
                 {
-                    currentRoom->unload();
+                    currentRoomRoom->unload();
                 }
 
                 entityHandler::destroyInstance();

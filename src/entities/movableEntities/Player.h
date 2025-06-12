@@ -21,6 +21,8 @@ namespace Entity
         int hpMax;
         int m_xpAmount;
         int m_damage { 10 };
+        float m_speed { 5 };
+        int m_maxSpeed { 20 };
         sf::Texture heartTexture;
         sf::Font font;
 
@@ -59,6 +61,9 @@ namespace Entity
 
         int getDamage() const { return m_damage; }
         void setDamage(int _damage) { m_damage = _damage; }
+
+        float getSpeed() const { return m_speed; }
+        void setSpeed(float _speed) { m_speed = _speed; }
     };
 }
 

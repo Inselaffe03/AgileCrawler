@@ -390,11 +390,11 @@ int main()
                     // Up-Down Movement
                     if (InputHandler::Instance()->keyDown(Settings::get().moveForwardKey))
                     {
-                        player->setLinearVelocity({ player->getLinearVelocity().x, -PLAYER_SPEED });
+                        player->setLinearVelocity({ player->getLinearVelocity().x, -entityHandler::getInstance().getPlayer()->getSpeed() });
                     }
                     else if (InputHandler::Instance()->keyDown(Settings::get().moveBackwardKey))
                     {
-                        player->setLinearVelocity({ player->getLinearVelocity().x, PLAYER_SPEED });
+                        player->setLinearVelocity({ player->getLinearVelocity().x, entityHandler::getInstance().getPlayer()->getSpeed() });
                     }
                     else
                     {
@@ -403,11 +403,11 @@ int main()
                     // Left-Right Movement
                     if (InputHandler::Instance()->keyDown(Settings::get().moveRightKey))
                     {
-                        player->setLinearVelocity({ PLAYER_SPEED, player->getLinearVelocity().y });
+                        player->setLinearVelocity({ entityHandler::getInstance().getPlayer()->getSpeed(), player->getLinearVelocity().y });
                     }
                     else if (InputHandler::Instance()->keyDown(Settings::get().moveLeftKey))
                     {
-                        player->setLinearVelocity({ -PLAYER_SPEED, player->getLinearVelocity().y });
+                        player->setLinearVelocity({ -entityHandler::getInstance().getPlayer()->getSpeed(), player->getLinearVelocity().y });
                     }
                     else
                     {

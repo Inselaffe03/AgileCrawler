@@ -94,7 +94,12 @@ void Player::increaseTraits(std::string trait)
     }
     else if (trait == "Dexterity")
     {
+        if (getSpeed() == m_maxSpeed)
+        {
+            return;
+        }
         m_traits.at(trait)++;
+        setSpeed(getSpeed() + 0.5f);
     }
     else if (trait == "Vigor")
     {

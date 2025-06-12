@@ -20,10 +20,14 @@ namespace Entity
         std::string texturePath;
         int textureTopPos, textureLeftPos, textureWidth, textureHeight;
         sf::Texture m_texture;
+        sf::Sprite m_sprite;
+
+        /// loads the stored configuration into the texture and sprite attribute
+        void loadTextureAndSprite();
     public:
         b2BodyId m_bodyId;
         bool bm_isSpawned;
-        sf::Sprite m_sprite;
+
         b2Vec2 m_startPos { };
 
         /// ctor without setting the texture

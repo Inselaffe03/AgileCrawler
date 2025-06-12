@@ -17,11 +17,7 @@ StaticEntity::StaticEntity(std::string _texturePath, int _textureTopPos, int _te
 
 
 {
-    m_texture.loadFromFile(texturePath, sf::IntRect(textureLeftPos, textureTopPos, textureWidth, textureHeight));
-    m_texture.setSmooth(true);
-    m_sprite.setTexture(m_texture);
-    m_sprite.setScale(0.75, .75);
-    m_sprite.setOrigin(m_sprite.getLocalBounds().width / 2.f, m_sprite.getLocalBounds().height / 2.f);
+    loadTextureAndSprite();
 }
 
 StaticEntity::~StaticEntity()
@@ -42,11 +38,7 @@ void StaticEntity::setTexture(std::string _texturePath, const int _textureTopPos
     textureWidth = _textureWidth;
     textureHeight = _textureHeight;
 
-    m_texture.loadFromFile(texturePath, sf::IntRect(textureLeftPos, textureTopPos, textureWidth, textureHeight));
-    m_texture.setSmooth(true);
-    m_sprite.setTexture(m_texture);
-    m_sprite.setScale(.5, .5);
-    m_sprite.setOrigin(m_sprite.getLocalBounds().width / 2.f, m_sprite.getLocalBounds().height / 2.f);
+    loadTextureAndSprite();
 }
 
 void StaticEntity::Spawn(b2WorldId worldId, b2Vec2 position, float scale)
@@ -92,4 +84,13 @@ void StaticEntity::render(sf::RenderWindow& window)
     m_sprite.setTexture(m_texture);
     m_sprite.setPosition(getPosition().x * PPM, getPosition().y * PPM);
     window.draw(m_sprite);
+}
+
+void StaticEntity::loadTextureAndSprite()
+{
+    m_texture.loadFromFile(texturePath, sf::IntRect(textureLeftPos, textureTopPos, textureWidth, textureHeight));
+    m_texture.setSmooth(true);
+    m_sprite.setTexture(m_texture);
+    m_sprite.setScale(.5, .5);
+    m_sprite.setOrigin(m_sprite.getLocalBounds().width / 2.f, m_sprite.getLocalBounds().height / 2.f);
 }

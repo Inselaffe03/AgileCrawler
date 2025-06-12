@@ -83,7 +83,7 @@ void Player::addExp(int _exp)
     m_xpAmount += _exp;
 }
 
-void Player::increaseTraits(std::string trait)
+void Player::increaseTraits(std::string trait, int requiredExp)
 {
     if (m_level * 10 > m_xpAmount)
        return;
@@ -109,8 +109,12 @@ void Player::increaseTraits(std::string trait)
     }
     else if (trait == "Charisma")
     {
+        if (m_traits.at(trait) == 25)
+        {
+            return;
+        }
         m_traits.at(trait)++;
     }
     m_level++;
-    m_xpAmount -= (m_level * 10)-10; // Subtract the required experience for the next level
+    m_xpAmount -= requiredExp; // Subtract the required experience for the next level
 }

@@ -19,6 +19,7 @@ void Entity::itemNPC::drawMainContent()
 {
     int playerGold { entityHandler::getInstance().getPlayer()->getInventory().getGold() };
     int id { 1 };
+    float discountFactor = 1.0f - 0.02f * entityHandler::getInstance().getPlayer()->getTraits().at("Charisma");
     // Player stats info
     ImGui::TextColored(ImVec4(0.8f, 0.8f, 0.8f, 1.0f), "Gold: %d", playerGold);
     ImGui::Separator();
@@ -40,12 +41,13 @@ void Entity::itemNPC::drawMainContent()
             ImGui::EndTooltip();
         }
 
+        int itemPrice { static_cast<int>(stoi(item[2]) * discountFactor) };
         ImGui::SameLine(column_width * 1.125f);
-        ImGui::TextColored(ImVec4(1.0f, 0.7f, 0.0f, 1.0f), "Price: %s", item[2].c_str());
+        ImGui::TextColored(ImVec4(1.0f, 0.7f, 0.0f, 1.0f), "Price: %d", itemPrice);
 
         ImGui::SameLine(content_width - 80);
         ImGui::PushID(id++);
-        int itemPrice { 10 };
+
         bool canAfford = playerGold >= itemPrice;
 
         if (!canAfford)

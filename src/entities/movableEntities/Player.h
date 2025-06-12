@@ -22,7 +22,7 @@ namespace Entity
         int m_xpAmount;
         int m_damage { 10 };
         float m_speed { 5 };
-        int m_maxSpeed { 20 };
+        float m_maxSpeed { 20.0f };
         sf::Texture heartTexture;
         sf::Font font;
 
@@ -55,7 +55,7 @@ namespace Entity
         auto getTraits() const { return m_traits; }
         int getLevel() const { return m_level; }
 
-        void increaseTraits(std::string trait);
+        void increaseTraits(std::string trait, int requiredExp);
 
         PlayerInventory& getInventory() { return inventory; }
 

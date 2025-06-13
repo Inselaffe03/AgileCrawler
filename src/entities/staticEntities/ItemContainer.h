@@ -17,6 +17,8 @@ namespace Entity
     public:
         CONTAINER_STATE containerState {CONTAINER_STATE::CLOSED};
 
+        bool wasOpenedByPlayer = false;
+
         ItemContainer(int _inventorySize, int _inventoryRowLength, CONTAINER_TYPE _containerType);
         ///
         /// \return type of the container

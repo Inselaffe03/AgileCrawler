@@ -38,6 +38,7 @@ private:
     std::map<std::string, sf::Sound> m_sounds;
 
     sf::Music m_music;
+    std::string m_currentMusicPath;
 
     float m_masterVolume = 100.f;
     float m_musicVolume = 50.f;

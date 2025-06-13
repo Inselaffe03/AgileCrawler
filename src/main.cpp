@@ -89,6 +89,7 @@ int main()
 
             case AppState::Settings:
             {
+                AudioManager::getInstance().stopMusic();
                 AudioManager::getInstance().playMusic("../../assets/sounds/music/settings_menu_music.ogg", true);
                 SettingsMenu m_SettingsMenu(m_Window);
                 const int m_Choice = m_SettingsMenu.run();

@@ -19,14 +19,14 @@ void AudioManager::init()
     loadSound("enemy_hit",    "../../assets/sounds/effects/enemy_hit.ogg");
     loadSound("enemy_death",  "../../assets/sounds/effects/enemy_death.ogg");
     loadSound("level_up", "../../assets/sounds/effects/level_up.ogg");
-    loadSound("npc_greeting", "../../assets/sounds/effects/npc_greeting.ogg");
-    loadSound("npc_trade", "../../assets/sounds/effects/npc_trade.ogg");
+    loadSound("item_npc_greeting", "../../assets/sounds/effects/item_npc_greeting.ogg");
+    loadSound("item_npc_trade", "../../assets/sounds/effects/item_npc_trade.ogg");
+    loadSound("experience_npc_trade", "../../assets/sounds/effects/experience_npc_trade.ogg");
+    loadSound("experience_npc_greeting", "../../assets/sounds/effects/experience_npc_greeting.ogg");
     loadSound("chest_open", "../../assets/sounds/effects/chest_open.ogg");
     loadSound("chest_close", "../../assets/sounds/effects/chest_close.ogg");
     loadSound("weapon_swing", "../../assets/sounds/effects/weapon_swing.ogg");
     loadSound("projectile_fire", "../../assets/sounds/effects/projectile_fire.ogg");
-    loadSound("menu", "../../assets/sounds/msuic/startmenu_music.ogg");
-    loadSound("game", "../../assets/sounds/music/background_music.ogg");
 }
 
 bool AudioManager::loadSound(const std::string& key, const std::string& filepath)
@@ -79,18 +79,27 @@ void AudioManager::playSound(const std::string& soundKey, float customVolume)
     }
 }
 
-void AudioManager::playMusic(const std::string& musicKey, bool loop)
+void AudioManager::playMusic(const std::string& musicPath, bool loop)
 {
-    // Für Einfachheit: wir verwenden hier nur einen Musik-Stream, der aktuell geöffnete
-    if (!m_music.openFromFile(musicKey))
+    if (m_currentMusicPath == musicPath && m_music.getStatus() == sf::SoundSource::Playing)
     {
-        std::cerr << "Failed to load music: " << musicKey << std::endl;
+        // Musik läuft bereits – ignoriere
         return;
     }
+
+    if (!m_music.openFromFile(musicPath))
+    {
+        std::cerr << "Failed to load music: " << musicPath << std::endl;
+        return;
+    }
+
     m_music.setLoop(loop);
-    m_music.setVolume(m_musicVolume);
+    m_music.setVolume((m_musicVolume / 100.f) * m_masterVolume);
     m_music.play();
+
+    m_currentMusicPath = musicPath;
 }
+
 
 void AudioManager::stopMusic()
 {

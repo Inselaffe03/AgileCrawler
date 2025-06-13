@@ -13,53 +13,40 @@ Level::Level(int maxRoomNumber)
 {
     this->maxRoomNumber = maxRoomNumber;
     this->roomNumber = std::rand() % maxRoomNumber;
-    this->depth = 10;
     this->X = 0;
     this->Y = 0;
     this->blockNorth = false;
     this->blockSouth = false;
     this->blockEast = false;
     this->blockWest = false;
-    this->north = nullptr;
-    this->south = nullptr;
-    this->east = nullptr;
-    this->west = nullptr;
+    this->north = -1;
+    this->south = -1;
+    this->east = -1;
+    this->west = -1;
 }
 
 Level::Level(int maxRoomNumber, int roomNumber)
 {
     this->maxRoomNumber = maxRoomNumber;
     this->roomNumber = roomNumber;
-    this->depth = 10;
     this->X = 0;
     this->Y = 0;
     this->blockNorth = false;
     this->blockSouth = false;
     this->blockEast = false;
     this->blockWest = false;
-    this->north = nullptr;
-    this->south = nullptr;
-    this->east = nullptr;
-    this->west = nullptr;
+    this->north = -1;
+    this->south = -1;
+    this->east = -1;
+    this->west = -1;
 }
-
-int Level::getDepth()
-{
-    return this->depth;
-}
-
-void Level::setDepth(int depth)
-{
-    this->depth = depth;
-}
-
 
 int Level::getRoom()
 {
     return this->roomNumber;
 }
 
-Level::Level(int maxRoomNumber, Level* parent, int direction)
+/**Level::Level(int maxRoomNumber, Level* parent, int direction)
 {
     this->maxRoomNumber = maxRoomNumber;
     this->roomNumber = std::rand() % maxRoomNumber;
@@ -119,65 +106,45 @@ Level::Level(int maxRoomNumber, Level* parent, int direction)
             this->Y = parent->Y;
         }
     }
-}
+}**/
 
-void Level::setNorth(Level *northernRoom)
+void Level::setNorth(int northernRoom)
 {
-    //this->setDepth(this->getDepth() - 1);
     this->north = northernRoom;
-    northernRoom->south = this;
-    northernRoom->X = this->X;
-    northernRoom->Y = this->Y + 1;
-    northernRoom->setDepth(this->getDepth());
 }
 
-void Level::setEast(Level *easternRoom)
+void Level::setEast(int easternRoom)
 {
-    //this->setDepth(this->getDepth() - 1);
     this->east = easternRoom;
-    easternRoom->west = this;
-    easternRoom->X = this->X + 1;
-    easternRoom->Y = this->Y;
-    easternRoom->setDepth(this->getDepth());
 }
 
 
-void Level::setSouth(Level *southernRoom)
+void Level::setSouth(int southernRoom)
 {
-    //this->setDepth(this->getDepth() - 1);
     this->south = southernRoom;
-    southernRoom->north= this;
-    southernRoom->X = this->X;
-    southernRoom->Y = this->Y - 1;
-    southernRoom->setDepth(this->getDepth());
 }
 
-void Level::setWest(Level *westernRoom)
+void Level::setWest(int westernRoom)
 {
-    //this->setDepth(this->getDepth() - 1);
     this->west = westernRoom;
-    westernRoom->east = this;
-    westernRoom->X = this->X - 1;
-    westernRoom->Y = this->Y;
-    westernRoom->setDepth(this->getDepth());
 }
 
-Level* Level::getNorth()
+int Level::getNorth()
 {
     return this->north;
 }
 
-Level* Level::getEast()
+int Level::getEast()
 {
     return this->east;
 }
 
-Level* Level::getSouth()
+int Level::getSouth()
 {
     return this->south;
 }
 
-Level* Level::getWest()
+int Level::getWest()
 {
     return this->west;
 }
@@ -190,6 +157,16 @@ int Level::getMapX()
 int Level::getMapY()
 {
     return this->Y;
+}
+
+void Level::setMapX(int mapX)
+{
+    this->X = mapX;
+}
+
+void Level::setMapY(int mapY)
+{
+    this->Y = mapY;
 }
 
 void Level::blockadeEast(bool block)
@@ -233,7 +210,7 @@ bool Level::isBlockadeWest()
     return this->blockWest;
 }
 
-void Level::euclidifier(std::vector<Level*> ptr)
+/**void Level::euclidifier(std::vector<Level*> ptr)
 {
     for (auto & i : ptr)
     {
@@ -292,7 +269,7 @@ void Level::euclidifier(std::vector<Level*> ptr)
             }
         }
     }
-}
+}**/
 
 bool Level::operator==(Level* other) const
 {

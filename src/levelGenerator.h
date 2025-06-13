@@ -21,6 +21,7 @@ class levelGenerator {
     std::vector<Room> room_list;
 public:
     levelGenerator(b2WorldId worldId);
+    void euclidifier(int newRoom);
 
     Room* currentRoom;
     void loadRoom(bool);

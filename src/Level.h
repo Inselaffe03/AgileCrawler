@@ -8,8 +8,6 @@
 #include <box2d/id.h>
 
 class Level {
-public:
-    int depth;
     int roomNumber;
     int maxRoomNumber;
     int X;
@@ -20,30 +18,33 @@ public:
     bool blockNorth;
     bool blockSouth;
 
-    Level *west;
-    Level *east;
-    Level *north;
-    Level *south;
+    int north;
+    int south;
+    int west;
+    int east;
+public:
     Level(int maxRoomNumber, int roomNumber);
     Level(int maxRoomNumber);
-    Level(int maxRoomNumber, Level* parent, int direction);
+    //Level(int maxRoomNumber, Level* parent, int direction);
 
     int getDepth();
     void setDepth(int depth);
     int getRoom();
 
-    void setNorth(Level* northernRoom);
-    void setEast(Level* easternRoom);
-    void setSouth(Level* southernRoom);
-    void setWest(Level* westernRoom);
+    void setNorth(int northernRoom);
+    void setEast(int easternRoom);
+    void setSouth(int southernRoom);
+    void setWest(int westernRoom);
 
-    Level* getNorth();
-    Level* getEast();
-    Level* getSouth();
-    Level* getWest();
+    int getNorth();
+    int getEast();
+    int getSouth();
+    int getWest();
 
     int getMapX();
     int getMapY();
+    void setMapX(int mapX);
+    void setMapY(int mapY);
 
     void blockadeNorth(bool block);
     bool isBlockadeNorth();
@@ -54,7 +55,7 @@ public:
     void blockadeWest(bool block);
     bool isBlockadeWest();
 
-    void euclidifier(std::vector<Level*> ptr);
+    //void euclidifier(std::vector<Level*> ptr);
 
     bool operator==(Level* other) const;
 };

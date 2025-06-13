@@ -547,15 +547,15 @@ int main()
                                             std::cout << "North transition triggered." << std::endl;
                                         Level.goNorth(); // simulate press
                                         break;
-                                        case (67): //West
+                                        case (16): //West
                                             std::cout << "West transition triggered." << std::endl;
                                         Level.goWest();
                                         break;
-                                        case (55): //East
-                                            std::cout << "Eeast transition triggered." << std::endl;
+                                        case (67): //East
+                                            std::cout << "East transition triggered." << std::endl;
                                         Level.goEast();
                                         break;
-                                        case (16):
+                                        case (55):
                                             std::cout << "South transition triggered." << std::endl;
                                         Level.goSouth();
                                         break;

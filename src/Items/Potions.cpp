@@ -9,6 +9,7 @@ Potions::Potions(const Items _id, std::string name, const int maxStackSize, cons
                                              textureWidth, textureHeight, price),
                                         duration(_duration) //Duration can be 0
 {
+    type = POTION;
 }
 
 std::string Potions::getAdditionalDisplayInfo()

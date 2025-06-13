@@ -18,7 +18,7 @@ Entity::itemNPC::itemNPC(const std::string& name)
 
 void Entity::itemNPC::drawMainContent()
 {
-    AudioManager::getInstance().playSound("../../assets/sounds/effects/item_npc_greeting.ogg", false);
+    AudioManager::getInstance().playSound("item_npc_greeting");
 
     int playerGold { entityHandler::getInstance().getPlayer()->getInventory().getGold() };
     int id { 1 };

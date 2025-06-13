@@ -18,7 +18,6 @@ void AudioManager::init()
     loadSound("player_death", "../../assets/sounds/effects/player_death.ogg");
     loadSound("enemy_hit",    "../../assets/sounds/effects/enemy_hit.ogg");
     loadSound("enemy_death",  "../../assets/sounds/effects/enemy_death.ogg");
-    loadSound("level_up", "../../assets/sounds/effects/level_up.ogg");
     loadSound("item_npc_greeting", "../../assets/sounds/effects/item_npc_greeting.ogg");
     loadSound("item_npc_trade", "../../assets/sounds/effects/item_npc_trade.ogg");
     loadSound("experience_npc_trade", "../../assets/sounds/effects/experience_npc_trade.ogg");
@@ -45,6 +44,7 @@ bool AudioManager::loadSound(const std::string& key, const std::string& filepath
     sf::Sound sound;
     sound.setBuffer(m_soundBuffers[key]);
     sound.setVolume(m_effectsVolume);
+    sound.setLoop(false);
 
     m_sounds[key] = sound;
 

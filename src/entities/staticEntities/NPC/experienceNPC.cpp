@@ -16,7 +16,7 @@ namespace Entity
 
     void experienceNPC::drawMainContent()
     {
-        AudioManager::getInstance().playSound("../../assets/sounds/effects/experience_npc_greeting.ogg", false);
+        AudioManager::getInstance().playSound("experience_npc_greeting");
 
         auto player = entityHandler::getInstance().getPlayer();
         auto playerTraits = player->getTraits();

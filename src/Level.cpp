@@ -9,8 +9,10 @@
 #include <vector>
 #include <bits/ostream.tcc>
 #include "Room.h"
+
 Level::Level(int maxRoomNumber)
 {
+    this->roomSet = 1;
     this->maxRoomNumber = maxRoomNumber;
     this->roomNumber = std::rand() % maxRoomNumber;
     this->X = 0;
@@ -27,6 +29,7 @@ Level::Level(int maxRoomNumber)
 
 Level::Level(int maxRoomNumber, int roomNumber)
 {
+    this->roomSet = 1;
     this->maxRoomNumber = maxRoomNumber;
     this->roomNumber = roomNumber;
     this->X = 0;
@@ -41,72 +44,22 @@ Level::Level(int maxRoomNumber, int roomNumber)
     this->west = -1;
 }
 
+int Level::getRoomSet()
+{
+    return this->roomSet;
+}
+
+void Level::setRoomSet(int roomSet)
+{
+    this->roomSet = roomSet;
+}
+
+
 int Level::getRoom()
 {
     return this->roomNumber;
 }
 
-/**Level::Level(int maxRoomNumber, Level* parent, int direction)
-{
-    this->maxRoomNumber = maxRoomNumber;
-    this->roomNumber = std::rand() % maxRoomNumber;
-    this->depth = 10;
-    this->blockNorth = false;
-    this->blockSouth = false;
-    this->blockEast = false;
-    this->blockWest = false;
-    switch (direction%3)
-    {
-        //Player is going northwards in the parent room
-        case 0:
-        {
-            parent->north = this;
-            this->south = parent;
-            this->east = nullptr;
-            this->west = nullptr;
-            this->north = nullptr;
-
-            //this->X = parent->X;
-            //this->Y = parent->Y+1;
-        }
-            //Player is going eastwards in the parent room
-            case 1:
-        {
-            parent->east = this;
-            this->west = parent;
-            this->south = nullptr;
-            this->north = nullptr;
-            this->east = nullptr;
-
-            this->X = parent->X+1;
-            this->Y = parent->Y;
-        }
-            //Player is going southwards in the parent room
-            case 2:
-        {
-            parent->south = this;
-            this->north = parent;
-            this->east = nullptr;
-            this->west = nullptr;
-            this->south = nullptr;
-
-            this->X = parent->X;
-            this->Y = parent->Y-1;
-        }
-            //Player is going westwards in the parent room
-            case 3:
-        {
-            parent->west = this;
-            this->east = parent;
-            this->south = nullptr;
-            this->north = nullptr;
-            this->west = nullptr;
-
-            this->X = parent->X-1;
-            this->Y = parent->Y;
-        }
-    }
-}**/
 
 void Level::setNorth(int northernRoom)
 {
@@ -209,67 +162,6 @@ bool Level::isBlockadeWest()
 {
     return this->blockWest;
 }
-
-/**void Level::euclidifier(std::vector<Level*> ptr)
-{
-    for (auto & i : ptr)
-    {
-        if (i->getMapX() == this->getMapX())
-        {
-            if ( i->getMapY()-this->getMapY() == 1 and this->getNorth() == nullptr)
-            {
-                i->south = this;
-                this->north = i;
-
-                if (this->blockNorth or i->blockNorth)
-                {
-                    //this->blockadeNorth(true);
-                    //i->blockadeNorth(true);
-                }
-            }
-
-
-            if (i->getMapY()-this->getMapY() == -1 and this->getSouth() == nullptr)
-            {
-                i->north = this;
-                this->south = i;
-
-                if (this->blockSouth or i->blockSouth)
-                {
-                    //this->blockadeSouth(true);
-                    //i->blockadeSouth(true);
-                }
-            }
-        }
-
-        if (i->getMapY() == this->getMapY())
-        {
-            if (i->getMapX()-this->getMapX() == 1 and this->getEast() == nullptr)
-            {
-                i->west = this;
-                this->east = i;
-
-                if (this->blockEast or i->blockEast)
-                {
-                    //this->blockadeEast(true);
-                    //i->blockadeEast(true);
-                }
-            }
-
-            if (i->getMapX()-this->getMapX() == -1 and this->getWest() == nullptr)
-            {
-                i->east = this;
-                this->west = i;
-
-                if (this->blockWest or i->blockWest)
-                {
-                    //this->blockadeWest(true);
-                    //i->blockadeWest(true);
-                }
-            }
-        }
-    }
-}**/
 
 bool Level::operator==(Level* other) const
 {

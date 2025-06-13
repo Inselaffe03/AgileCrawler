@@ -210,7 +210,7 @@ int main()
                 collisionHandler collisionHandler;
 
                 //Initialising the Level
-                levelGenerator Level {m_WorldId};
+                levelGenerator Level {m_WorldId,10};
 
                 // Boolean value for handling multiple things after a room change
                 bool roomWasChanged {false};

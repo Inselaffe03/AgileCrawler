@@ -10,6 +10,7 @@
 class Level {
     int roomNumber;
     int maxRoomNumber;
+    int roomSet;
     int X;
     int Y;
 
@@ -22,6 +23,7 @@ class Level {
     int south;
     int west;
     int east;
+
 public:
     Level(int maxRoomNumber, int roomNumber);
     Level(int maxRoomNumber);
@@ -29,6 +31,8 @@ public:
 
     int getDepth();
     void setDepth(int depth);
+    int getRoomSet();
+    void setRoomSet(int roomSet);
     int getRoom();
 
     void setNorth(int northernRoom);

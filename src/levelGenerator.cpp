@@ -8,11 +8,12 @@
 #include <ostream>
 #include <string>
 
-levelGenerator::levelGenerator(b2WorldId worldId): tempRoom(static_cast<int>(room_list.size()), 0), searchTarget(nullptr)
+levelGenerator::levelGenerator(b2WorldId worldId, int size): tempRoom(static_cast<int>(room_list.size()), 0), searchTarget(nullptr)
 {
     this->m_WorldId = worldId;
-    this->room_list = readRoomData("../../assets/rooms/roomlist.txt", worldId);
+    this->room_list = readRoomData("../../assets/rooms/startroom.txt", worldId);
     this->tempRoom = Level(static_cast<int>(room_list.size()), 0);
+    this->tempRoom.setRoomSet(0);
     this->levels.push_back(tempRoom);
     this->levelsPointer.push_back(&levels[0]);
     this->level_index = 0;
@@ -91,9 +92,9 @@ void levelGenerator::goNorth()
 
     this->level_index = this->levels[level_index].getNorth();
     //chooses the correct Room
+    loadRoomSet();
     this->room_index = this->levels[this->level_index].getRoom();
     currentRoom = &room_list[room_index];
-
     currentRoom->setIsRoomLoaded(true);
     currentRoom->load();
 
@@ -124,12 +125,10 @@ void levelGenerator::goSouth()
     }
 
     this->level_index = this->levels[level_index].getSouth();
-    //Connects Rooms that should be connected
-    //this->levels[this->level_index].euclidifier(this->levelsPointer);
     //chooses the correct Room
+    loadRoomSet();
     this->room_index = this->levels[this->level_index].getRoom();
     currentRoom = &room_list[room_index];
-
     currentRoom->setIsRoomLoaded(true);
     currentRoom->load();
 
@@ -160,12 +159,10 @@ void levelGenerator::goEast()
     }
 
     this->level_index = this->levels[level_index].getEast();
-    //Connects Rooms that should be connected
-    //this->levels[this->level_index].euclidifier(this->levelsPointer);
     //chooses the correct Room
+    loadRoomSet();
     this->room_index = this->levels[this->level_index].getRoom();
     currentRoom = &room_list[room_index];
-
     currentRoom->setIsRoomLoaded(true);
     currentRoom->load();
 
@@ -195,12 +192,10 @@ void levelGenerator::goWest()
     }
 
     this->level_index = this->levels[level_index].getWest();
-    //Connects Rooms that should be connected
-    //this->levels[this->level_index].euclidifier(this->levelsPointer);
     //chooses the correct Room
+    loadRoomSet();
     this->room_index = this->levels[this->level_index].getRoom();
     currentRoom = &room_list[room_index];
-
     currentRoom->setIsRoomLoaded(true);
     currentRoom->load();
 
@@ -236,6 +231,23 @@ bool levelGenerator::isRoomLoaded()
         return false;
     }
 }
+
+void levelGenerator::loadRoomSet()
+{
+    switch (this->levels[this->level_index].getRoomSet())
+    {
+        case 0:
+            this->room_list = readRoomData("../../assets/rooms/startroom.txt", m_WorldId);
+            break;
+        case 1:
+            this->room_list = readRoomData("../../assets/rooms/roomlist.txt", m_WorldId);
+            break;
+        case 2:
+            this->room_list = readRoomData("../../assets/rooms/endroom.txt", m_WorldId);
+            break;
+    }
+}
+
 
 Level levelGenerator::currentLevel()
 {

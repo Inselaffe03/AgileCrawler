@@ -561,7 +561,7 @@ int main()
                                         break;
                                     }
 
-                                    //updating player position
+                                    //updating player
                                     player->setPosition(Level.currentRoom->player_spawn);
 
                                     //set to true to handle spawns later on

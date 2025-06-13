@@ -24,6 +24,7 @@ class levelGenerator {
 public:
     explicit levelGenerator(b2WorldId worldId, int size);
     void euclidifier(int newRoom);
+    void weightDistributor(int newRoom, int oldRoom);
 
     Room* currentRoom;
     void loadRoom(bool);

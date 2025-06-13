@@ -12,6 +12,7 @@
 
 Level::Level(int maxRoomNumber)
 {
+    this->depth = 1;
     this->roomSet = 1;
     this->maxRoomNumber = maxRoomNumber;
     this->roomNumber = std::rand() % maxRoomNumber;
@@ -29,6 +30,7 @@ Level::Level(int maxRoomNumber)
 
 Level::Level(int maxRoomNumber, int roomNumber)
 {
+    this->depth = 1;
     this->roomSet = 1;
     this->maxRoomNumber = maxRoomNumber;
     this->roomNumber = roomNumber;
@@ -43,6 +45,18 @@ Level::Level(int maxRoomNumber, int roomNumber)
     this->east = -1;
     this->west = -1;
 }
+
+int Level::getDepth()
+{
+    return this->depth;
+}
+
+void Level::setDepth(int depth)
+{
+    this->depth = depth;
+}
+
+
 
 int Level::getRoomSet()
 {

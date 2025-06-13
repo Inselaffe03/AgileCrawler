@@ -8,6 +8,7 @@
 #include <box2d/id.h>
 
 class Level {
+    int depth;
     int roomNumber;
     int maxRoomNumber;
     int roomSet;

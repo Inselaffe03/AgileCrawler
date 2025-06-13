@@ -10,10 +10,12 @@
 
 levelGenerator::levelGenerator(b2WorldId worldId, int size): tempRoom(static_cast<int>(room_list.size()), 0), searchTarget(nullptr)
 {
+    this->size = size;
     this->m_WorldId = worldId;
     this->room_list = readRoomData("../../assets/rooms/startroom.txt", worldId);
     this->tempRoom = Level(static_cast<int>(room_list.size()), 0);
     this->tempRoom.setRoomSet(0);
+    this->tempRoom.setDepth(this->size);
     this->levels.push_back(tempRoom);
     this->levelsPointer.push_back(&levels[0]);
     this->level_index = 0;
@@ -26,10 +28,10 @@ levelGenerator::levelGenerator(b2WorldId worldId, int size): tempRoom(static_cas
     currentRoom->setIsRoomLoaded(true);
 
     std::cout << "[" << levels[level_index].getMapX() << "|" << levels[level_index].getMapY() << "] " << &levels[level_index] << std::endl;
-    std::cout << "---North:" << levels[level_index].getNorth() << std::endl;
-    std::cout << "---South:" << levels[level_index].getSouth() << std::endl;
-    std::cout << "---East:" << levels[level_index].getEast() << std::endl;
-    std::cout << "---West:" << levels[level_index].getWest() << std::endl;
+    std::cout << "---North:" << levels[level_index].isBlockadeNorth() << ":" << levels[level_index].getNorth() << std::endl;
+    std::cout << "---South:" << levels[level_index].isBlockadeSouth() << ":" << levels[level_index].getSouth() << std::endl;
+    std::cout << "---East:" << levels[level_index].isBlockadeEast() << ":" << levels[level_index].getEast() << std::endl;
+    std::cout << "---West:" << levels[level_index].isBlockadeWest() << ":" << levels[level_index].getWest() << std::endl;
 }
 
 void levelGenerator::euclidifier(int newRoom)
@@ -44,11 +46,23 @@ void levelGenerator::euclidifier(int newRoom)
                 {
                     levels[newRoom].setNorth(x);
                     levels[x].setSouth(newRoom);
+
+                    if (levels[newRoom].isBlockadeNorth() || levels[x].isBlockadeSouth())
+                    {
+                        levels[newRoom].blockadeNorth(true);
+                        levels[x].blockadeSouth(true);
+                    }
                 }
                 if (levels[x].getMapY() - levels[newRoom].getMapY() == -1)
                 {
                     levels[newRoom].setSouth(x);
                     levels[x].setNorth(newRoom);
+
+                    if (levels[newRoom].isBlockadeSouth() || levels[x].isBlockadeNorth())
+                    {
+                        levels[newRoom].blockadeSouth(true);
+                        levels[x].blockadeNorth(true);
+                    }
                 }
             }
             if (levels[x].getMapY() == levels[newRoom].getMapY())
@@ -57,11 +71,23 @@ void levelGenerator::euclidifier(int newRoom)
                 {
                     levels[newRoom].setEast(x);
                     levels[x].setWest(newRoom);
+
+                    if (levels[newRoom].isBlockadeEast() || levels[x].isBlockadeWest())
+                    {
+                        levels[newRoom].blockadeEast(true);
+                        levels[x].blockadeWest(true);
+                    }
                 }
                 if (levels[x].getMapX() - levels[newRoom].getMapX() == -1)
                 {
                     levels[newRoom].setWest(x);
                     levels[x].setEast(newRoom);
+
+                    if (levels[newRoom].isBlockadeWest() || levels[x].isBlockadeEast())
+                    {
+                        levels[newRoom].blockadeWest(true);
+                        levels[x].blockadeEast(true);
+                    }
                 }
             }
 
@@ -69,141 +95,280 @@ void levelGenerator::euclidifier(int newRoom)
     }
 }
 
+void levelGenerator::weightDistributor(int newRoom, int oldRoom)
+{
+    levels[oldRoom].setDepth(levels[oldRoom].getDepth() - 1);
+    int freePassages = 0;
+    if (levels[oldRoom].getNorth() == -1 || levels[oldRoom].isBlockadeNorth() == true)
+    {
+        freePassages += 1;
+    }
+    if (levels[oldRoom].getSouth() == -1 || levels[oldRoom].isBlockadeSouth() == true)
+    {
+        freePassages += 1;
+    }
+    if (levels[oldRoom].getEast() == -1 || levels[oldRoom].isBlockadeEast() == true)
+    {
+        freePassages += 1;
+    }
+    if (levels[oldRoom].getWest() == -1 || levels[oldRoom].isBlockadeWest() == true)
+    {
+        freePassages += 1;
+    }
+
+
+
+    if (freePassages == 1)
+    {
+        levels[newRoom].setDepth(levels[oldRoom].getDepth());
+        levels[oldRoom].setDepth(0);
+    }
+    else if (freePassages >= 2 && levels[oldRoom].getDepth() == 0)
+    {
+        levels[newRoom].setDepth(std::rand() % 1);
+        levels[oldRoom].setDepth(levels[oldRoom].getDepth() - levels[newRoom].getDepth());
+
+    }
+    else if (freePassages >= 2)
+    {
+        levels[newRoom].setDepth(std::rand() % levels[oldRoom].getDepth());
+        levels[oldRoom].setDepth(levels[oldRoom].getDepth() - levels[newRoom].getDepth());
+    }
+    else{
+        std::cout << "Illegal number of free passages: " << freePassages << std::endl;
+    }
+
+    if (levels[oldRoom].getDepth() == 0)
+    {
+        if (levels[oldRoom].getNorth() == -1)
+        {
+            levels[oldRoom].blockadeNorth(true);
+        }
+        if (levels[oldRoom].getSouth() == -1)
+        {
+            levels[oldRoom].blockadeSouth(true);
+        }
+        if (levels[oldRoom].getEast() == -1)
+        {
+            levels[oldRoom].blockadeEast(true);
+        }
+        if (levels[oldRoom].getWest() == -1)
+        {
+            levels[oldRoom].blockadeWest(true);
+        }
+    }
+    if (levels[newRoom].getDepth() == 0)
+    {
+        if (levels[newRoom].getNorth() == -1)
+        {
+            levels[newRoom].blockadeNorth(true);
+        }
+        if (levels[newRoom].getSouth() == -1)
+        {
+            levels[newRoom].blockadeSouth(true);
+        }
+        if (levels[newRoom].getEast() == -1)
+        {
+            levels[newRoom].blockadeEast(true);
+        }
+        if (levels[newRoom].getWest() == -1)
+        {
+            levels[newRoom].blockadeWest(true);
+        }
+    }
+}
+
 
 void levelGenerator::goNorth()
 {
-    std::cout << &levels[0] << std::endl;
-    currentRoom->setIsRoomLoaded(false);
-    currentRoom->unload();
-    if (this->levels[this->level_index].getNorth() ==  -1)
+    if (levels[level_index].isBlockadeNorth() == false)
     {
-        //creates a new Room
-        this->tempRoom = Level(room_list.size());
-        this->levels.push_back(this->tempRoom);
-        //connect the old Rooms northern Door to the new Room and the new Rooms southern Door to the old one
-        this->levels[level_index].setNorth(this->levels.size()-1);
-        this->levels[this->levels.size()-1].setSouth(this->level_index);
-        //set the correct Coordinates for the new Room
-        this->levels[this->levels.size()-1].setMapX(this->levels[level_index].getMapX());
-        this->levels[this->levels.size()-1].setMapY(this->levels[level_index].getMapY()+1);
-        
-        std::cout << "PreE" << std::endl; euclidifier(this->levels.size()-1); std::cout << "PostE" << std::endl;
+        currentRoom->setIsRoomLoaded(false);
+        currentRoom->unload();
+        if (this->levels[this->level_index].getNorth() ==  -1)
+        {
+            this->size -= 1;
+            //creates a new Room
+
+            if (this->size == 0)
+            {
+                this->tempRoom = Level(room_list.size(),0);
+                tempRoom.setRoomSet(2);
+            }
+            else
+            {
+                this->tempRoom = Level(room_list.size());
+            }
+
+            this->levels.push_back(this->tempRoom);
+            //connect the old Rooms northern Door to the new Room and the new Rooms southern Door to the old one
+            this->levels[level_index].setNorth(this->levels.size()-1);
+            this->levels[this->levels.size()-1].setSouth(this->level_index);
+            //set the correct Coordinates for the new Room
+            this->levels[this->levels.size()-1].setMapX(this->levels[level_index].getMapX());
+            this->levels[this->levels.size()-1].setMapY(this->levels[level_index].getMapY()+1);
+
+            euclidifier(this->levels.size()-1);
+            weightDistributor(this->levels.size()-1, this->level_index);
+        }
+
+        this->level_index = this->levels[level_index].getNorth();
+        //chooses the correct Room
+        loadRoomSet();
+        this->room_index = this->levels[this->level_index].getRoom();
+        currentRoom = &room_list[room_index];
+        currentRoom->setIsRoomLoaded(true);
+        currentRoom->load();
+
+        std::cout << "N[" << levels[level_index].getMapX() << "|" << levels[level_index].getMapY() << "] " << this->size << ":" << this->levels[level_index].getDepth() << std::endl;
+        std::cout << "---North:" << levels[level_index].isBlockadeNorth() << ":" << levels[level_index].getNorth() << std::endl;
+        std::cout << "---South:" << levels[level_index].isBlockadeSouth() << ":" << levels[level_index].getSouth() << std::endl;
+        std::cout << "---East:" << levels[level_index].isBlockadeEast() << ":" << levels[level_index].getEast() << std::endl;
+        std::cout << "---West:" << levels[level_index].isBlockadeWest() << ":" << levels[level_index].getWest() << std::endl;
     }
-
-    this->level_index = this->levels[level_index].getNorth();
-    //chooses the correct Room
-    loadRoomSet();
-    this->room_index = this->levels[this->level_index].getRoom();
-    currentRoom = &room_list[room_index];
-    currentRoom->setIsRoomLoaded(true);
-    currentRoom->load();
-
-    std::cout << "N[" << levels[level_index].getMapX() << "|" << levels[level_index].getMapY() << "] " << &levels[level_index] << std::endl;
-    std::cout << "---North:" << levels[level_index].getNorth() << std::endl;
-    std::cout << "---South:" << levels[level_index].getSouth() << std::endl;
-    std::cout << "---East:" << levels[level_index].getEast() << std::endl;
-    std::cout << "---West:" << levels[level_index].getWest() << std::endl;
 }
 
 void levelGenerator::goSouth()
 {
-    std::cout << &levels[0] << std::endl;
-    currentRoom->setIsRoomLoaded(false);
-    currentRoom->unload();
-    if (this->levels[this->level_index].getSouth() ==  -1)
+    if (levels[level_index].isBlockadeSouth() == false)
     {
-        //creates a new Room
-        this->tempRoom = Level(room_list.size());
-        this->levels.push_back(this->tempRoom);
-        //connect the old Rooms southern Door to the new Room and the new Rooms northern Door to the old one
-        this->levels[level_index].setSouth(this->levels.size()-1);
-        this->levels[this->levels.size()-1].setNorth(this->level_index);
-        //set the correct Coordinates for the new Room
-        this->levels[this->levels.size()-1].setMapX(this->levels[level_index].getMapX());
-        this->levels[this->levels.size()-1].setMapY(this->levels[level_index].getMapY()-1);
-        std::cout << "PreE" << std::endl; euclidifier(this->levels.size()-1); std::cout << "PostE" << std::endl;
+        currentRoom->setIsRoomLoaded(false);
+        currentRoom->unload();
+        if (this->levels[this->level_index].getSouth() ==  -1)
+        {
+            this->size -= 1;
+            //creates a new Room
+
+            if (this->size == 0)
+            {
+                this->tempRoom = Level(room_list.size(),0);
+                tempRoom.setRoomSet(2);
+            }
+            else
+            {
+                this->tempRoom = Level(room_list.size());
+            }
+            this->levels.push_back(this->tempRoom);
+            //connect the old Rooms southern Door to the new Room and the new Rooms northern Door to the old one
+            this->levels[level_index].setSouth(this->levels.size()-1);
+            this->levels[this->levels.size()-1].setNorth(this->level_index);
+            //set the correct Coordinates for the new Room
+            this->levels[this->levels.size()-1].setMapX(this->levels[level_index].getMapX());
+            this->levels[this->levels.size()-1].setMapY(this->levels[level_index].getMapY()-1);
+
+            euclidifier(this->levels.size()-1);
+            weightDistributor(this->levels.size()-1, this->level_index);
+        }
+
+        this->level_index = this->levels[level_index].getSouth();
+        //chooses the correct Room
+        loadRoomSet();
+        this->room_index = this->levels[this->level_index].getRoom();
+        currentRoom = &room_list[room_index];
+        currentRoom->setIsRoomLoaded(true);
+        currentRoom->load();
+
+        std::cout << "S[" << levels[level_index].getMapX() << "|" << levels[level_index].getMapY() << "] " << this->size << ":" << this->levels[level_index].getDepth() << std::endl;
+        std::cout << "---North:" << levels[level_index].isBlockadeNorth() << ":" << levels[level_index].getNorth() << std::endl;
+        std::cout << "---South:" << levels[level_index].isBlockadeSouth() << ":" << levels[level_index].getSouth() << std::endl;
+        std::cout << "---East:" << levels[level_index].isBlockadeEast() << ":" << levels[level_index].getEast() << std::endl;
+        std::cout << "---West:" << levels[level_index].isBlockadeWest() << ":" << levels[level_index].getWest() << std::endl;
     }
-
-    this->level_index = this->levels[level_index].getSouth();
-    //chooses the correct Room
-    loadRoomSet();
-    this->room_index = this->levels[this->level_index].getRoom();
-    currentRoom = &room_list[room_index];
-    currentRoom->setIsRoomLoaded(true);
-    currentRoom->load();
-
-    std::cout << "S[" << levels[level_index].getMapX() << "|" << levels[level_index].getMapY() << "] " << &levels[level_index] << std::endl;
-    std::cout << "---North:" << levels[level_index].getNorth() << std::endl;
-    std::cout << "---South:" << levels[level_index].getSouth() << std::endl;
-    std::cout << "---East:" << levels[level_index].getEast() << std::endl;
-    std::cout << "---West:" << levels[level_index].getWest() << std::endl;
 }
 
 void levelGenerator::goEast()
 {
-    std::cout << &levels[0] << std::endl;
-    currentRoom->setIsRoomLoaded(false);
-    currentRoom->unload();
-    if (this->levels[this->level_index].getEast() ==  -1)
+    if (levels[level_index].isBlockadeEast() == false)
     {
-        //creates a new Room
-        this->tempRoom = Level(room_list.size());
-        this->levels.push_back(this->tempRoom);
-        //connect the old Rooms eastern Door to the new Room and the new Rooms westaaaaern Door to the old Room
-        this->levels[level_index].setEast(this->levels.size()-1);
-        this->levels[this->levels.size()-1].setWest(this->level_index);
-        //set the correct Coordinates for the new Room
-        this->levels[this->levels.size()-1].setMapX(this->levels[level_index].getMapX()+1);
-        this->levels[this->levels.size()-1].setMapY(this->levels[level_index].getMapY());
-        std::cout << "PreE" << std::endl; euclidifier(this->levels.size()-1); std::cout << "PostE" << std::endl;
+        currentRoom->setIsRoomLoaded(false);
+        currentRoom->unload();
+        if (this->levels[this->level_index].getEast() ==  -1)
+        {
+            this->size -= 1;
+            //creates a new Room
+
+            if (this->size == 0)
+            {
+                this->tempRoom = Level(room_list.size(),0);
+                tempRoom.setRoomSet(2);
+            }
+            else
+            {
+                this->tempRoom = Level(room_list.size());
+            }
+            this->levels.push_back(this->tempRoom);
+            //connect the old Rooms eastern Door to the new Room and the new Rooms westaaaaern Door to the old Room
+            this->levels[level_index].setEast(this->levels.size()-1);
+            this->levels[this->levels.size()-1].setWest(this->level_index);
+            //set the correct Coordinates for the new Room
+            this->levels[this->levels.size()-1].setMapX(this->levels[level_index].getMapX()+1);
+            this->levels[this->levels.size()-1].setMapY(this->levels[level_index].getMapY());
+
+            euclidifier(this->levels.size()-1);
+            weightDistributor(this->levels.size()-1, this->level_index);
+        }
+
+        this->level_index = this->levels[level_index].getEast();
+        //chooses the correct Room
+        loadRoomSet();
+        this->room_index = this->levels[this->level_index].getRoom();
+        currentRoom = &room_list[room_index];
+        currentRoom->setIsRoomLoaded(true);
+        currentRoom->load();
+
+        std::cout << "E[" << levels[level_index].getMapX() << "|" << levels[level_index].getMapY() << "] " << this->size << ":" << this->levels[level_index].getDepth() << std::endl;
+        std::cout << "---North:" << levels[level_index].isBlockadeNorth() << ":" << levels[level_index].getNorth() << std::endl;
+        std::cout << "---South:" << levels[level_index].isBlockadeSouth() << ":" << levels[level_index].getSouth() << std::endl;
+        std::cout << "---East:" << levels[level_index].isBlockadeEast() << ":" << levels[level_index].getEast() << std::endl;
+        std::cout << "---West:" << levels[level_index].isBlockadeWest() << ":" << levels[level_index].getWest() << std::endl;
     }
-
-    this->level_index = this->levels[level_index].getEast();
-    //chooses the correct Room
-    loadRoomSet();
-    this->room_index = this->levels[this->level_index].getRoom();
-    currentRoom = &room_list[room_index];
-    currentRoom->setIsRoomLoaded(true);
-    currentRoom->load();
-
-    std::cout << "E[" << levels[level_index].getMapX() << "|" << levels[level_index].getMapY() << "] " << &levels[level_index] << std::endl;
-    std::cout << "---North:" << levels[level_index].getNorth() << std::endl;
-    std::cout << "---South:" << levels[level_index].getSouth() << std::endl;
-    std::cout << "---East:" << levels[level_index].getEast() << std::endl;
-    std::cout << "---West:" << levels[level_index].getWest() << std::endl;
 }
 void levelGenerator::goWest()
 {
-    std::cout << &levels[0] << std::endl;
-    currentRoom->setIsRoomLoaded(false);
-    currentRoom->unload();
-    if (this->levels[this->level_index].getWest() ==  -1)
+    if (levels[level_index].isBlockadeWest() == false)
     {
-        //creates a new Room
-        this->tempRoom = Level(room_list.size());
-        this->levels.push_back(this->tempRoom);
-        //connect the old Rooms western Door to the new Room and the new Rooms eastern Door to the old one
-        this->levels[level_index].setWest(this->levels.size()-1);
-        this->levels[this->levels.size()-1].setEast(this->level_index);
-        //set the correct Coordinates for the new Room
-        this->levels[this->levels.size()-1].setMapX(this->levels[level_index].getMapX()-1);
-        this->levels[this->levels.size()-1].setMapY(this->levels[level_index].getMapY());
-        std::cout << "PreE" << std::endl; euclidifier(this->levels.size()-1); std::cout << "PostE" << std::endl;
+        currentRoom->setIsRoomLoaded(false);
+        currentRoom->unload();
+        if (this->levels[this->level_index].getWest() ==  -1)
+        {
+            this->size -= 1;
+            //creates a new Room
+
+            if (this->size == 0)
+            {
+                this->tempRoom = Level(room_list.size(),0);
+                tempRoom.setRoomSet(2);
+            }
+            else
+            {
+                this->tempRoom = Level(room_list.size());
+            }
+            this->levels.push_back(this->tempRoom);
+            //connect the old Rooms western Door to the new Room and the new Rooms eastern Door to the old one
+            this->levels[level_index].setWest(this->levels.size()-1);
+            this->levels[this->levels.size()-1].setEast(this->level_index);
+            //set the correct Coordinates for the new Room
+            this->levels[this->levels.size()-1].setMapX(this->levels[level_index].getMapX()-1);
+            this->levels[this->levels.size()-1].setMapY(this->levels[level_index].getMapY());
+
+            euclidifier(this->levels.size()-1);
+            weightDistributor(this->levels.size()-1, this->level_index);
+        }
+
+        this->level_index = this->levels[level_index].getWest();
+        //chooses the correct Room
+        loadRoomSet();
+        this->room_index = this->levels[this->level_index].getRoom();
+        currentRoom = &room_list[room_index];
+        currentRoom->setIsRoomLoaded(true);
+        currentRoom->load();
+
+        std::cout << "W[" << levels[level_index].getMapX() << "|" << levels[level_index].getMapY() << "] " << this->size << ":" << this->levels[level_index].getDepth() << std::endl;
+        std::cout << "---North:" << levels[level_index].isBlockadeNorth() << ":" << levels[level_index].getNorth() << std::endl;
+        std::cout << "---South:" << levels[level_index].isBlockadeSouth() << ":" << levels[level_index].getSouth() << std::endl;
+        std::cout << "---East:" << levels[level_index].isBlockadeEast() << ":" << levels[level_index].getEast() << std::endl;
+        std::cout << "---West:" << levels[level_index].isBlockadeWest() << ":" << levels[level_index].getWest() << std::endl;
     }
-
-    this->level_index = this->levels[level_index].getWest();
-    //chooses the correct Room
-    loadRoomSet();
-    this->room_index = this->levels[this->level_index].getRoom();
-    currentRoom = &room_list[room_index];
-    currentRoom->setIsRoomLoaded(true);
-    currentRoom->load();
-
-    std::cout << "W[" << levels[level_index].getMapX() << "|" << levels[level_index].getMapY() << "] " << &levels[level_index] << std::endl;
-    std::cout << "---North:" << levels[level_index].getNorth() << std::endl;
-    std::cout << "---South:" << levels[level_index].getSouth() << std::endl;
-    std::cout << "---East:" << levels[level_index].getEast() << std::endl;
-    std::cout << "---West:" << levels[level_index].getWest() << std::endl;
 }
 
 void levelGenerator::loadRoom(bool load)

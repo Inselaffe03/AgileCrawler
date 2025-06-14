@@ -19,6 +19,8 @@
 #include "startmenu.h"
 #include "Settings/SettingsMenu.h"
 #include "InputHandler.h"
+#include "Level.h"
+#include "entities/movableEntities/Enemies/meleeEnemy.h"
 #include "Room.h"
 #include "entities/movableEntities/Projectile/Projectile.h"
 #include "Inventory/PlayerInventory.h"
@@ -33,6 +35,7 @@
 #include "Settings/AudioManager.h"
 #include "Inventory/Hotbar.h"
 #include "Items/ItemFactory.h"
+#include "levelGenerator.h"
 
 using namespace Entity;
 
@@ -238,15 +241,14 @@ int main()
 
                 entityHandler::getInstance(m_WorldId);
                 collisionHandler collisionHandler;
-                //creating the default room
-                Room room(m_WorldId);
 
-                //Reading a list of rooms from a file and saving them in a vector
-                std::vector<Room> room_list = readRoomData("../../assets/rooms/roomlist.txt", m_WorldId);
+                //Initialising the Level
+                levelGenerator Level {m_WorldId,16};
 
+                // Boolean value for handling multiple things after a room change
+                bool roomWasChanged {false};
                 //Choosing the current room
-                Room *currentRoom{&room_list[0]};
-                currentRoom->setIsRoomCleared(true);
+                Level.currentRoom->setIsRoomCleared(true);
 
                 // Calculate physics scaling
                 const float m_WidthBox2D = WINDOW_WIDTH / PPM;
@@ -297,10 +299,10 @@ int main()
                 InputHandler::Instance()->bindKey(sf::Keyboard::Escape);
 
                 // create a chestsa
-                entityHandler::getInstance().createItemContainer(
-                        CONTAINER_TYPE::IRON_CHEST, 10, 5,
+                /**entityHandler::getInstance().createItemContainer(
+                        CONTAINER_TYPE::CHEST, 10, 5,
                         {10, 10}
-                );
+                );**/
 
                 //creating an Inventory
                 Hotbar hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
@@ -308,7 +310,7 @@ int main()
                 bool playerTraitsVisible{false};
 
                 //creating a MovingItem a la manzke
-                b2Vec2 playerPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
+                b2Vec2 playerPosition { Level.currentRoom->player_spawn };
                 entityHandler::getInstance().createPlayer(playerPosition, selectedClass, hotbar);
 
                 b2Vec2 meleeEnemyPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
@@ -530,8 +532,7 @@ int main()
 
                     if (ImGui::Button("attack enemy"))
                     {
-                        player->doAttack(player, m_WorldId);
-                        auto& enemies = entityHandler::getInstance().getEnemies();
+                        auto &enemies = entityHandler::getInstance().getEnemies();
                         if (!enemies.empty())
                         {
                             auto &enemy = enemies.front();
@@ -548,27 +549,29 @@ int main()
                         player->damage(10);
                         std::cout << "Player HP: " << player->getHp() << std::endl;
                     }
-
-                    if (ImGui::Button("Load Room"))
+                    if (ImGui::Button("Go North"))
                     {
-                        if (!currentRoom->getIsRoomLoaded())
-                        {
-                            currentRoom->load();
-                            currentRoom->setIsRoomLoaded(true);
-                        }
+                        Level.goNorth();
                     }
 
-                    if (ImGui::Button("Unload Room"))
+                    if (ImGui::Button("Go West"))
                     {
-                        if (currentRoom->getIsRoomLoaded())
-                        {
-                            currentRoom->unload();
-                            currentRoom->setIsRoomLoaded(false);
-                        }
+                        Level.goWest();
+                    }
+                    ImGui::SameLine();
+                    if (ImGui::Button("Go East"))
+                    {
+                        Level.goEast();
+                    }
+
+                    if (ImGui::Button("Go South"))
+                    {
+                        Level.goSouth();
                     }
 
                     // Update loop
-                    entityHandler::getInstance().updateEntities(deltaTime, *currentRoom, inventoryVisible);
+
+                    entityHandler::getInstance().updateEntities(deltaTime, *Level.currentRoom, inventoryVisible);
 
                     // update player rotation
                     b2Vec2 relativePos{
@@ -595,7 +598,154 @@ int main()
                     //handle collisions
                     collisionHandler.handleCollision(m_WorldId);
 
-                    //==========================Game Calculations END============================
+                    //check player distance to doors in the room for transition
+                    if (Level.currentRoom->getIsRoomCleared() && Level.currentRoom->getIsRoomLoaded())
+                    {
+                        int change_cooldown {0};
+                        if (change_cooldown > 0)
+                            change_cooldown--;
+                        else
+                        {
+                            float distanceToDoor {CHEST_OPEN_DISTANCE/2};
+                            for (int i {0}; i<Level.currentRoom->door_positions.size(); i++)
+                            {
+                                if (b2Distance(player->getPosition(), Level.currentRoom->door_positions[i]) <= distanceToDoor)
+                                {
+                                    //cleanup the current Room
+                                    if (!Level.currentRoom->traders_in_room.empty())
+                                    {
+                                        for (int trade {0}; trade<Level.currentRoom->traders_in_room.size(); trade++)
+                                        {
+                                            Level.currentRoom->traders_in_room[trade]->Despawn();
+                                        }
+                                    }
+                                    if (!Level.currentRoom->trainers_in_room.empty())
+                                    {
+                                        for (int train {0}; train<Level.currentRoom->trainers_in_room.size(); train++)
+                                        {
+                                            Level.currentRoom->trainers_in_room[train]->Despawn();
+                                        }
+                                    }
+                                    if (!Level.currentRoom->chests_in_room.empty())
+                                    {
+                                        for (int c {0}; c<Level.currentRoom->chests_in_room.size(); c++)
+                                        {
+                                            Level.currentRoom->chests_in_room[c]->Despawn();
+                                        }
+                                    }
+                                    entityHandler::getInstance().removeAllItemContainer();
+                                    //since there are only 4 possible positions for doors, there are only 4 possible results for the direction key
+                                    int int_door_x {static_cast<int>(Level.currentRoom->door_positions[i].x)};
+                                    int int_door_y {static_cast<int>(Level.currentRoom->door_positions[i].y)};
+                                    std::cout << int_door_x << ", " << int_door_y << std::endl;
+                                    int direction_key {int_door_x + int_door_y};
+
+                                    switch (direction_key)
+                                    {
+                                        case (26): //North
+                                            std::cout << "North transition triggered." << std::endl;
+                                        Level.goNorth(); // simulate press
+                                        player->setPosition(Level.currentRoom->south_spawn);
+                                        break;
+                                        case (16): //West
+                                            std::cout << "West transition triggered." << std::endl;
+                                        Level.goWest();
+                                        player->setPosition(Level.currentRoom->east_spawn);
+                                        break;
+                                        case (67): //East
+                                            std::cout << "East transition triggered." << std::endl;
+                                        Level.goEast();
+                                        player->setPosition(Level.currentRoom->west_spawn);
+                                        break;
+                                        case (55):
+                                            std::cout << "South transition triggered." << std::endl;
+                                        Level.goSouth();
+                                        player->setPosition(Level.currentRoom->north_spawn);
+                                        break;
+                                    }
+
+                                    //updating player
+                                    //player->setPosition(Level.currentRoom->player_spawn);
+
+                                    //set to true to handle spawns later on
+                                    roomWasChanged = true;
+
+                                    //setting the cooldown so that the player isn't continuously teleported between rooms
+                                    change_cooldown = 300;
+
+                                    //stopping the for-loop as soon as a door has been triggered
+                                    break;
+                                }
+                            }
+                        }
+                    }
+
+                    //handle events for properly loading a new room
+                    if (roomWasChanged) {
+                        b2Vec2 temp_spawnPosition {0};
+
+                        if (!Level.currentRoom->getIsRoomCleared()) {
+                            for (int e {0}; e<Level.currentRoom->getNumberOfEnemySpawns(); e++)
+                            {
+                                temp_spawnPosition = Level.currentRoom->enemy_spawns[e];
+                                entityHandler::getInstance().createEnemy(temp_spawnPosition, enemyItems, {1});
+                            }
+                        }
+
+                        if (Level.currentRoom->traders_in_room.empty())
+                        {
+                            for (int trade {0}; trade<Level.currentRoom->getNumberOfTraderSpawns(); trade++)
+                            {
+                                temp_spawnPosition = Level.currentRoom->trader_spawns[trade];
+                                entityHandler::getInstance().createItemNPC(temp_spawnPosition, "Gregor");
+                                auto& neutralNPC {entityHandler::getInstance().getNPCs()};
+                                Entity::itemNPC* newNPC {static_cast<Entity::itemNPC*>(neutralNPC.back().get())};
+                                Level.currentRoom->traders_in_room.push_back(newNPC);
+                            }
+                        }
+
+                        if (Level.currentRoom->trainers_in_room.empty())
+                        {
+                            for (int train {0}; train<Level.currentRoom->getNumberOfTraderSpawns(); train++)
+                            {
+                                temp_spawnPosition = Level.currentRoom->trader_spawns[train];
+                                entityHandler::getInstance().createExpNPC(temp_spawnPosition, "Achilles");
+                                auto& neutralNPC {entityHandler::getInstance().getNPCs()};
+                                Entity::experienceNPC* newNPC {static_cast<Entity::experienceNPC*>(neutralNPC.back().get())};
+                                Level.currentRoom->trainers_in_room.push_back(newNPC);
+                            }
+                        }
+
+                        if (Level.currentRoom->chests_in_room.empty())
+                        {
+                            for (int c {0}; c<Level.currentRoom->getNumberOfChestSpawns(); c++)
+                            {
+                                temp_spawnPosition = Level.currentRoom->chest_spawns[c];
+                                entityHandler::getInstance().createItemContainer(
+                                    CONTAINER_TYPE::IRON_CHEST, 10, 5, temp_spawnPosition
+                                );
+                                auto& containers {entityHandler::getInstance().getItemContainer()};
+                                Entity::ItemContainer* newChest {containers.back().get()};
+                                Level.currentRoom->chests_in_room.push_back(newChest);
+                            }
+                        }
+                        else
+                        {
+                            for (int c {0}; c<Level.currentRoom->chests_in_room.size(); c++)
+                            {
+                                Level.currentRoom->chests_in_room[c]->Spawn(m_WorldId, Level.currentRoom->chest_spawns[c], 2);
+                            }
+                        }
+
+                        roomWasChanged = false;
+                    }
+
+                    if (entityHandler::getInstance().getEnemies().empty())
+                    {
+                        Level.currentRoom->setIsRoomCleared(true);
+                    }
+
+                //==========================Game Calculations END============================
 
 
                     //==========================Game Rendering START===============================
@@ -604,11 +754,12 @@ int main()
                     // render loop
                     m_Window.setView(m_Window.getDefaultView());
                     m_Window.clear();
+                    m_Window.draw(xpText);
 
-                    if (currentRoom->getIsRoomLoaded())
+                    if (Level.currentRoom->getIsRoomLoaded())
                     {
                         //Render the room with the offset to center it on screen
-                        currentRoom->render(m_Window);
+                        Level.currentRoom->render(m_Window);
                     }
 
                     entityHandler::getInstance().render(m_Window);
@@ -623,7 +774,8 @@ int main()
                     {
                         entityHandler::getInstance().getPlayer()->renderTraits(m_Window, WINDOW_WIDTH / 5,
                                                                                WINDOW_HEIGHT / 3);
-                    } else //Hotbar is always visible
+                    }
+                    else //Hotbar is always visible
                     {
                         hotbar.drawSlots(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                         hotbar.drawActiveSlot(m_Window, WINDOW_HEIGHT, WINDOW_WIDTH);
@@ -664,9 +816,9 @@ int main()
 
                 //ending the program, destructing all objects
                 //destroying the created world
-                if (currentRoom->getIsRoomLoaded())
+                if (Level.currentRoom->getIsRoomLoaded())
                 {
-                    currentRoom->unload();
+                    Level.currentRoom->unload();
                 }
 
                 entityHandler::destroyInstance();

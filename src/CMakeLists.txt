@@ -42,6 +42,10 @@ set ( STARTMENU_SOURCE
 )
 
 set ( ROOM_SOURCE
+        levelGenerator.h
+        levelGenerator.cpp
+        Level.h
+        Level.cpp
         Room.h
         Room.cpp
 )

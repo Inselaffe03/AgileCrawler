@@ -31,6 +31,7 @@
 #include "Menus/DeathMenu.h"
 #include "Menus/PauseMenu.h"
 #include "entityHandler.h"
+#include "entities/movableEntities/Player/barbarPlayer.h"
 #include "Menus/PlayerClassMenu.h"
 #include "Inventory/Hotbar.h"
 #include "Items/ItemFactory.h"
@@ -42,9 +43,6 @@ enum class AppState
 {
     Menu, Settings, Credits, Game, Exit, ClassSelection
 };
-
-
-
 
 
 /**
@@ -311,7 +309,6 @@ int main()
                 npcPosition = {rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
                 entityHandler::getInstance().createItemNPC(npcPosition, "gregor");
 
-
                 bool m_GamePaused{false};
 
                 sf::Vector2i mousePosition;
@@ -409,9 +406,24 @@ int main()
                         playerTraitsVisible = !playerTraitsVisible;
                     }
 
-                    if (InputHandler::Instance()->keyDown(Settings::get().attackKey))
+                    if (InputHandler::Instance()->keyPress(Settings::get().attackKey))
                     {
                         hotbar.handleAction();
+                        if (dynamic_cast<barbarPlayer*>(player))
+                        {
+                            auto barbarPlayer = dynamic_cast<Entity::barbarPlayer*>(player);
+                            barbarPlayer->doAttack(m_WorldId);
+                        }
+                    }
+                        /*else if (dynamic_cast<rangerPlayer*>(player))
+                        {
+                            auto rangerPlayer = dynamic_cast<rangerPlayer*>(player);
+                            if (rangerPlayer->getWeapon() && rangerPlayer->getWeapon()->isSpawned())
+                            {
+                                rangerPlayer->doAttack(m_WorldId);
+                            }
+                        }*/
+                        /*
                         if (!arrowSpawned)
                         {
                             entityHandler::getInstance().createProjectile();
@@ -420,7 +432,7 @@ int main()
                             b2Vec2 mousePos { static_cast<float>(mousePosition.x) / PPM, static_cast<float>(mousePosition.y) / PPM};
                             entityHandler::getInstance().createEnemy(mousePos, enemyItems, {1});
                         }
-
+                        */
                     }
                     if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey1))
                     {
@@ -442,7 +454,6 @@ int main()
                     {
                         hotbar.setActiveSlotIndex(4, m_WorldId, player);
                     }
-
 
                     // Up-Down Movement
                     if (InputHandler::Instance()->keyDown(Settings::get().moveForwardKey))
@@ -618,7 +629,14 @@ int main()
                     //remove dead entities
                     entityHandler::getInstance().removeEnemies();
                     entityHandler::getInstance().removeProjectiles();
-
+                    if (dynamic_cast<barbarPlayer*>(player))
+                    {
+                        auto barbarPlayer = dynamic_cast<Entity::barbarPlayer*>(player);
+                        if (barbarPlayer->dequipWeaponNextCycle())
+                        {
+                            barbarPlayer->dequipWeapon();
+                        }
+                    }
                     //render imgui
                     ImGui::SFML::Render(m_Window);
                     //display everything

@@ -6,11 +6,12 @@
 #define FH_PROJEKT_PLAYER_H
 
 #include "SFML/Graphics.hpp"
-#include "MovableEntity.h"
-#include "../staticEntities/Experience/FadingText.h"
-#include "../../Inventory/PlayerInventory.h"
+#include "../MovableEntity.h"
+#include "../../staticEntities/Experience/FadingText.h"
+#include "../../../Inventory/PlayerInventory.h"
 #include "imgui-SFML.h"
-#include "../../Items/Item.h"
+#include "../../../Items/Item.h"
+#include "../../../Menus/PlayerClassMenu.h"
 #include "Enemies/Weapon.h"
 
 #define PLAYER_SIZE 20
@@ -19,6 +20,7 @@ namespace Entity
 {
     class Player : public MovableEntity
     {
+        PlayerClass m_selectedClass;
         std::unique_ptr<MovableEntity> m_equipedItem;
         b2JointId m_itemJoint;
         int m_level { 0 };
@@ -37,6 +39,7 @@ namespace Entity
         PlayerInventory inventory;
 
         void renderText(sf::RenderWindow &window, int leftPos, int topPos, std::string text);
+        int m_frameCounter { 0 };
 
     public:
         Player(int _hp, int _hpMax, int _xp, const std::string& texturePath);
@@ -82,6 +85,10 @@ namespace Entity
         std::unique_ptr<Entity::Weapon> m_weapon;
         b2JointId m_weaponJoint;
 
+
+        /// virtual method for a common function, to be implemented by derived classes
+        /// @param worldId
+        virtual void doAttack(const b2WorldId& worldId) = 0;
     };
 }
 

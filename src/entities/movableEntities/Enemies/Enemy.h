@@ -6,7 +6,7 @@
 #define ENEMY_H
 
 #include <string>
-#include "../Player.h"
+#include "../Player/Player.h"
 #include "../../../Room.h"
 #include "../../staticEntities/Experience/Experience.h"
 #include "../../../Items/Item.h"

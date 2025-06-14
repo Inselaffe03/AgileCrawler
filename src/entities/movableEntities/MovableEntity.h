@@ -44,7 +44,7 @@ namespace Entity
         /// \param worldId the id to the physics world
         /// \param position the starting position of the entity
         /// \param scale scaling
-        void Spawn(b2WorldId worldId, b2Vec2 position);
+        void Spawn(b2WorldId worldId, b2Vec2 position, b2BodyType type = b2_dynamicBody);
 
         /// destroys the object and its childs
         virtual void Despawn();

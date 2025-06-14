@@ -36,7 +36,7 @@ MovableEntity::~MovableEntity()
     }
 }
 
-void MovableEntity::Spawn(b2WorldId worldId, b2Vec2 position)
+void MovableEntity::Spawn(b2WorldId worldId, b2Vec2 position, b2BodyType type)
 {
     assert(false == bm_isSpawned);
     assert(B2_IS_NULL(m_bodyId));
@@ -51,7 +51,7 @@ void MovableEntity::Spawn(b2WorldId worldId, b2Vec2 position)
 
     //create a dynamic body
     b2BodyDef bodyDef { b2DefaultBodyDef() };
-    bodyDef.type = b2_dynamicBody;
+    bodyDef.type = type;
     bodyDef.position = position;
     m_bodyId = b2CreateBody(worldId, &bodyDef);
      b2CreatePolygonShape(m_bodyId, &shapeDef, &dynamicBox);

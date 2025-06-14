@@ -89,6 +89,10 @@ void Player::render(sf::RenderWindow& window)
     {
         m_weapon->render(window);
     }
+void Player::render(sf::RenderWindow& window)
+{
+    m_frameCounter++;
+
     MovableEntity::render(window);
     if (m_equipedItem)
     {

@@ -51,7 +51,7 @@ void collisionHandler::handlePlayerCollision(const void *otherUserData)
         {
             if (otherUserData == meleeEnemy->getWeapon() && meleeEnemy->getWeapon()->bm_isSpawned)
             {
-                entityHandler::getInstance().getPlayer()->damage(meleeEnemy->getWeapon()->getDamage());
+                //entityHandler::getInstance().getPlayer()->damage(meleeEnemy->getWeapon()->getDamage());
                 break;
             }
         }
@@ -121,7 +121,7 @@ void collisionHandler::handleEnemyCollision(b2ShapeId shapeIdA, b2ShapeId shapeI
             // Player's weapon hit an enemy
             if (userDataA == enemy.get() || userDataB == enemy.get())
             {
-                enemy->onHit(playerWeapon->getDamage());
+                //enemy->onHit(playerWeapon->getDamage());
                 barbarPlayer->sleepWeapon();
                 break;
             }

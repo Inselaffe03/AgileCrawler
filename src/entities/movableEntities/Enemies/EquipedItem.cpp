@@ -2,21 +2,25 @@
 // Created by pat on 5/27/25.
 //
 
-#include "Weapon.h"
+#include "EquipedItem.h"
+
+#include <utility>
+
+#include "../../../Items/Item.h"
 
 using namespace Entity;
 
-Weapon::Weapon(int _damage)
-    : MovableEntity("../../assets/sword.png", 0, 0, 20, 92, 1), m_damage { _damage }
+EquipedItem::EquipedItem(std::shared_ptr<Item> item, const float scale)
+    : MovableEntity(item->getTexturePath(), item->getTextureTopPos(), item->getTextureLeftPos(), item->getTextureWidth(), item->getTextureHeight(), scale), m_Item(std::move(item))
 {
 }
 
-void Weapon::attack(const float impulse)
+void EquipedItem::useItem()
 {
-    b2Body_ApplyAngularImpulse(this->m_bodyId, impulse, false);
+
 }
 
-void Weapon::update(b2Rot playerBodyRotation, b2Vec2 playerPosition)
+void EquipedItem::update(b2Rot playerBodyRotation, b2Vec2 playerPosition)
 {
 
     float playerAngle = b2Rot_GetAngle(playerBodyRotation);

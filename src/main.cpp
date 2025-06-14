@@ -421,6 +421,7 @@ int main()
 
                     if (InputHandler::Instance()->keyPress(Settings::get().attackKey))
                     {
+                        hotbar.handleAction();
                         // TODO: Anweisung hinzufügen, die Abfragt, ob es eine Attacke oder Trank ist --> hotbar.handleAction
                         if (dynamic_cast<barbarPlayer*>(player))
                         {

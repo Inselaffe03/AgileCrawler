@@ -11,6 +11,7 @@ void barbarPlayer::update()
     {
         m_weapon->update(this->getRotation(), this->getPosition());
     }
+
     Player::update();
 }
 
@@ -25,8 +26,9 @@ void barbarPlayer::render(sf::RenderWindow& window)
 
 void barbarPlayer::equipWeapon(const b2WorldId worldId)
 {
+    /*
     if (!m_weapon)
-        m_weapon = std::make_unique<Weapon>(10);
+        m_weapon = std::make_unique<EquipedItem>(10);
 
     b2Transform playerTransform = b2Body_GetTransform(m_bodyId);
 
@@ -40,6 +42,7 @@ void barbarPlayer::equipWeapon(const b2WorldId worldId)
         m_weapon->m_jointToOwner.localAnchorA = localPlayerRightHand; // Player's local anchor
         m_weapon->m_jointToOwner.localAnchorB = weaponLocalAnchor; // Weapon's local anchor1
     }
+    */
 }
 
 void barbarPlayer::doAttack(const b2WorldId& worldId)

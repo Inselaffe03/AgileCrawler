@@ -5,7 +5,7 @@
 #ifndef BARBARPLAYER_H
 #define BARBARPLAYER_H
 #include "Player.h"
-#include "../Enemies/Weapon.h"
+#include "../Enemies/EquipedItem.h"
 namespace Entity
 {
     class barbarPlayer : public Player
@@ -35,12 +35,12 @@ namespace Entity
         void update();
 
         /*getter and setter*/
-        Weapon *getWeapon() const { return m_weapon ? m_weapon.get() : nullptr; }
+        EquipedItem *getWeapon() const { return m_weapon ? m_weapon.get() : nullptr; }
 
         bool dequipWeaponNextCycle() const { return m_dequipWeapon; }
 
     private:
-        std::unique_ptr<Entity::Weapon> m_weapon;
+        std::unique_ptr<Entity::EquipedItem> m_weapon;
         bool m_dequipWeapon { false };
 
         /// equips a weapon to the player

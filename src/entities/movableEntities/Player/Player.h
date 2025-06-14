@@ -14,7 +14,7 @@
 #include "../../../Menus/PlayerClassMenu.h"
 #include "../../staticEntities/Experience/FadingText.h"
 #include "../../staticEntities/Experience/FadingText.h"
-#include "../Enemies/Weapon.h"
+#include "../Enemies/EquipedItem.h"
 #include "SFML/Graphics.hpp"
 
 #define PLAYER_SIZE 20
@@ -23,7 +23,7 @@ namespace Entity
 {
     class Player : public MovableEntity
     {
-        std::unique_ptr<MovableEntity> m_equipedItem;
+        std::unique_ptr<EquipedItem> m_equipedItem;
         b2JointId m_itemJoint;
         PlayerClass m_selectedClass;
         int m_level { 0 };
@@ -64,6 +64,8 @@ namespace Entity
 
         void render(sf::RenderWindow& window) override;
 
+        void update() override;
+
         auto getTraits() { return &m_traits; }
         int getLevel() const { return m_level; }
         void doAttack(Player *player, const b2WorldId& worldId);
@@ -78,7 +80,7 @@ namespace Entity
         virtual void doAttack(const b2WorldId& worldId) = 0;
     private:
         void equipWeapon(b2WorldId worldId);
-        std::unique_ptr<Entity::Weapon> m_weapon;
+        std::unique_ptr<Entity::EquipedItem> m_weapon;
         b2JointId m_weaponJoint;
 
     };

@@ -29,11 +29,52 @@ void Player::damage(const int damage) {
         AudioManager::getInstance().playSound("player_death");
 }
 
+void Player::equipItem(const b2WorldId worldId, const std::shared_ptr<Item>& item)
+{
+    if (nullptr == item)
+    {
+        m_equipedItem = nullptr;
+        return;
+    }
+
+    const float itemScale {item->type == POTION || item->type == AMMO ? 0.5f : 1.f};
+    m_equipedItem = std::make_unique<EquipedItem>(
+        item,
+        itemScale
+    );
+
+    b2Transform playerTransform = b2Body_GetTransform(m_bodyId);
+
+    const b2Vec2 localPlayerRightHand = { -1.f, 0.3f }; // players right hand
+    b2Vec2 worldHandPosition = b2TransformPoint(playerTransform, localPlayerRightHand);
+
+    m_equipedItem->Spawn(worldId, worldHandPosition);
+
+    if (m_equipedItem) {
+        b2Vec2 weaponLocalAnchor = {0.0f, 0.9f}; // swords pommel (schwertknauf)
+        m_equipedItem->m_jointToOwner.localAnchorA = localPlayerRightHand; // Player's local anchor
+        m_equipedItem->m_jointToOwner.localAnchorB = weaponLocalAnchor; // Weapon's local anchor1
+    }
+}
+
+void Player::update()
+{
+    if (m_equipedItem)
+    {
+        m_equipedItem->update(this->getRotation(), this->getPosition());
+    }
+}
+
+
 void Player::render(sf::RenderWindow& window)
 {
     m_frameCounter++;
 
     MovableEntity::render(window);
+    if (m_equipedItem)
+    {
+        this->m_equipedItem->render(window);
+    }
 
     // Heart Icon
     sf::Sprite heartSprite;

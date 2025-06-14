@@ -18,8 +18,8 @@ set( ENTITY_SOURCE
         entities/movableEntities/Projectile/Projectile.h
         entities/staticEntities/Experience/FadingText.h
         entities/staticEntities/Experience/FadingText.cpp
-        entities/movableEntities/Enemies/Weapon.h
-        entities/movableEntities/Enemies/Weapon.cpp
+        entities/movableEntities/Enemies/EquipedItem.h
+        entities/movableEntities/Enemies/EquipedItem.cpp
         entities/staticEntities/ItemContainer.cpp
         entities/staticEntities/ItemContainer.h
         entities/movableEntities/Enemies/AStarPathfinder.cpp

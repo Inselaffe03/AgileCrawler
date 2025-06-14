@@ -73,6 +73,8 @@ public:
     /// @param window
     /// renders the Room onto Window
     void render(sf::RenderWindow& window);
+
+    void generateRequiredRooms(int x, int y);
 };
 
 

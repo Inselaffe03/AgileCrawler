@@ -67,6 +67,10 @@ int Level::getRoomSet()
 
 void Level::setRoomSet(int roomSet)
 {
+    if (roomSet == 2)
+    {
+        this->roomNumber = 0;
+    }
     this->roomSet = roomSet;
 }
 

@@ -27,6 +27,8 @@ levelGenerator::levelGenerator(b2WorldId worldId, int size): tempRoom(static_cas
     currentRoom->load();
     currentRoom->setIsRoomLoaded(true);
 
+    generateRequiredRooms(std::rand() % 2,std::rand() % 2);
+
     std::cout << "[" << levels[level_index].getMapX() << "|" << levels[level_index].getMapY() << "] " << &levels[level_index] << std::endl;
     std::cout << "---North:" << levels[level_index].isBlockadeNorth() << ":" << levels[level_index].getNorth() << std::endl;
     std::cout << "---South:" << levels[level_index].isBlockadeSouth() << ":" << levels[level_index].getSouth() << std::endl;
@@ -187,18 +189,8 @@ void levelGenerator::goNorth()
         currentRoom->unload();
         if (this->levels[this->level_index].getNorth() ==  -1)
         {
-            this->size -= 1;
             //creates a new Room
-
-            if (this->size == 0)
-            {
-                this->tempRoom = Level(room_list.size(),0);
-                tempRoom.setRoomSet(2);
-            }
-            else
-            {
-                this->tempRoom = Level(room_list.size());
-            }
+            this->tempRoom = Level(room_list.size());
 
             this->levels.push_back(this->tempRoom);
             //connect the old Rooms northern Door to the new Room and the new Rooms southern Door to the old one
@@ -236,18 +228,9 @@ void levelGenerator::goSouth()
         currentRoom->unload();
         if (this->levels[this->level_index].getSouth() ==  -1)
         {
-            this->size -= 1;
             //creates a new Room
+            this->tempRoom = Level(room_list.size());
 
-            if (this->size == 0)
-            {
-                this->tempRoom = Level(room_list.size(),0);
-                tempRoom.setRoomSet(2);
-            }
-            else
-            {
-                this->tempRoom = Level(room_list.size());
-            }
             this->levels.push_back(this->tempRoom);
             //connect the old Rooms southern Door to the new Room and the new Rooms northern Door to the old one
             this->levels[level_index].setSouth(this->levels.size()-1);
@@ -284,18 +267,9 @@ void levelGenerator::goEast()
         currentRoom->unload();
         if (this->levels[this->level_index].getEast() ==  -1)
         {
-            this->size -= 1;
             //creates a new Room
+            this->tempRoom = Level(room_list.size());
 
-            if (this->size == 0)
-            {
-                this->tempRoom = Level(room_list.size(),0);
-                tempRoom.setRoomSet(2);
-            }
-            else
-            {
-                this->tempRoom = Level(room_list.size());
-            }
             this->levels.push_back(this->tempRoom);
             //connect the old Rooms eastern Door to the new Room and the new Rooms westaaaaern Door to the old Room
             this->levels[level_index].setEast(this->levels.size()-1);
@@ -331,18 +305,9 @@ void levelGenerator::goWest()
         currentRoom->unload();
         if (this->levels[this->level_index].getWest() ==  -1)
         {
-            this->size -= 1;
             //creates a new Room
+            this->tempRoom = Level(room_list.size());
 
-            if (this->size == 0)
-            {
-                this->tempRoom = Level(room_list.size(),0);
-                tempRoom.setRoomSet(2);
-            }
-            else
-            {
-                this->tempRoom = Level(room_list.size());
-            }
             this->levels.push_back(this->tempRoom);
             //connect the old Rooms western Door to the new Room and the new Rooms eastern Door to the old one
             this->levels[level_index].setWest(this->levels.size()-1);
@@ -410,6 +375,9 @@ void levelGenerator::loadRoomSet()
         case 2:
             this->room_list = readRoomData("../../assets/rooms/endroom.txt", m_WorldId);
             break;
+        case 3:
+            this->room_list = readRoomData("../../assets/rooms/shoproom.txt", m_WorldId);
+            break;
     }
 }
 
@@ -422,4 +390,82 @@ Level levelGenerator::currentLevel()
 void levelGenerator::render(sf::RenderWindow& window)
 {
     currentRoom->render(window);
+}
+
+void levelGenerator::generateRequiredRooms(int x, int y)
+{
+
+    for (int i = 0; i < this->size; i += 4)
+    {
+        if (std::rand() % 2 == 1)
+        {
+            if (y == 1)
+            {
+                this->goNorth();
+            }
+            else
+            {
+                this->goSouth();
+            }
+        }
+        else
+        {
+            if (x == 1)
+            {
+                this->goEast();
+            }
+            else
+            {
+                this->goWest();
+            }
+        }
+        this->levels[this->levels.size()-1].setDepth(this->size);
+        this->levels[this->levels.size()-2].setDepth(std::rand() % 3 + 1);
+    }
+    this->levels[this->levels.size()-1].setDepth(std::rand() % 3 + 1);
+    this->levels[this->levels.size()-1].setRoomSet(2);
+    this->level_index = 0;
+    this->levels[level_index].setRoomSet(0);
+    loadRoomSet();
+    this->room_index = this->levels[this->level_index].getRoom();
+    currentRoom = &room_list[room_index];
+    currentRoom->setIsRoomLoaded(true);
+    currentRoom->load();
+
+    /**for (int i = 0; i < this->levels.size(); i++)
+    {
+        if (std::rand() % 2 == 1)
+        {
+            if (y != 1)
+            {
+                this->goNorth();
+            }
+            else
+            {
+                this->goSouth();
+            }
+        }
+        else
+        {
+            if (x != 1)
+            {
+                this->goEast();
+            }
+            else
+            {
+                this->goWest();
+            }
+        }
+        this->levels[this->levels.size()-1].setDepth(std::rand() % 3 + 1);
+    }
+    this->levels[this->levels.size()-1].setRoomSet(3);
+    this->level_index = 0;
+    this->levels[level_index].setRoomSet(0);
+    loadRoomSet();
+    this->room_index = this->levels[this->level_index].getRoom();
+    currentRoom = &room_list[room_index];
+    currentRoom->setIsRoomLoaded(true);
+    currentRoom->load();**/
+
+    this->levels[this->level_index].setDepth(this->size);
 }

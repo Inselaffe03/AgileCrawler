@@ -78,10 +78,11 @@ bool AStarPathfinder::isValid(const Point& p, Room& room)
 {
     if (p.x < 0 || p.x >= ROOM_WIDTH || p.y < 0 || p.y >= ROOM_HEIGHT)
     {
+        std::cout << "X: " << p.x << ", Y: " << p.y << std::endl;
         return false;
     }
     // Tile type 0 is walkable. Accessing room_layout with [y][x]
-    return room.room_layout[p.y][p.x] == 0;
+    return room.room_layout[p.y][p.x] == 0 || room.room_layout[p.y][p.x] == 4;
 }
 
 bool AStarPathfinder::processNeighbors(Node& current, Room& room)

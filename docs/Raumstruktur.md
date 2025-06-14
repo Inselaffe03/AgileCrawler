@@ -1,8 +1,8 @@
 # Dokumentation der Raumstruktur und Raumelemente
 
-Ein Raum wird aus einem Array erstellt, das 21x31 Integer speichert.
+Ein Raum wird aus einem Array erstellt, das 19x33 Integer speichert.
 
-Somit ist ein Raum (momentan) 21 Tiles hoch und 31 breit, wobei ein Tile 32x32 Pixel groß ist.
+Somit ist ein Raum 19 Tiles hoch und 33 Tiles breit, wobei ein Tile 48x48 Pixel groß ist.
 
 Die folgenden Integer im Array stehen für die entsprechenden Raum-Elemente:
 - 0 = Boden
@@ -10,7 +10,7 @@ Die folgenden Integer im Array stehen für die entsprechenden Raum-Elemente:
 - 2 = Tür
 - 3 = Stein
 - 4 = Gegner Spawn
-- 5 = Chest Spawn
+- 5 = Kisten Spawn
 - 6 = Händler Spawn
 - 7 = Trainer Spawn
 - 8 = Spieler Spawn

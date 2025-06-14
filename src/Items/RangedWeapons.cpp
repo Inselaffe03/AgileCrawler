@@ -7,7 +7,7 @@ RangedWeapons::RangedWeapons(const Items _id, std::string name, const int maxSta
                              const int textureLeftPos, const int textureWidth, const int textureHeight, const int price,
                              const int damage, const float _velocity) : Weapons(_id, std::move(name), maxStackSize,
                                                                             textureTopPos, textureLeftPos, textureWidth,
-                                                                            textureHeight, price, damage),
+                                                                            textureHeight, price, damage, RANGEDWEAPON),
                                                                         velocity(_velocity)
 {
 }

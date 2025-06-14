@@ -18,6 +18,7 @@ enum ITEM_TYPE
     SHIELD,
     AMMO,
     POTION,
+    NONE
 };
 
 
@@ -78,7 +79,7 @@ public:
     Item() = delete; //id 0 = empty slot
 
     Item(Items _id, std::string _name, int _maxStackSize, int _textureTopPos, int _textureLeftPos, int _textureWidth,
-         int _textureHeight, int _price);
+         int _textureHeight, int _price, ITEM_TYPE type);
 
     sf::Vector2f getPosition() const;
 

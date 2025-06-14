@@ -16,7 +16,7 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
 
     if (_id == Items::None)
     {
-        return std::make_shared<Item>(Items::None, "Empty Slot", 0, 0, 0, 0, 0, 0);
+        return std::make_shared<Item>(Items::None, "Empty Slot", 0, 0, 0, 0, 0, 0, NONE);
     }
 
     if (_id == Items::BroadSword)
@@ -370,5 +370,5 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
     }
     //Use unspecified class for other item types
     return std::make_shared<Item>(_id, name, maxStackSize, textureTopPos, textureLeftPos, textureWidth, textureHeight,
-                                  m_price);
+                                  m_price, type);
 }

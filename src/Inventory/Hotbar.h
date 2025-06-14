@@ -14,8 +14,12 @@ class Hotbar : public Inventory
 {
 public:
     using Inventory::Inventory;
+    Hotbar(int size, int rowLength, INVENTORY_TYPES type, b2WorldId m_WorldId);
+    b2WorldId m_WorldId;
 
     Slot getActiveSlot() const; // Returns the active slot in the hotbar
+    int getActiveSlotIndex() const;
+
     void setActiveSlotIndex(int index, b2WorldId worldId, Entity::Player *); // Sets the active slot index in the hotbar
     void handleAction() const;
 

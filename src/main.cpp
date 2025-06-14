@@ -303,13 +303,16 @@ int main()
                 );
 
                 //creating an Inventory
-                Hotbar hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
+                Hotbar hotbar(5, 5, INVENTORY_TYPES::HOTBAR, m_WorldId);
                 bool inventoryVisible = false;
                 bool playerTraitsVisible{false};
 
                 //creating a MovingItem a la manzke
                 b2Vec2 playerPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
                 entityHandler::getInstance().createPlayer(playerPosition, selectedClass, hotbar);
+
+                //Player holding weapon in hotbar slot 0
+                hotbar.setActiveSlotIndex(0, m_WorldId, entityHandler::getInstance().getPlayer());
 
                 b2Vec2 enemyPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
                 //creating a melee enemy

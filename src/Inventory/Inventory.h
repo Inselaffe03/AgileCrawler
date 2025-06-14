@@ -24,7 +24,6 @@ class Inventory
 
 protected:
     int rowLength;
-    INVENTORY_TYPES type; // Type of the inventory. Used for positioning
     std::vector<Slot> slots;
     int slotSize { 50 };
 
@@ -34,6 +33,7 @@ protected:
 public:
 
     const int size;
+    INVENTORY_TYPES type; // Type of the inventory. Used for positioning
 
     Inventory() = delete;
 

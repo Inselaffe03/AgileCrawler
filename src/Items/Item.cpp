@@ -3,20 +3,16 @@
 #include <iostream>
 
 
+std::shared_ptr<Item> Item::createItem(Items _id)
+{
+    return std::make_shared<Item>(_id);
+}
+
 Item::Item(const Items _id) : id(_id)
 {
     setAttributesById(_id);
 }
 
-Item::Item(const Item& _item) : id(_item.id)
-{
-    setAttributesById(_item.id);
-}
-
-Item::Item(Item&& _item) noexcept : id(_item.id)
-{
-    setAttributesById(_item.id);
-}
 
 void Item::setAttributesById(const Items _id)
 {
@@ -422,23 +418,6 @@ std::string Item::getDisplayEffects() const
 std::string Item::getAdditionalDisplayInfo()
 {
     return ""; //For some items, no additional info is needed
-}
-
-
-Item& Item::operator=(Item const& _item)
-{
-    this->id = _item.id;
-    this->setAttributesById(this->id);
-    return *this;
-}
-
-Item& Item::operator=(Item&& _item) noexcept
-{
-    if (this == &_item)
-        return *this;
-    this->id = _item.id;
-    this->setAttributesById(this->id);
-    return *this;
 }
 
 int Item::getPrice() const

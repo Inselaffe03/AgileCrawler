@@ -18,7 +18,7 @@ public:
     void handleCollision(const b2WorldId& world);
 
 private:
-    void handlePlayerCollision(void *otherUserData);
+    void handlePlayerCollision(const void *otherUserData);
 
     void handleEnemyCollision(b2ShapeId shapeIdA, b2ShapeId shapeIdB);
 };

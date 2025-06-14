@@ -6,7 +6,8 @@
 #define ENEMY_H
 
 #include <string>
-#include "../Player.h"
+#include "../Player/Player.h"
+#include "../../../Room.h"
 #include "../../staticEntities/Experience/Experience.h"
 #include "../../../Items/Item.h"
 
@@ -30,16 +31,14 @@ namespace Entity
         ///
         /// @param target
         /// update the enemy's position and rotation towards the target
-        void update(const b2Vec2& target);
+        void update();
 
         ///
         /// @param expPos
         /// drops experience at expPos
         void drop(b2Vec2 expPos);
 
-        virtual void doAttack(Player& player) = 0;
-
-        virtual void move(const b2Vec2& target) = 0;
+        virtual void doAttack(Player* player, const b2WorldId& worldId, Room& room) = 0;
 
         void onHit(int damage);
 
@@ -64,9 +63,9 @@ namespace Entity
         {
             return m_maxHp;
         }
-
-        void setDropItems(std::vector<Item> &_dropItems, std::vector<int> &_amounts);
-
+        void setDropItems(std::vector<std::shared_ptr<Item>>& _dropItems, std::vector<int>& _amounts);
+        b2Vec2 getNextMovement() const {return m_nextMovement;}
+        void setNextMovement(b2Vec2 nextMovement) {m_nextMovement = nextMovement;}
     protected:
         int m_currentHp;
         int m_maxHp;
@@ -76,8 +75,10 @@ namespace Entity
         float m_attackRange;
         float m_movementSpeed;
 
-        std::vector<Item> dropItems;
+        std::vector<std::shared_ptr<Item> > dropItems;
         std::vector<int> dropItemAmounts;
+        bool m_haveSeen{false};
+        b2Vec2 m_nextMovement {b2Vec2_zero};
     };
 }
 

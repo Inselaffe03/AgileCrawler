@@ -9,7 +9,7 @@
 namespace Entity
 {
     neutralNPC::neutralNPC(const std::string& name, std::string texturePath)
-        : m_name { name }, StaticEntity(texturePath, 0, 0, 128, 128)
+        : m_name { name }, StaticEntity(texturePath, 0, 0, 104, 48)
     {
     }
 
@@ -108,7 +108,9 @@ namespace Entity
 
     void neutralNPC::drawGUI()
     {
-        ImGui::SetNextWindowSize(ImVec2(400, 250), ImGuiCond_Once);
+        ImGuiIO& io{ImGui::GetIO()};
+        float scale{io.FontGlobalScale};
+        ImGui::SetNextWindowSize(ImVec2(400*scale, 250*scale+100*scale), ImGuiCond_Always);
         ImGui::Begin(getWindowTitle().c_str(), nullptr,
                      ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoDecoration);
 

@@ -1,8 +1,8 @@
 set( ENTITY_SOURCE
         entities/movableEntities/MovableEntity.h
         entities/movableEntities/MovableEntity.cpp
-        entities/movableEntities/Player.h
-        entities/movableEntities/Player.cpp
+        entities/movableEntities/Player/Player.h
+        entities/movableEntities/Player/Player.cpp
         entities/movableEntities/Enemies/Enemy.cpp
         entities/movableEntities/Enemies/meleeEnemy.cpp
         entities/staticEntities/StaticEntity.cpp
@@ -22,6 +22,12 @@ set( ENTITY_SOURCE
         entities/movableEntities/Enemies/Weapon.cpp
         entities/staticEntities/ItemContainer.cpp
         entities/staticEntities/ItemContainer.h
+        entities/movableEntities/Enemies/AStarPathfinder.cpp
+        entities/movableEntities/Enemies/AStarPathfinder.h
+        entities/movableEntities/Enemies/rayCasting.cpp
+        entities/movableEntities/Enemies/rayCasting.h
+        entities/movableEntities/Player/barbarPlayer.h
+        entities/movableEntities/Player/barbarPlayer.cpp
 )
 
 set ( STARTMENU_SOURCE
@@ -84,6 +90,8 @@ set(Utilities_SOURCE
         Menus/PauseMenu.cpp
         collisionHandler.h
         Menus/PauseMenu.h
+        Menus/PlayerClassMenu.cpp
+        Menus/PlayerClassMenu.h
 )
 
 add_executable(agilecrawler main.cpp

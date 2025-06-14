@@ -1,0 +1,131 @@
+#include "Player.h"
+
+using namespace Entity;
+
+Player::Player(int _hp, int _hpMax, int _xp, const std::string& texturePath) : MovableEntity(texturePath, 0, 0, 128, 128, 1.5f),
+                                               hp(_hp), hpMax(_hpMax), m_xpAmount(_xp), inventory(10, 5, INVENTORY_TYPES::PLAYER_INVENTORY)
+{
+    heartTexture.loadFromFile("../../assets/heart.png");
+    font.loadFromFile("../../assets/fonts/arial.ttf");
+
+    // TODO switch to not default items in inventory
+    inventory.getSlot(0).setItem(Item::createItem(Items::BusterSword));
+    inventory.getSlot(0).setAmount(1);
+    inventory.getSlot(1).setItem(Item::createItem(Items::RegenerationPotion));
+    inventory.getSlot(1).setAmount(2);
+    inventory.getSlot(2).setItem(Item::createItem(Items::CrossbowBolt));
+    inventory.getSlot(2).setAmount(3);
+}
+
+void Player::damage(const int damage) {
+    hp -= damage;
+    onHit(damage);
+}
+
+void Player::render(sf::RenderWindow& window)
+{
+    m_frameCounter++;
+
+    MovableEntity::render(window);
+
+    // Heart Icon
+    sf::Sprite heartSprite;
+    heartSprite.setTexture(heartTexture);
+    heartSprite.setScale(0.5f, 0.5f);
+
+    // HP Text
+    sf::Text hpText;
+    hpText.setFont(font);
+    hpText.setCharacterSize(28);
+    hpText.setFillColor(sf::Color::Red);
+    hpText.setStyle(sf::Text::Bold);
+    hpText.setString(std::to_string(hp) + "/" + std::to_string(hpMax));
+
+    // Positioning
+    constexpr float heartSpacing{10.f};
+    constexpr float marginLeft{WINDOW_WIDTH / 2 - 130};
+    constexpr float marginTop{750.f};
+
+    constexpr float x{marginLeft};
+    const float y{marginTop};
+
+    heartSprite.setPosition(x, y);
+    hpText.setPosition(x + heartSprite.getGlobalBounds().width + heartSpacing,
+                       y + heartSprite.getGlobalBounds().height / 2.f - hpText.getLocalBounds().height);
+
+    window.draw(heartSprite);
+    window.draw(hpText);
+}
+
+int Player::getHp()
+{
+    return hp;
+}
+
+void Player::setHp(int _hp)
+{
+    hp = _hp;
+}
+
+int Player::getHpMax()
+{
+    return hpMax;
+}
+
+void Player::setHpMax(int _hpMax)
+{
+    hpMax = _hpMax;
+}
+
+void Player::addExp(int _exp)
+{
+    m_xpAmount += _exp;
+}
+
+void Player::increaseTraits(std::string trait) {
+    if (m_level * 10 > m_xpAmount)
+        return;
+    m_traits.at(trait)++;
+    m_level++;
+    m_xpAmount -= (m_level * 10) - 10; // Subtract the required experience for the next level
+}
+
+void Entity::Player::renderTraits(sf::RenderWindow &window, int leftPos, int topPos) {
+    // render background
+    sf::RectangleShape background;
+    background.setSize(sf::Vector2f(200, 300));
+    background.setPosition(leftPos, topPos);
+    background.setFillColor(sf::Color(190, 190, 190));
+    background.setOutlineThickness(20.f);
+    background.setOutlineColor(sf::Color::White);
+    window.draw(background);
+
+    renderText(
+            window,
+            leftPos + 10,
+            topPos + 10,
+            "Lvl: " + std::to_string(m_level) +
+            "\nHP: " + std::to_string(hp) + "/" + std::to_string(hpMax) +
+            "\nXP: " + std::to_string(m_xpAmount) +
+            "\nGold: " + std::to_string(inventory.getGold()) +
+            "\nTraits:" +
+            "\n - Strength:" + std::to_string(m_traits.at("Strength")) +
+            "\n - Dexterity:" + std::to_string(m_traits.at("Dexterity")) +
+            "\n - Vigor:" + std::to_string(m_traits.at("Vigor")) +
+            "\n - Charisma:" + std::to_string(m_traits.at("Charisma"))
+    );
+}
+
+void Player::renderText(sf::RenderWindow &window, int leftPos, int topPos, std::string text) {
+    sf::Font font;
+    font.loadFromFile("../../assets/fonts/arial.ttf");
+
+    sf::Text label;
+    label.setFont(font);
+    label.setString(text);
+    label.setCharacterSize(16);
+    label.setFillColor(sf::Color::Black);
+    label.setPosition(leftPos, topPos);
+
+    window.draw(label);
+}

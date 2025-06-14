@@ -1,13 +1,16 @@
 //
 // Created by patrik on 5/31/25.
 //
-#include <algorithm>
 #include "entityHandler.h"
-#include "entities/movableEntities/Player.h"
+#include <algorithm>
+#include "entities/movableEntities/Player/Player.h"
 #include "entities/movableEntities/Enemies/Enemy.h"
 #include "entities/movableEntities/Enemies/meleeEnemy.h"
+#include "entities/movableEntities/Player/barbarPlayer.h"
 #include "entities/staticEntities/NPC/experienceNPC.h"
 #include "entities/staticEntities/NPC/itemNPC.h"
+#include "Menus/PlayerClassMenu.h"
+#include "Inventory/InventoryManager.h"
 using namespace Entity;
 std::unique_ptr<entityHandler> entityHandler::m_instance = nullptr;
 
@@ -21,7 +24,8 @@ void entityHandler::destroyInstance()
     m_instance.reset();
 }
 
-void entityHandler::updateEntities(float deltaTime)
+void entityHandler::updateEntities(float deltaTime, Room& room,bool inventoryVisible)
+
 {
     for (auto& enemy : enemies)
     {
@@ -31,8 +35,8 @@ void entityHandler::updateEntities(float deltaTime)
 
             if (meleeEnemy->isSpawned() && meleeEnemy->getCurrentHp() > 0)
             {
-                meleeEnemy->update(getPlayer()->getPosition());
-                meleeEnemy->doAttack(getPlayer(), m_WorldId);
+                meleeEnemy->update();
+                meleeEnemy->doAttack(getPlayer(), m_WorldId, room);
             }
         }
         catch (const std::bad_cast& e)
@@ -61,20 +65,23 @@ void entityHandler::updateEntities(float deltaTime)
         }
     }
 
-    // update if a lootbag is empty, remove it
+    // update itemContainer
+    int closestContainerIndex{-1};
+    float distanceToClosestContainer{CHEST_OPEN_DISTANCE};
     for (int i = 0; i < itemContainer.size(); i++)
     {
-        if (itemContainer[i]->getContainerType() == CONTAINER_TYPE::LOOTBAG && itemContainer[i]->hasBeenOpened && itemContainer[i]->isEmpty()) {
-            itemContainer.erase(itemContainer.begin()+i);
+        // update if a lootbag is empty, remove it
+        if (itemContainer[i]->getContainerType() == CONTAINER_TYPE::LOOTBAG &&
+            CONTAINER_STATE::OPEN == itemContainer[i]->containerState &&
+            itemContainer[i]->isEmpty())
+        {
+            itemContainer.erase(itemContainer.begin() + i);
+            continue;
         }
-    }
 
-    // update if a chest is in the players range to be opened with inventory
-    int closestContainerIndex {-1};
-    float distanceToClosestContainer {CHEST_OPEN_DISTANCE};
-    for (int i = 0; i < itemContainer.size(); i++)
-    {
-        if (itemContainer[i]->isSpawned() && b2Distance(itemContainer[i]->getPosition(), player->getPosition()) < distanceToClosestContainer)
+        // find index of the closest itemContainer thats in distance
+        if (itemContainer[i]->isSpawned() &&
+            b2Distance(itemContainer[i]->getPosition(), player->getPosition()) < distanceToClosestContainer)
         {
             closestContainerIndex = i;
         }
@@ -84,20 +91,28 @@ void entityHandler::updateEntities(float deltaTime)
         InventoryManager::removeInventory(INVENTORY_TYPES::OTHER);
     } else
     {
-        if (itemContainer[closestContainerIndex]->isEmpty() && !itemContainer[closestContainerIndex]->hasBeenOpened) {
-            // TODO hier kann noch ein etwas besserer Code zur generierung von Loot in einer Kiste rein
+        if (CONTAINER_STATE::CLOSED == itemContainer[closestContainerIndex]->containerState && inventoryVisible)
+        {
+            itemContainer[closestContainerIndex]->containerState = CONTAINER_STATE::OPEN;
+            itemContainer[closestContainerIndex]->updateSprite();
 
+            // if chest was not opened before and items has not been placed, then add random loot to itemContainer
+            if (itemContainer[closestContainerIndex]->isEmpty())
+            {
+                // TODO hier kann noch ein etwas besserer Code zur generierung von Loot in einer Kiste rein
                 itemContainer[closestContainerIndex]->setRandomItems(3);
-
-            itemContainer[closestContainerIndex]->hasBeenOpened = true;
+            }
         }
         itemContainer[closestContainerIndex]->openInventory();
     }
-
-    player->update();
+    auto barbarPlayer = dynamic_cast<Entity::barbarPlayer*>(player.get());
+    if (barbarPlayer)
+    {
+        barbarPlayer->update();
+    }
 }
 
-Entity::Player* entityHandler::getPlayer() const
+Entity::Player *entityHandler::getPlayer() const
 {
     return player.get();
 }
@@ -133,11 +148,29 @@ void entityHandler::createFadingText(const std::string& text, const sf::Vector2f
     fadingTexts.emplace_back(std::make_unique<FadingText>(text, position, color));
 }
 
-void entityHandler::createPlayer(const b2Vec2& position)
+void entityHandler::createPlayer(const b2Vec2& position, const PlayerClass selectedClass, Inventory& hotbar)
 {
     if (!player)
     {
-        player = std::make_unique<Entity::Player>(100, 100, 200);
+        if (selectedClass == BARBAR)
+        {
+            player = std::make_unique<Entity::barbarPlayer>(100, 100, 200, "../../assets/Char_Barb_Sprite.png");
+
+            hotbar.getEmptySlot()->setItem(Item::createItem(Items::BroadSword));
+
+            player->getTraits()->at("Strength") += 2;
+        }
+        else
+        {
+            player = std::make_unique<Entity::barbarPlayer>(80, 80, 200, "../../assets/Char_Ranger_Sprite.png");
+
+            hotbar.getEmptySlot()->setItem(Item::createItem(Items::Bow));
+            Slot* arrowSlot {hotbar.getEmptySlot()};
+            arrowSlot->setItem(Item::createItem(Items::Arrow));
+            arrowSlot->setAmount(25);
+
+            player->getTraits()->at("Charisma") += 2;
+        }
         player->Spawn(m_WorldId, position);
     }
     else
@@ -148,7 +181,7 @@ void entityHandler::createPlayer(const b2Vec2& position)
     }
 }
 
-void entityHandler::createEnemy(const b2Vec2& position, std::vector<Item> _items, std::vector<int> _amounts)
+void entityHandler::createEnemy(const b2Vec2& position, std::vector<std::shared_ptr<Item>>& _items, std::vector<int> _amounts)
 {
     enemies.emplace_back(
         std::make_unique<meleeEnemy>(
@@ -244,8 +277,6 @@ void entityHandler::render(sf::RenderWindow& window)
         npc->render(window);
         npc->openGUI();
     }
-
-
 }
 
 void entityHandler::createProjectile()
@@ -262,7 +293,9 @@ void entityHandler::createItemContainer(Entity::CONTAINER_TYPE _type, int _inven
     itemContainer.back()->Spawn(m_WorldId, _position, 2);
 }
 
-void entityHandler::createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, const b2Vec2 _position, std::vector<Item> _items, std::vector<int> _amounts)
+void entityHandler::createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength,
+                                        const b2Vec2 _position, const std::vector<
+                                            std::shared_ptr<Item> >& _items, const std::vector<int>& _amounts)
 {
     itemContainer.emplace_back(std::make_unique<ItemContainer>(_inventorySize, _inventoryRowLength, _type));
     itemContainer.back()->setAllItems(_items, _amounts);

@@ -6,13 +6,14 @@
 #define ENTITYHANDLER_H
 #include <memory>
 
-#include "entities/movableEntities/Player.h"
+#include "entities/movableEntities/Player/Player.h"
 #include "entities/movableEntities/Enemies/Enemy.h"
 #include "entities/movableEntities/Projectile/Projectile.h"
 #include "entities/staticEntities/ItemContainer.h"
 #include "entities/staticEntities/Experience/Experience.h"
 #include "entities/staticEntities/Experience/FadingText.h"
 #include "entities/staticEntities/NPC/neutralNPC.h"
+#include "Menus/PlayerClassMenu.h"
 
 ///
 /// @brief entityHandler is a singleton class which manages all entities
@@ -48,13 +49,15 @@ public:
 
     ///
     /// @param position
+    /// @param selectedClass
+    /// @param hotbar
     /// creates a player at the given position
-    void createPlayer(const b2Vec2& position);
+    void createPlayer(const b2Vec2& position, PlayerClass selectedClass, Inventory& hotbar);
 
     ///
     /// @param position
     /// creates an enemy at the given position
-    void createEnemy(const b2Vec2& position, std::vector<Item> _items, std::vector<int> _amounts);
+    void createEnemy(const b2Vec2& position, std::vector<std::shared_ptr<Item>>& _items, std::vector<int> _amounts);
 
     ///
     /// @param position
@@ -81,7 +84,10 @@ public:
     /// @param _items
     /// @param _amounts
     void createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, b2Vec2 _position);
-    void createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, b2Vec2 _position, std::vector<Item> _items, std::vector<int> _amounts);
+
+    void createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength,
+                             b2Vec2 _position, const std::vector<std::
+                                 shared_ptr<Item> >& _items, const std::vector<int>& _amounts);
 
     void createExpNPC(const b2Vec2& position, std::string name);
     void createItemNPC(const b2Vec2& position, std::string name);
@@ -89,7 +95,7 @@ public:
     ///
     /// @param deltaTime
     /// updates all entities in the world
-    void updateEntities(float deltaTime);
+    void updateEntities(float deltaTime,Room& room ,bool inventoryVisible);
 
     ///
     ///removes enemies that are no longer alive

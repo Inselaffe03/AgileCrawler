@@ -3,11 +3,13 @@
 //
 #include "entityHandler.h"
 #include <algorithm>
-#include "entities/movableEntities/Player.h"
+#include "entities/movableEntities/Player/Player.h"
 #include "entities/movableEntities/Enemies/Enemy.h"
 #include "entities/movableEntities/Enemies/meleeEnemy.h"
+#include "entities/movableEntities/Player/barbarPlayer.h"
 #include "entities/staticEntities/NPC/experienceNPC.h"
 #include "entities/staticEntities/NPC/itemNPC.h"
+#include "Menus/PlayerClassMenu.h"
 #include "Inventory/InventoryManager.h"
 #include "Settings/AudioManager.h"
 #include "Settings/Settings.h"
@@ -126,8 +128,11 @@ void entityHandler::updateEntities(float deltaTime, Room& room,bool inventoryVis
         InventoryManager::removeInventory(INVENTORY_TYPES::OTHER);
     }
 
-
-    player->update();
+auto barbarPlayer = dynamic_cast<Entity::barbarPlayer*>(player.get());
+    if (barbarPlayer)
+    {
+        barbarPlayer->update();
+    }
 }
 
 Entity::Player *entityHandler::getPlayer() const
@@ -166,11 +171,29 @@ void entityHandler::createFadingText(const std::string& text, const sf::Vector2f
     fadingTexts.emplace_back(std::make_unique<FadingText>(text, position, color));
 }
 
-void entityHandler::createPlayer(const b2Vec2& position)
+void entityHandler::createPlayer(const b2Vec2& position, const PlayerClass selectedClass, Inventory& hotbar)
 {
     if (!player)
     {
-        player = std::make_unique<Entity::Player>(100, 100, 200);
+        if (selectedClass == BARBAR)
+        {
+            player = std::make_unique<Entity::barbarPlayer>(100, 100, 200, "../../assets/Char_Barb_Sprite.png");
+
+            hotbar.getEmptySlot()->setItem(Item::createItem(Items::BroadSword));
+
+            player->getTraits()->at("Strength") += 2;
+        }
+        else
+        {
+            player = std::make_unique<Entity::barbarPlayer>(80, 80, 200, "../../assets/Char_Ranger_Sprite.png");
+
+            hotbar.getEmptySlot()->setItem(Item::createItem(Items::Bow));
+            Slot* arrowSlot {hotbar.getEmptySlot()};
+            arrowSlot->setItem(Item::createItem(Items::Arrow));
+            arrowSlot->setAmount(25);
+
+            player->getTraits()->at("Charisma") += 2;
+        }
         player->Spawn(m_WorldId, position);
     }
     else
@@ -327,8 +350,6 @@ void entityHandler::render(sf::RenderWindow& window)
         npc->render(window);
         npc->openGUI();
     }
-
-
 }
 
 void entityHandler::createProjectile()

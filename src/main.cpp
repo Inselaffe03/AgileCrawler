@@ -28,6 +28,8 @@
 #include "Menus/DeathMenu.h"
 #include "Menus/PauseMenu.h"
 #include "entityHandler.h"
+#include "entities/movableEntities/Player/barbarPlayer.h"
+#include "Menus/PlayerClassMenu.h"
 #include "Settings/AudioManager.h"
 
 using namespace Entity;
@@ -35,7 +37,7 @@ using namespace Entity;
 /// Application states for main loop
 enum class AppState
 {
-    Menu, Settings, Credits, Game, Exit, GameLoop
+    Menu, Settings, Credits, Game, Exit, ClassSelection
 };
 
 /**
@@ -57,7 +59,8 @@ int main()
     ImGui::SFML::Init(m_Window);
 
 
-    AppState m_State = AppState::Menu;
+    AppState m_State {AppState::Menu};
+    PlayerClass selectedClass;
 
     // Main state machine loop
     while (m_State != AppState::Exit)
@@ -75,9 +78,9 @@ int main()
                 // 0=NewGame,1=LoadGame -> Game
                 // 2=Settings -> Settings, 3=Credits -> Credits, else Exit
                 if (m_Choice == 0)
-                    m_State = AppState::Game;
+                    m_State = AppState::ClassSelection;
                 else if (m_Choice == 1)
-                    m_State = AppState::Game; // Load game logic can be added later
+                    m_State = AppState::ClassSelection; // Load game logic can be added later
                 else if (m_Choice == 2)
                     m_State = AppState::Settings;
                 else if (m_Choice == 3)
@@ -193,8 +196,26 @@ int main()
                 break;
             }
 
-            case AppState::GameLoop:
+            case AppState::ClassSelection:
             {
+                PlayerClassMenu m_PlayerClassMenu(m_Window);
+                const int m_Choice = m_PlayerClassMenu.run();
+
+                if (m_Choice == 1)
+                {
+                    selectedClass = BARBAR;
+                    m_State = AppState::Game;
+                }
+                else if (m_Choice == 2)
+                {
+                    selectedClass = RANGER;
+                    m_State = AppState::Game;
+                }
+                else if (m_Choice == 3)
+                    m_State = AppState::Menu;
+                else if (m_Choice == -1)
+                    m_State = AppState::Exit;
+                break;
             }
 
             case AppState::Game:
@@ -279,9 +300,14 @@ int main()
                         {10, 10}
                 );
 
+                //creating an Inventory
+                Inventory hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
+                bool inventoryVisible {false};
+                bool playerTraitsVisible{false};
+
                 //creating a MovingItem a la manzke
                 b2Vec2 playerPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
-                entityHandler::getInstance().createPlayer(playerPosition);
+                entityHandler::getInstance().createPlayer(playerPosition, selectedClass, hotbar);
 
                 b2Vec2 enemyPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
                 //creating a melee enemy
@@ -293,10 +319,6 @@ int main()
 
                 npcPosition = {rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
                 entityHandler::getInstance().createItemNPC(npcPosition, "gregor");
-                //creating an Inventory
-                Inventory hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
-                bool inventoryVisible{false};
-                bool playerTraitsVisible{false};
 
                 bool m_GamePaused{false};
 
@@ -335,16 +357,19 @@ int main()
                         if (m_Choice == 1)
                         {
                             m_GamePaused = false;
-                        } else if (m_Choice == 2)
+                        }
+                        else if (m_Choice == 2)
                         {
                             SettingsMenu m_SettingsMenu(m_Window);
                             m_SettingsMenu.run();
                             continue;
-                        } else if (m_Choice == 3)
+                        }
+                        else if (m_Choice == 3)
                         {
                             m_State = AppState::Menu;
                             break;
-                        } else if (m_Choice == -1)
+                        }
+                        else if (m_Choice == -1)
                         {
                             m_State = AppState::Exit;
                             break;
@@ -362,7 +387,8 @@ int main()
                             {
                                 ImGui::SFML::ProcessEvent(event);
                             }
-                        } else
+                        }
+                        else
                         {
                             ImGui::SFML::ProcessEvent(event);
                         }
@@ -393,37 +419,56 @@ int main()
 
                     if (InputHandler::Instance()->keyPress(Settings::get().attackKey))
                     {
+                        if (dynamic_cast<barbarPlayer*>(player))
+                        {
+                            auto barbarPlayer = dynamic_cast<Entity::barbarPlayer*>(player);
+                            barbarPlayer->doAttack(m_WorldId);
+                        }
+                    }
+                        /*else if (dynamic_cast<rangerPlayer*>(player))
+                        {
+                            auto rangerPlayer = dynamic_cast<rangerPlayer*>(player);
+                            if (rangerPlayer->getWeapon() && rangerPlayer->getWeapon()->isSpawned())
+                            {
+                                rangerPlayer->doAttack(m_WorldId);
+                            }
+                        }*/
+                        /*
                         if (!arrowSpawned)
                         {
                             entityHandler::getInstance().createProjectile();
                             arrowSpawned = true;
+                            mousePosition = InputHandler::Instance()->getMousePosition(m_Window);
+                            b2Vec2 mousePos { static_cast<float>(mousePosition.x) / PPM, static_cast<float>(mousePosition.y) / PPM};
+                            entityHandler::getInstance().createEnemy(mousePos, enemyItems, {1});
                         }
-                        mousePosition = InputHandler::Instance()->getMousePosition(m_Window);
-                        b2Vec2 mousePos { static_cast<float>(mousePosition.x) / PPM, static_cast<float>(mousePosition.y) / PPM};
-                        entityHandler::getInstance().createEnemy(mousePos, enemyItems, {1});
-                    }
+                        */
 
                     // Up-Down Movement
                     if (InputHandler::Instance()->keyDown(Settings::get().moveForwardKey))
                     {
-                        player->setLinearVelocity({player->getLinearVelocity().x, -PLAYER_SPEED});
-                    } else if (InputHandler::Instance()->keyDown(Settings::get().moveBackwardKey))
+                        player->setLinearVelocity({ player->getLinearVelocity().x, -PLAYER_SPEED });
+                    }
+                    else if (InputHandler::Instance()->keyDown(Settings::get().moveBackwardKey))
                     {
-                        player->setLinearVelocity({player->getLinearVelocity().x, PLAYER_SPEED});
-                    } else
+                        player->setLinearVelocity({ player->getLinearVelocity().x, PLAYER_SPEED });
+                    }
+                    else
                     {
-                        player->setLinearVelocity({player->getLinearVelocity().x, 0});
+                        player->setLinearVelocity({ player->getLinearVelocity().x, 0 });
                     }
                     // Left-Right Movement
                     if (InputHandler::Instance()->keyDown(Settings::get().moveRightKey))
                     {
-                        player->setLinearVelocity({PLAYER_SPEED, player->getLinearVelocity().y});
-                    } else if (InputHandler::Instance()->keyDown(Settings::get().moveLeftKey))
+                        player->setLinearVelocity({ PLAYER_SPEED, player->getLinearVelocity().y });
+                    }
+                    else if (InputHandler::Instance()->keyDown(Settings::get().moveLeftKey))
                     {
-                        player->setLinearVelocity({-PLAYER_SPEED, player->getLinearVelocity().y});
-                    } else
+                        player->setLinearVelocity({ -PLAYER_SPEED, player->getLinearVelocity().y });
+                    }
+                    else
                     {
-                        player->setLinearVelocity({0, player->getLinearVelocity().y});
+                        player->setLinearVelocity({ 0, player->getLinearVelocity().y });
                     }
 
                     InputHandler::Instance()->update();
@@ -516,7 +561,7 @@ int main()
                         ArrowCooldown = 0;
                     } else
                     {
-                        ArrowCooldown++;
+                        ArrowCooldown += selectedClass == BARBAR ? 1 : 2; // Different cooldown based on class
                     }
                     //handle collisions
                     collisionHandler.handleCollision(m_WorldId);
@@ -568,7 +613,14 @@ int main()
                     //remove dead entities
                     entityHandler::getInstance().removeEnemies();
                     entityHandler::getInstance().removeProjectiles();
-
+                    if (dynamic_cast<barbarPlayer*>(player))
+                    {
+                        auto barbarPlayer = dynamic_cast<Entity::barbarPlayer*>(player);
+                        if (barbarPlayer->dequipWeaponNextCycle())
+                        {
+                            barbarPlayer->dequipWeapon();
+                        }
+                    }
                     //render imgui
                     ImGui::SFML::Render(m_Window);
                     //display everything

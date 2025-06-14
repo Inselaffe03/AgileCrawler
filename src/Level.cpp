@@ -176,15 +176,3 @@ bool Level::isBlockadeWest()
 {
     return this->blockWest;
 }
-
-bool Level::operator==(Level* other) const
-{
-    if (this ==  other)
-    {
-        return true;
-    }
-    else
-    {
-        return false;
-    }
-}

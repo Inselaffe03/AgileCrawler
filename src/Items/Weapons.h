@@ -1,12 +1,13 @@
-#ifndef POTIONS_H
-#define POTIONS_H
+#ifndef WEAPONS_H
+#define WEAPONS_H
 
 #include "Item.h"
 
 class Weapons : public Item
 {
 public:
-    Weapons(Items _id, int damage);
+    Weapons(Items _id, std::string name, int maxStackSize, int textureTopPos, int textureLeftPos, int textureWidth,
+            int textureHeight, int price, int damage);
 
     int getDamage() const;
 

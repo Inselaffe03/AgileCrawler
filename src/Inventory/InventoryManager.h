@@ -20,6 +20,8 @@ public:
 
     static void drawAllOpenInventories(sf::RenderWindow& window, sf::Event& event, int windowHeight, int windowWidth);
 
+    static void drawAllItems(sf::RenderWindow& window, const sf::Event& event, int windowHeight, int windowWidth);
+
 private:
     static inline std::map<INVENTORY_TYPES, Inventory *> OpenInventories; //Inline --> will be defined later
 };

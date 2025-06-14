@@ -18,6 +18,7 @@ const std::map<INVENTORY_TYPES, Inventory *>& InventoryManager::getAllInventorie
 }
 
 
+//Two separate loops to ensure that items are always rendered in front of the slots.
 void InventoryManager::drawAllOpenInventories(sf::RenderWindow& window, sf::Event& event, const int windowHeight,
                                               const int windowWidth)
 {
@@ -26,6 +27,12 @@ void InventoryManager::drawAllOpenInventories(sf::RenderWindow& window, sf::Even
     {
         inventory->drawSlots(window, event, windowHeight, windowWidth);
     }
+}
+
+
+void InventoryManager::drawAllItems(sf::RenderWindow& window, const sf::Event& event, const int windowHeight,
+                                    const int windowWidth)
+{
     for (const auto& [type, inventory]: OpenInventories)
     {
         inventory->drawItems(window, event, windowHeight, windowWidth);

@@ -54,18 +54,16 @@ class Item
 {
 protected:
     // texture stuff
-    std::string texturePath;
-    int textureTopPos {}, textureLeftPos {}, textureWidth {}, textureHeight {};
+    std::string texturePath { "../../assets/items_sprite.png" }; // Path to the texture file
+    int textureTopPos, textureLeftPos, textureWidth, textureHeight;
     sf::Texture m_texture;
     sf::Sprite m_sprite;
     std::vector<Effects> m_effects;
-    int m_price {};
-    ITEM_TYPE type {};
+    int m_price;
 
 public:
-    static std::shared_ptr<Item> createItem(Items _id);
+    ITEM_TYPE type {};
 
-    explicit Item(Items items);
 
     virtual ~Item() = default;
 
@@ -73,9 +71,10 @@ public:
     std::string name;
     int maxStackSize { 64 }; //Max stack size of the item
 
-    void setAttributesById(Items _id);
+    Item() = delete; //id 0 = empty slot
 
-    Item() = default; //id 0 = empty slot
+    Item(Items _id, std::string _name, int _maxStackSize, int _textureTopPos, int _textureLeftPos, int _textureWidth,
+         int _textureHeight, int _price);
 
     sf::Vector2f getPosition() const;
 
@@ -86,6 +85,16 @@ public:
     virtual std::string getAdditionalDisplayInfo(); //Displaying additional info such as damage, range, duration
 
     int getPrice() const;
+
+    const std::string& getTexturePath() const;
+
+    int getTextureTopPos() const;
+
+    int getTextureLeftPos() const;
+
+    int getTextureWidth() const;
+
+    int getTextureHeight() const;
 };
 
 #endif

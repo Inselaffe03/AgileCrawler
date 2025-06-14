@@ -18,6 +18,11 @@ SettingsMenu::SettingsMenu(sf::RenderWindow& window)
     { "Attack", &settings.attackKey, 4 },
     { "Open Inventory", &settings.inventoryKey, 5 },
     { "Open Player Traits", &settings.playerTraitsKey, 6 },
+    {"Hotbar Hotkey 1", &settings.hotbarHotkey1, 6},
+    {"Hotbar Hotkey 2", &settings.hotbarHotkey2, 7},
+    {"Hotbar Hotkey 3", &settings.hotbarHotkey3, 8},
+    {"Hotbar Hotkey 4", &settings.hotbarHotkey4, 9},
+    {"Hotbar Hotkey 5", &settings.hotbarHotkey5, 10}
     };
 }
 

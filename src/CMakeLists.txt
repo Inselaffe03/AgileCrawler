@@ -53,6 +53,8 @@ set( INVENTORY_SOURCE
         Inventory/PlayerInventory.h
         Inventory/InventoryManager.cpp
         Inventory/InventoryManager.h
+        Inventory/Hotbar.cpp
+        Inventory/Hotbar.h
 )
 
 set ( ITEM_SOURCE
@@ -66,6 +68,12 @@ set ( ITEM_SOURCE
         Items/Potions.h
         Items/Weapons.cpp
         Items/Weapons.h
+        Items/RangedWeapons.cpp
+        Items/RangedWeapons.h
+        Items/MeleeWeapon.cpp
+        Items/MeleeWeapon.h
+        Items/ItemFactory.cpp
+        Items/ItemFactory.h
 )
 
 set(Utilities_SOURCE

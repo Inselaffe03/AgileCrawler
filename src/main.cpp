@@ -32,6 +32,8 @@
 #include "Menus/PauseMenu.h"
 #include "entityHandler.h"
 #include "Menus/PlayerClassMenu.h"
+#include "Inventory/Hotbar.h"
+#include "Items/ItemFactory.h"
 
 using namespace Entity;
 
@@ -40,6 +42,9 @@ enum class AppState
 {
     Menu, Settings, Credits, Game, Exit, ClassSelection
 };
+
+
+
 
 
 /**
@@ -298,13 +303,16 @@ int main()
                 b2Vec2 enemyPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
                 //creating a melee enemy
 
-                std::vector<std::shared_ptr<Item>> enemyItems = {Item::createItem(Items::GreenStaff)};
+                std::vector<std::shared_ptr<Item>> enemyItems = {ItemFactory::createItem(Items::GreenStaff)};
                 entityHandler::getInstance().createEnemy(enemyPosition, enemyItems, {1});
                 b2Vec2 npcPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
                 entityHandler::getInstance().createExpNPC(npcPosition, "Achilles");
 
                 npcPosition = {rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
                 entityHandler::getInstance().createItemNPC(npcPosition, "gregor");
+                //creating an Inventory
+                Hotbar hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
+                bool inventoryVisible = false;
 
                 bool m_GamePaused{false};
 
@@ -405,6 +413,7 @@ int main()
 
                     if (InputHandler::Instance()->keyDown(Settings::get().attackKey))
                     {
+                        hotbar.handleAction();
                         if (!arrowSpawned)
                         {
                             entityHandler::getInstance().createProjectile();
@@ -415,6 +424,27 @@ int main()
                         }
 
                     }
+                    if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey1))
+                    {
+                        hotbar.setActiveSlotIndex(0, m_WorldId, player);
+                    }
+                    else if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey2))
+                    {
+                        hotbar.setActiveSlotIndex(1, m_WorldId, player);
+                    }
+                    else if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey3))
+                    {
+                        hotbar.setActiveSlotIndex(2, m_WorldId, player);
+                    }
+                    else if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey4))
+                    {
+                        hotbar.setActiveSlotIndex(3, m_WorldId, player);
+                    }
+                    else if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey5))
+                    {
+                        hotbar.setActiveSlotIndex(4, m_WorldId, player);
+                    }
+
 
                     // Up-Down Movement
                     if (InputHandler::Instance()->keyDown(Settings::get().moveForwardKey))
@@ -474,7 +504,8 @@ int main()
 
                     if (ImGui::Button("attack enemy"))
                     {
-                        auto &enemies = entityHandler::getInstance().getEnemies();
+                        player->doAttack(player, m_WorldId);
+                        auto& enemies = entityHandler::getInstance().getEnemies();
                         if (!enemies.empty())
                         {
                             auto &enemy = enemies.front();
@@ -556,9 +587,13 @@ int main()
 
                     entityHandler::getInstance().render(m_Window);
 
-                    if (inventoryVisible) //Draw all open inventories
+                    if (inventoryVisible) //Draw other Inventories if needed
                     {
                         InventoryManager::drawAllOpenInventories(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
+                        hotbar.drawActiveSlot(m_Window, WINDOW_HEIGHT, WINDOW_WIDTH);
+                        InventoryManager::drawAllItems(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
+                    }
+                    else //Hotbar is always visible
                     } else if (playerTraitsVisible)
                     {
                         entityHandler::getInstance().getPlayer()->renderTraits(m_Window, WINDOW_WIDTH / 5,
@@ -566,6 +601,7 @@ int main()
                     } else //Hotbar is always visible
                     {
                         hotbar.drawSlots(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
+                        hotbar.drawActiveSlot(m_Window, WINDOW_HEIGHT, WINDOW_WIDTH);
                         hotbar.drawItems(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                     }
 

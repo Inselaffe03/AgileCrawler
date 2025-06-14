@@ -11,6 +11,7 @@
 #include "../../Inventory/PlayerInventory.h"
 #include "imgui-SFML.h"
 #include "../../Items/Item.h"
+#include "Enemies/Weapon.h"
 
 #define PLAYER_SIZE 20
 
@@ -18,6 +19,8 @@ namespace Entity
 {
     class Player : public MovableEntity
     {
+        std::unique_ptr<MovableEntity> m_equipedItem;
+        b2JointId m_itemJoint;
         int m_level { 0 };
         int hp;
         int hpMax;
@@ -42,6 +45,8 @@ namespace Entity
 
         void damage(int damage);
 
+        void equipItem(b2WorldId worldId, const std::shared_ptr<Item>& item);
+
         int getHp();
 
         void setHp(int _hp);
@@ -58,6 +63,7 @@ namespace Entity
 
         auto getTraits() { return &m_traits; }
         int getLevel() const { return m_level; }
+        void doAttack(Player *player, const b2WorldId& worldId);
 
         void increaseTraits(std::string trait, int requiredExp);
 
@@ -70,6 +76,12 @@ namespace Entity
 
         float getSpeed() const { return m_speed; }
         void setSpeed(float _speed) { m_speed = _speed; }
+    private:
+        void equipWeapon(b2WorldId worldId);
+        int m_frameCounter { 0 };
+        std::unique_ptr<Entity::Weapon> m_weapon;
+        b2JointId m_weaponJoint;
+
     };
 }
 

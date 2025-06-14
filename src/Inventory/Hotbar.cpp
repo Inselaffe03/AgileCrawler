@@ -21,7 +21,8 @@ void Hotbar::setActiveSlotIndex(const int index, const b2WorldId worldId, Entity
     activeSlotIndex = index;
 
     const auto item {slots[activeSlotIndex].getItem()};
-    player->equipItem(worldId, item);
+    //TODO: Equip Items von Max mit dem Weapon Änderungen von Patrik verbinden
+    //player->equipItem(worldId, item);
 }
 
 Slot Hotbar::getActiveSlot() const

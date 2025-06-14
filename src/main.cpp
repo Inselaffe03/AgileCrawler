@@ -433,7 +433,6 @@ int main()
                             entityHandler::getInstance().createEnemy(mousePos, enemyItems, {1});
                         }
                         */
-                    }
                     if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey1))
                     {
                         hotbar.setActiveSlotIndex(0, m_WorldId, player);
@@ -596,9 +595,11 @@ int main()
 
                     entityHandler::getInstance().render(m_Window);
 
-                    if (inventoryVisible) //Draw other Inventories if needed
+                    if (inventoryVisible) //Draw all open Inventories
                     {
                         InventoryManager::drawAllOpenInventories(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
+                        hotbar.drawActiveSlot(m_Window, WINDOW_HEIGHT, WINDOW_WIDTH);
+                        InventoryManager::drawAllItems(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                     } else if (playerTraitsVisible)
                     {
                         entityHandler::getInstance().getPlayer()->renderTraits(m_Window, WINDOW_WIDTH / 5,

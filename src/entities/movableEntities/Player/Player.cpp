@@ -1,5 +1,6 @@
 #include "Player.h"
 
+#include "../../../Items/ItemFactory.h"
 using namespace Entity;
 
 Player::Player(int _hp, int _hpMax, int _xp, const std::string& texturePath) : MovableEntity(texturePath, 0, 0, 128, 128, 1.5f),
@@ -9,11 +10,11 @@ Player::Player(int _hp, int _hpMax, int _xp, const std::string& texturePath) : M
     font.loadFromFile("../../assets/fonts/arial.ttf");
 
     // TODO switch to not default items in inventory
-    inventory.getSlot(0).setItem(Item::createItem(Items::BusterSword));
+    inventory.getSlot(0).setItem(ItemFactory::createItem(Items::BusterSword));
     inventory.getSlot(0).setAmount(1);
-    inventory.getSlot(1).setItem(Item::createItem(Items::RegenerationPotion));
+    inventory.getSlot(1).setItem(ItemFactory::createItem(Items::RegenerationPotion));
     inventory.getSlot(1).setAmount(2);
-    inventory.getSlot(2).setItem(Item::createItem(Items::CrossbowBolt));
+    inventory.getSlot(2).setItem(ItemFactory::createItem(Items::CrossbowBolt));
     inventory.getSlot(2).setAmount(3);
 }
 

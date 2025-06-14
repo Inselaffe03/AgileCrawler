@@ -5,17 +5,17 @@
 #ifndef FH_PROJEKT_PLAYER_H
 #define FH_PROJEKT_PLAYER_H
 
-#include "SFML/Graphics.hpp"
-#include "MovableEntity.h"
-#include "../staticEntities/Experience/FadingText.h"
-#include "../../Inventory/PlayerInventory.h"
-#include "Enemies/Weapon.h"
-#include "../MovableEntity.h"
-#include "../../staticEntities/Experience/FadingText.h"
-#include "../../../Inventory/PlayerInventory.h"
 #include "imgui-SFML.h"
+#include "../MovableEntity.h"
+#include "../MovableEntity.h"
+#include "../../../Inventory/PlayerInventory.h"
+#include "../../../Inventory/PlayerInventory.h"
 #include "../../../Items/Item.h"
 #include "../../../Menus/PlayerClassMenu.h"
+#include "../../staticEntities/Experience/FadingText.h"
+#include "../../staticEntities/Experience/FadingText.h"
+#include "../Enemies/Weapon.h"
+#include "SFML/Graphics.hpp"
 
 #define PLAYER_SIZE 20
 

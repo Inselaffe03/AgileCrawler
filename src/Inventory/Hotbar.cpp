@@ -3,7 +3,7 @@
 #include <iostream>
 
 #include "InventoryManager.h"
-#include "../entities/movableEntities/Player.h"
+#include "../entities/movableEntities/Player/Player.h"
 
 
 namespace Entity

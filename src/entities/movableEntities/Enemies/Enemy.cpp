@@ -4,6 +4,7 @@
 
 #include "Enemy.h"
 #include "../../../entityHandler.h"
+#include "../../../Settings/AudioManager.h"
 
 using namespace Entity;
 namespace
@@ -46,6 +47,11 @@ void Enemy::onHit(int damage)
 
     m_currentHp -= damage;
     MovableEntity::onHit(damage);
+
+    AudioManager::getInstance().playSound("enemy_hit");
+
+    if (m_currentHp <= 0)
+        AudioManager::getInstance().playSound("enemy_death");
 
 }
 

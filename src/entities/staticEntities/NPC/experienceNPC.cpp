@@ -6,6 +6,7 @@
 #include <imgui.h>
 #include <array>
 #include "../../../entityHandler.h"
+#include "../../../Settings/AudioManager.h"
 
 namespace Entity
 {
@@ -15,6 +16,8 @@ namespace Entity
 
     void experienceNPC::drawMainContent()
     {
+        AudioManager::getInstance().playSound("experience_npc_greeting");
+
         auto player = entityHandler::getInstance().getPlayer();
         auto playerTraits = player->getTraits();
         int requiredExp = player->getLevel() * 10;
@@ -63,6 +66,7 @@ namespace Entity
             if (ImGui::Button("Upgrade", ImVec2(80, 0)) && canAfford)
             {
                 player->increaseTraits(options[i]);
+                AudioManager::getInstance().playSound("experience_npc_trade");
             }
 
             if (!canAfford)

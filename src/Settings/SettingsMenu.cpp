@@ -6,6 +6,7 @@
 
 #include "Settings.h"
 #include "../InputHandler.h"
+#include "AudioManager.h"
 
 SettingsMenu::SettingsMenu(sf::RenderWindow& window)
     : Menu(window), m_waitingForKey(-1), settings(Settings::get())
@@ -19,6 +20,9 @@ SettingsMenu::SettingsMenu(sf::RenderWindow& window)
     { "Open Inventory", &settings.inventoryKey, 5 },
     { "Open Player Traits", &settings.playerTraitsKey, 6 },
     };
+
+    m_previousMusicPath = AudioManager::getInstance().getCurrentMusicPath();
+    m_wasMusicPlaying   = AudioManager::getInstance().isMusicPlaying();
 }
 
 std::string keyToString(const sf::Keyboard::Key key) {
@@ -149,11 +153,23 @@ void SettingsMenu::renderMenu()
 
     if (ImGui::CollapsingHeader("Audio", ImGuiTreeNodeFlags_DefaultOpen))
     {
+        float prevVolAll     = settings.volAll;
+        float prevVolMusic   = settings.volMusic;
+        float prevVolEffects = settings.volEffects;
+
         ImGui::SliderFloat("Volume", &settings.volAll, 0.f, 100.f);
         ImGui::SliderFloat("Music", &settings.volMusic, 0.f, 100.f);
         ImGui::SliderFloat("NPC", &settings.volNPC, 0.f, 100.f);
         ImGui::SliderFloat("Effects", &settings.volEffects, 0.f, 100.f);
         ImGui::SliderFloat("Font Size", &settings.fontSize, 1.f, 5.f);
+
+        // Change Volume instant if changed
+        if (settings.volAll != prevVolAll)
+            AudioManager::getInstance().setMasterVolume(settings.volAll);
+        if (settings.volMusic != prevVolMusic)
+            AudioManager::getInstance().setMusicVolume(settings.volMusic);
+        if (settings.volEffects != prevVolEffects)
+            AudioManager::getInstance().setEffectsVolume(settings.volEffects);
     }
 
     if (ImGui::CollapsingHeader("Keybinds", ImGuiTreeNodeFlags_DefaultOpen))
@@ -201,13 +217,26 @@ void SettingsMenu::renderMenu()
 
     if (ImGui::Button("<< Save & Back", ImVec2(c_buttonWidth, 40)))
     {
+        AudioManager::getInstance().setMusicVolume(settings.volMusic);
+        AudioManager::getInstance().setEffectsVolume(settings.volEffects);
+        AudioManager::getInstance().setMasterVolume(settings.volAll);
+
         settings.save();
         settings.bindKeys();
+
+        ImGuiIO& io{ImGui::GetIO()};
+        io.FontGlobalScale = settings.fontSize;
+
+        // Musik ggf. wiederherstellen
+        if (m_wasMusicPlaying && !m_previousMusicPath.empty())
+        {
+            AudioManager::getInstance().playMusic(m_previousMusicPath, true);
+        }
+
         m_choice = 0;
         m_shouldExit = true;
-        ImGuiIO& io{ImGui::GetIO()};
-        io.FontGlobalScale = settings.fontSize; // or any other value hardcoded or loaded from your config logic
     }
+
     ImGui::SameLine();
     if (ImGui::Button("Reset Keybinds", ImVec2(c_buttonWidth, 40)))
     {

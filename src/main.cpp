@@ -27,14 +27,12 @@
 #include "Items/Item.h"
 #include "Inventory/Inventory.h"
 #include "Inventory/InventoryManager.h"
-#include "Inventory/Slot.h"
-#include "entities/staticEntities/Experience/Experience.h"
-#include "entities/staticEntities/Experience/FadingText.h"
 #include "Menus/DeathMenu.h"
 #include "Menus/PauseMenu.h"
 #include "entityHandler.h"
 #include "entities/movableEntities/Player/barbarPlayer.h"
 #include "Menus/PlayerClassMenu.h"
+#include "Settings/AudioManager.h"
 #include "levelGenerator.h"
 
 using namespace Entity;
@@ -44,7 +42,6 @@ enum class AppState
 {
     Menu, Settings, Credits, Game, Exit, ClassSelection
 };
-
 
 /**
  * @brief Entry point of the AgileCrawler application.
@@ -76,6 +73,7 @@ int main()
             case AppState::Menu:
             {
                 // Display Start Menu and capture choice
+                AudioManager::getInstance().playMusic("../../assets/sounds/music/startmenu_music.ogg", true);
                 StartMenu m_StartMenu(m_Window);
                 const int m_Choice = m_StartMenu.run();
 
@@ -85,7 +83,7 @@ int main()
                 if (m_Choice == 0)
                     m_State = AppState::ClassSelection;
                 else if (m_Choice == 1)
-                    m_State = AppState::ClassSelection; // Load game logic can be added later)
+                    m_State = AppState::ClassSelection; // Load game logic can be added later
                 else if (m_Choice == 2)
                     m_State = AppState::Settings;
                 else if (m_Choice == 3)
@@ -97,6 +95,8 @@ int main()
 
             case AppState::Settings:
             {
+                AudioManager::getInstance().stopMusic();
+                AudioManager::getInstance().playMusic("../../assets/sounds/music/settings_menu_music.ogg", true);
                 SettingsMenu m_SettingsMenu(m_Window);
                 const int m_Choice = m_SettingsMenu.run();
 
@@ -109,6 +109,12 @@ int main()
                 // Empty credits screen with back button
                 bool b_Back = false;
                 sf::Clock m_CreditsClock;
+
+                // Initialisiere den AudioManager
+                AudioManager::getInstance().init();
+
+                // Starte Hintergrundmusik
+                AudioManager::getInstance().playMusic("../../assets/sounds/music/background_music.ogg", true);
 
                 while (m_Window.isOpen() && !b_Back)
                 {
@@ -217,7 +223,14 @@ int main()
 
             case AppState::Game:
             {
-                //==========================Initialization START==========================
+                //==========================Initialization START==========================//
+
+                // Initialisiere den AudioManager
+                AudioManager::getInstance().init();
+
+                // Starte Hintergrundmusik
+                AudioManager::getInstance().playMusic("../../assets/sounds/music/background_music.ogg", true);
+
                 // Initialize Box2D world
                 b2WorldDef worldDef = b2DefaultWorldDef();
                 worldDef.gravity = b2Vec2{0, 0};

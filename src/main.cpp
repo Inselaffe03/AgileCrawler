@@ -313,7 +313,7 @@ int main()
 
                 b2Vec2 meleeEnemyPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
                 //creating a melee enemy
-                std::vector<std::shared_ptr<Item>> enemyItems = {Item::createItem(Items::GreenStaff)};
+                std::vector<std::shared_ptr<Item>> enemyItems = {ItemFactory::createItem(Items::GreenStaff)};
                 entityHandler::getInstance().createEnemy(meleeEnemyPosition, enemyItems, {1}, MELEE);
 
                 b2Vec2 rangedEnemyPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};

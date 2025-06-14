@@ -233,7 +233,7 @@ void Player::renderText(sf::RenderWindow &window, int leftPos, int topPos, std::
 void Player::equipWeapon(const b2WorldId worldId)
 {
     // Create and spawn the weapon
-    m_weapon = std::make_unique<Weapon>(10);
+    m_weapon = std::make_unique<Weapon>(10, "../../assets/sword.png");
 
     // Get enemy position and spawn weapon nearby
     b2Vec2 enemyPos = getPosition();

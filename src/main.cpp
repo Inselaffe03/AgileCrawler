@@ -264,10 +264,10 @@ int main()
                 InputHandler::Instance()->bindKey(sf::Keyboard::Escape);
 
                 // create a chestsa
-                entityHandler::getInstance().createItemContainer(
+                /**entityHandler::getInstance().createItemContainer(
                         CONTAINER_TYPE::CHEST, 10, 5,
                         {10, 10}
-                );
+                );**/
 
                 //creating a MovingItem a la manzke
                 b2Vec2 playerPosition { Level.currentRoom->player_spawn };
@@ -535,6 +535,7 @@ int main()
                                             Level.currentRoom->chests_in_room[c]->Despawn();
                                         }
                                     }
+                                    entityHandler::getInstance().removeAllItemContainer();
                                     //since there are only 4 possible positions for doors, there are only 4 possible results for the direction key
                                     int int_door_x {static_cast<int>(Level.currentRoom->door_positions[i].x)};
                                     int int_door_y {static_cast<int>(Level.currentRoom->door_positions[i].y)};
@@ -546,23 +547,27 @@ int main()
                                         case (26): //North
                                             std::cout << "North transition triggered." << std::endl;
                                         Level.goNorth(); // simulate press
+                                        player->setPosition(Level.currentRoom->south_spawn);
                                         break;
                                         case (16): //West
                                             std::cout << "West transition triggered." << std::endl;
                                         Level.goWest();
+                                        player->setPosition(Level.currentRoom->east_spawn);
                                         break;
                                         case (67): //East
                                             std::cout << "East transition triggered." << std::endl;
                                         Level.goEast();
+                                        player->setPosition(Level.currentRoom->west_spawn);
                                         break;
                                         case (55):
                                             std::cout << "South transition triggered." << std::endl;
                                         Level.goSouth();
+                                        player->setPosition(Level.currentRoom->north_spawn);
                                         break;
                                     }
 
                                     //updating player
-                                    player->setPosition(Level.currentRoom->player_spawn);
+                                    //player->setPosition(Level.currentRoom->player_spawn);
 
                                     //set to true to handle spawns later on
                                     roomWasChanged = true;

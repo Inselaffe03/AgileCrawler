@@ -15,6 +15,7 @@ class Level {
     int X;
     int Y;
 
+    bool revisit;
     bool blockWest;
     bool blockEast;
     bool blockNorth;

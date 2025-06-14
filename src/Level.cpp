@@ -18,6 +18,7 @@ Level::Level(int maxRoomNumber)
     this->roomNumber = std::rand() % maxRoomNumber;
     this->X = 0;
     this->Y = 0;
+    this->revisit = false;
     this->blockNorth = false;
     this->blockSouth = false;
     this->blockEast = false;
@@ -36,6 +37,7 @@ Level::Level(int maxRoomNumber, int roomNumber)
     this->roomNumber = roomNumber;
     this->X = 0;
     this->Y = 0;
+    this->revisit = false;
     this->blockNorth = false;
     this->blockSouth = false;
     this->blockEast = false;

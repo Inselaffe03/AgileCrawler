@@ -90,6 +90,8 @@ set(Utilities_SOURCE
         Menus/PlayerClassMenu.h
         Settings/AudioManager.cpp
         Settings/AudioManager.h
+        entities/movableEntities/Enemies/rangedEnemy.cpp
+        entities/movableEntities/Enemies/rangedEnemy.h
 )
 
 set(OPENAL_DLL "${CMAKE_BINARY_DIR}/_deps/sfml-src/extlibs/bin/x64/OpenAL32.dll")

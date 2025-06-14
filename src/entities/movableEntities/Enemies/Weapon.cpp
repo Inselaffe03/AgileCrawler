@@ -6,8 +6,8 @@
 
 using namespace Entity;
 
-Weapon::Weapon(int _damage)
-    : MovableEntity("../../assets/sword.png", 0, 0, 20, 92, 1), m_damage { _damage }
+Weapon::Weapon(int _damage, std::string _texturepath)
+    : MovableEntity(_texturepath, 0, 0, 20, 92, 1), m_damage { _damage }
 {
 }
 

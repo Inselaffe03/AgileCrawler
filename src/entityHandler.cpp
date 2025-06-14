@@ -204,7 +204,7 @@ void entityHandler::createPlayer(const b2Vec2& position, const PlayerClass selec
     }
 }
 
-void entityHandler::createEnemy(const b2Vec2& position, std::vector<std::shared_ptr<Item>>& _items, std::vector<int> _amounts)
+void entityHandler::createEnemy(const b2Vec2& position, std::vector<std::shared_ptr<Item>>& _items, std::vector<int> _amounts, ENEMY_TYPE _enemyType)
 {
 
     int difficulty = Settings::get().difficulty;
@@ -352,10 +352,10 @@ void entityHandler::render(sf::RenderWindow& window)
     }
 }
 
-void entityHandler::createProjectile()
+void entityHandler::createProjectile(b2Vec2 position, b2Rot rotation)
 {
     projectiles.emplace_back(
-        Projectile::createAndFireFromPlayer(getPlayer()->getPosition(), getPlayer()->getRotation(), m_WorldId,
+        Projectile::createAndFireFromPlayer(position, rotation, m_WorldId,
                                             "../../assets/Arrow_Sprite.png", 52, 12, 0.8f)
     );
 }

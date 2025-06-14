@@ -57,7 +57,7 @@ public:
     ///
     /// @param position
     /// creates an enemy at the given position
-    void createEnemy(const b2Vec2& position, std::vector<std::shared_ptr<Item>>& _items, std::vector<int> _amounts);
+    void createEnemy(const b2Vec2& position, std::vector<std::shared_ptr<Item>>& _items, std::vector<int> _amounts, Entity::ENEMY_TYPE _enemyType);
 
     ///
     /// @param position
@@ -75,7 +75,7 @@ public:
 
     ///
     ///creates a projectile at the players position
-    void createProjectile();
+    void createProjectile(b2Vec2 position, b2Rot rotation);
 
     ///
     /// @param _inventorySize size of the itemContainers inventory

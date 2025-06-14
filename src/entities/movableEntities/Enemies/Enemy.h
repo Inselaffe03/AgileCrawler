@@ -13,16 +13,21 @@
 
 namespace Entity
 {
+    enum ENEMY_TYPE {
+        MELEE,
+        RANGED,
+    };
+
     class Enemy : public MovableEntity
     {
     public:
         Enemy() = delete;
 
         Enemy(int damage, int experience, int maxHp, int currentHp, float attackRange,
-              float movementSpeed): MovableEntity("../../assets/Skeleton_Enemy.png", 0, 0, 128, 128, 1.5f),
+              float movementSpeed, ENEMY_TYPE enemyType): MovableEntity("../../assets/Skeleton_Enemy.png", 0, 0, 128, 128, 1.5f),
                                     m_damage { damage }, m_experience { experience },
                                     m_maxHp { maxHp }, m_currentHp { currentHp }, m_attackRange { attackRange },
-                                    m_movementSpeed { movementSpeed }
+                                    m_movementSpeed { movementSpeed }, m_enemyType {enemyType}
         {
         }
 
@@ -66,12 +71,15 @@ namespace Entity
         void setDropItems(std::vector<std::shared_ptr<Item>>& _dropItems, std::vector<int>& _amounts);
         b2Vec2 getNextMovement() const {return m_nextMovement;}
         void setNextMovement(b2Vec2 nextMovement) {m_nextMovement = nextMovement;}
+
+        ENEMY_TYPE getEnemyType() {return m_enemyType;}
     protected:
         int m_currentHp;
         int m_maxHp;
         int m_damage;
         int m_experience;
 
+        ENEMY_TYPE m_enemyType;
         float m_attackRange;
         float m_movementSpeed;
 

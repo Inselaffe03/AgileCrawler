@@ -309,11 +309,15 @@ int main()
                 b2Vec2 playerPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
                 entityHandler::getInstance().createPlayer(playerPosition, selectedClass, hotbar);
 
-                b2Vec2 enemyPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
+                b2Vec2 meleeEnemyPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
                 //creating a melee enemy
-
                 std::vector<std::shared_ptr<Item>> enemyItems = {Item::createItem(Items::GreenStaff)};
-                entityHandler::getInstance().createEnemy(enemyPosition, enemyItems, {1});
+                entityHandler::getInstance().createEnemy(meleeEnemyPosition, enemyItems, {1}, MELEE);
+
+                b2Vec2 rangedEnemyPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
+                //creating a ranged enemy
+                entityHandler::getInstance().createEnemy(rangedEnemyPosition, enemyItems, {1}, RANGED);
+
                 b2Vec2 npcPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
                 entityHandler::getInstance().createExpNPC(npcPosition, "Achilles");
 

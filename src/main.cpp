@@ -313,20 +313,20 @@ int main()
                 b2Vec2 playerPosition { Level.currentRoom->player_spawn };
                 entityHandler::getInstance().createPlayer(playerPosition, selectedClass, hotbar);
 
-                b2Vec2 meleeEnemyPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
-                //creating a melee enemy
                 std::vector<std::shared_ptr<Item>> enemyItems = {ItemFactory::createItem(Items::GreenStaff)};
+                /*b2Vec2 meleeEnemyPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
+                //creating a melee enemy
                 entityHandler::getInstance().createEnemy(meleeEnemyPosition, enemyItems, {1}, MELEE);
 
                 b2Vec2 rangedEnemyPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
                 //creating a ranged enemy
                 entityHandler::getInstance().createEnemy(rangedEnemyPosition, enemyItems, {1}, RANGED);
-
-                b2Vec2 npcPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
+*/
+                /*b2Vec2 npcPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
                 entityHandler::getInstance().createExpNPC(npcPosition, "Achilles");
 
                 npcPosition = {rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
-                entityHandler::getInstance().createItemNPC(npcPosition, "gregor");
+                entityHandler::getInstance().createItemNPC(npcPosition, "gregor");*/
 
                 bool m_GamePaused{false};
 
@@ -688,7 +688,7 @@ int main()
                             for (int e {0}; e<Level.currentRoom->getNumberOfEnemySpawns(); e++)
                             {
                                 temp_spawnPosition = Level.currentRoom->enemy_spawns[e];
-                                entityHandler::getInstance().createEnemy(temp_spawnPosition, enemyItems, {1});
+                                entityHandler::getInstance().createEnemy(temp_spawnPosition, enemyItems, {1}, RANGED);
                             }
                         }
 

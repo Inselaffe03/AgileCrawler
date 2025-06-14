@@ -292,7 +292,7 @@ int main()
                 );
 
                 //creating an Inventory
-                Inventory hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
+                Hotbar hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
                 bool inventoryVisible {false};
                 bool playerTraitsVisible{false};
 
@@ -310,9 +310,7 @@ int main()
 
                 npcPosition = {rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
                 entityHandler::getInstance().createItemNPC(npcPosition, "gregor");
-                //creating an Inventory
-                Hotbar hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
-                bool inventoryVisible = false;
+
 
                 bool m_GamePaused{false};
 
@@ -593,8 +591,7 @@ int main()
                         hotbar.drawActiveSlot(m_Window, WINDOW_HEIGHT, WINDOW_WIDTH);
                         InventoryManager::drawAllItems(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                     }
-                    else //Hotbar is always visible
-                    } else if (playerTraitsVisible)
+                    else if (playerTraitsVisible)
                     {
                         entityHandler::getInstance().getPlayer()->renderTraits(m_Window, WINDOW_WIDTH / 5,
                                                                                WINDOW_HEIGHT / 3);

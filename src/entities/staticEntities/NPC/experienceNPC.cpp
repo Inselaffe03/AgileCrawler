@@ -17,7 +17,7 @@ namespace Entity
     {
         auto player = entityHandler::getInstance().getPlayer();
         auto playerTraits = player->getTraits();
-        float discountFactor = 1.0f - 0.02f * entityHandler::getInstance().getPlayer()->getTraits().at("Charisma");
+        float discountFactor = 1.0f - 0.02f * entityHandler::getInstance().getPlayer()->getTraits()->at("Charisma");
         int requiredExp = (player->getLevel() * 10) * discountFactor;
         int currentExp = player->getExp();
 
@@ -79,7 +79,7 @@ namespace Entity
 
     void experienceNPC::drawFooterContent()
     {
-        float discountFactor = 1.0f - 0.02f * entityHandler::getInstance().getPlayer()->getTraits().at("Charisma");
+        float discountFactor = 1.0f - 0.02f * entityHandler::getInstance().getPlayer()->getTraits()->at("Charisma");
         int requiredExp = entityHandler::getInstance().getPlayer()->getLevel() * 10 * discountFactor;
         ImGui::TextColored(ImVec4(0.9f, 0.4f, 0.4f, 1.0f),
                            "Each upgrade costs %d experience points", requiredExp);

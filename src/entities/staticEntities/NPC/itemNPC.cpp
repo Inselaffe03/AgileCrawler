@@ -20,7 +20,7 @@ void Entity::itemNPC::drawMainContent()
 {
     int playerGold { entityHandler::getInstance().getPlayer()->getInventory().getGold() };
     int id { 1 };
-    float discountFactor = 1.0f - 0.02f * entityHandler::getInstance().getPlayer()->getTraits().at("Charisma");
+    float discountFactor = 1.0f - 0.02f * entityHandler::getInstance().getPlayer()->getTraits()->at("Charisma");
     // Player stats info
     ImGui::TextColored(ImVec4(0.8f, 0.8f, 0.8f, 1.0f), "Gold: %d", playerGold);
     ImGui::Separator();
@@ -68,8 +68,8 @@ void Entity::itemNPC::drawMainContent()
             else if (inventorySpaceEmpty)
             {
                 const std::shared_ptr<Item> newItem { ItemFactory::createItem(static_cast<Items>(id - 1)) };
-                inventorySpace->setItem(newItem);
-                inventorySpace->setAmount(1);
+                inventorySpaceEmpty->setItem(newItem);
+                inventorySpaceEmpty->setAmount(1);
                 entityHandler::getInstance().getPlayer()->getInventory().addGold(-itemPrice);
             }
             else

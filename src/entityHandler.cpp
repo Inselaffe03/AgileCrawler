@@ -10,6 +10,7 @@
 #include "entities/staticEntities/NPC/itemNPC.h"
 #include "Menus/PlayerClassMenu.h"
 #include "Inventory/InventoryManager.h"
+#include "Items/ItemFactory.h"
 using namespace Entity;
 std::unique_ptr<entityHandler> entityHandler::m_instance = nullptr;
 
@@ -152,7 +153,7 @@ void entityHandler::createPlayer(const b2Vec2& position, const PlayerClass selec
         {
             player = std::make_unique<Entity::Player>(100, 100, 200, "../../assets/Char_Barb_Sprite.png");
 
-            hotbar.getEmptySlot()->setItem(Item::createItem(Items::BroadSword));
+            hotbar.getEmptySlot()->setItem(ItemFactory::createItem(Items::BroadSword));
 
             player->getTraits()->at("Strength") += 2;
         }
@@ -160,9 +161,9 @@ void entityHandler::createPlayer(const b2Vec2& position, const PlayerClass selec
         {
             player = std::make_unique<Entity::Player>(80, 80, 200, "../../assets/Char_Ranger_Sprite.png");
 
-            hotbar.getEmptySlot()->setItem(Item::createItem(Items::Bow));
+            hotbar.getEmptySlot()->setItem(ItemFactory::createItem(Items::Bow));
             Slot* arrowSlot {hotbar.getEmptySlot()};
-            arrowSlot->setItem(Item::createItem(Items::Arrow));
+            arrowSlot->setItem(ItemFactory::createItem(Items::Arrow));
             arrowSlot->setAmount(25);
 
             player->getTraits()->at("Charisma") += 2;

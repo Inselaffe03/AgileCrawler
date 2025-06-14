@@ -25,6 +25,9 @@ public:
     void setMusicVolume(float volume);     // 0 - 100
     void setEffectsVolume(float volume);   // 0 - 100
 
+    std::string getCurrentMusicPath() const;
+    bool isMusicPlaying() const;
+
 private:
     AudioManager();
     ~AudioManager() = default;

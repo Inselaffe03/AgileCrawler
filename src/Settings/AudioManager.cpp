@@ -133,3 +133,13 @@ void AudioManager::setEffectsVolume(float volume)
         sound.setVolume((m_effectsVolume / 100.f) * m_masterVolume);
     }
 }
+
+std::string AudioManager::getCurrentMusicPath() const
+{
+    return m_currentMusicPath;
+}
+
+bool AudioManager::isMusicPlaying() const
+{
+    return m_music.getStatus() == sf::Music::Playing;
+}

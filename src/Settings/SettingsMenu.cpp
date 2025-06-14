@@ -20,6 +20,9 @@ SettingsMenu::SettingsMenu(sf::RenderWindow& window)
     { "Open Inventory", &settings.inventoryKey, 5 },
     { "Open Player Traits", &settings.playerTraitsKey, 6 },
     };
+
+    m_previousMusicPath = AudioManager::getInstance().getCurrentMusicPath();
+    m_wasMusicPlaying   = AudioManager::getInstance().isMusicPlaying();
 }
 
 std::string keyToString(const sf::Keyboard::Key key) {
@@ -220,11 +223,20 @@ void SettingsMenu::renderMenu()
 
         settings.save();
         settings.bindKeys();
+
+        ImGuiIO& io{ImGui::GetIO()};
+        io.FontGlobalScale = settings.fontSize;
+
+        // Musik ggf. wiederherstellen
+        if (m_wasMusicPlaying && !m_previousMusicPath.empty())
+        {
+            AudioManager::getInstance().playMusic(m_previousMusicPath, true);
+        }
+
         m_choice = 0;
         m_shouldExit = true;
-        ImGuiIO& io{ImGui::GetIO()};
-        io.FontGlobalScale = settings.fontSize; // or any other value hardcoded or loaded from your config logic
     }
+
     ImGui::SameLine();
     if (ImGui::Button("Reset Keybinds", ImVec2(c_buttonWidth, 40)))
     {

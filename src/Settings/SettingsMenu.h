@@ -57,6 +57,9 @@ private:
      * @return True if the key is already assigned elsewhere, false otherwise.
      */
     bool isKeyAlreadyAssigned(int keyCode, int excludeId) const;
+
+    std::string m_previousMusicPath;
+    bool m_wasMusicPlaying = false;
 };
 
 #endif //SETTINGSMENU_H

@@ -1,9 +1,9 @@
 #include "Player.h"
 #include "imgui-SFML.h"
-#include "../../Items/Item.h"
-#include "../../Items/ItemFactory.h"
-#include "../../Items/Weapons.h"
-#include "Enemies/Weapon.h"
+#include "../../../Items/Item.h"
+#include "../../../Items/ItemFactory.h"
+#include "../../../Items/Weapons.h"
+#include "../Enemies/Weapon.h"
 
 class MeleeWeapon;
 using namespace Entity;
@@ -83,14 +83,8 @@ void Player::equipItem(const b2WorldId worldId, const std::shared_ptr<Item>& ite
     m_itemJoint = b2CreateWeldJoint(worldId, &weldDef);
 }
 
-void Player::render(sf::RenderWindow& window)
-{
-    if (m_weapon)
-    {
-        m_weapon->render(window);
-    }
-void Player::render(sf::RenderWindow& window)
-{
+
+void Player::render(sf::RenderWindow& window) {
     m_frameCounter++;
 
     MovableEntity::render(window);

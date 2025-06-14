@@ -12,7 +12,7 @@
 #include "imgui-SFML.h"
 #include "../../../Items/Item.h"
 #include "../../../Menus/PlayerClassMenu.h"
-#include "Enemies/Weapon.h"
+#include "../../movableEntities/Enemies/Weapon.h"
 
 #define PLAYER_SIZE 20
 
@@ -81,7 +81,6 @@ namespace Entity
         void setSpeed(float _speed) { m_speed = _speed; }
     private:
         void equipWeapon(b2WorldId worldId);
-        int m_frameCounter { 0 };
         std::unique_ptr<Entity::Weapon> m_weapon;
         b2JointId m_weaponJoint;
 

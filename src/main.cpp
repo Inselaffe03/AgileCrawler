@@ -414,7 +414,7 @@ int main()
                             auto barbarPlayer = dynamic_cast<Entity::barbarPlayer*>(player);
                             barbarPlayer->doAttack(m_WorldId);
                         }
-                    }
+
                         /*else if (dynamic_cast<rangerPlayer*>(player))
                         {
                             auto rangerPlayer = dynamic_cast<rangerPlayer*>(player);

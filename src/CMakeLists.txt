@@ -92,7 +92,13 @@ set(Utilities_SOURCE
         Menus/PauseMenu.h
         Menus/PlayerClassMenu.cpp
         Menus/PlayerClassMenu.h
+        Settings/AudioManager.cpp
+        Settings/AudioManager.h
 )
+
+set(OPENAL_DLL "${CMAKE_BINARY_DIR}/_deps/sfml-src/extlibs/bin/x64/OpenAL32.dll")
+
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/src")
 
 add_executable(agilecrawler main.cpp
         Constants.h
@@ -104,6 +110,13 @@ add_executable(agilecrawler main.cpp
         ${Utilities_SOURCE}
 )
 
-target_link_libraries(agilecrawler PRIVATE sfml-graphics)
+target_link_libraries(agilecrawler PRIVATE sfml-graphics sfml-audio)
 target_link_libraries(agilecrawler PRIVATE ImGui-SFML::ImGui-SFML)
 target_link_libraries(agilecrawler PRIVATE box2d)
+
+add_custom_command(TARGET agilecrawler POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${OPENAL_DLL}"
+        $<TARGET_FILE_DIR:agilecrawler>
+        COMMENT "Copying OpenAL32.dll to runtime dir"
+)

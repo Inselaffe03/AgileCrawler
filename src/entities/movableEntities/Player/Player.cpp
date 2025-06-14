@@ -1,4 +1,5 @@
 #include "Player.h"
+#include "../../../Settings/AudioManager.h"
 
 #include "../../../Items/ItemFactory.h"
 using namespace Entity;
@@ -21,6 +22,11 @@ Player::Player(int _hp, int _hpMax, int _xp, const std::string& texturePath) : M
 void Player::damage(const int damage) {
     hp -= damage;
     onHit(damage);
+
+    AudioManager::getInstance().playSound("player_hit");
+
+    if (hp <= 0)
+        AudioManager::getInstance().playSound("player_death");
 }
 
 void Player::render(sf::RenderWindow& window)

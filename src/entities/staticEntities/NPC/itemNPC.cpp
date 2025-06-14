@@ -8,6 +8,7 @@
 #include <imgui.h>
 #include "../../../entityHandler.h"
 #include "../../../Items/ItemFactory.h"
+#include "../../../Settings/AudioManager.h"
 
 std::vector<std::array<std::string, 3> > getItemNamesAndDescriptionAndPrice();
 
@@ -18,6 +19,8 @@ Entity::itemNPC::itemNPC(const std::string& name)
 
 void Entity::itemNPC::drawMainContent()
 {
+    AudioManager::getInstance().playSound("item_npc_greeting");
+
     int playerGold { entityHandler::getInstance().getPlayer()->getInventory().getGold() };
     int id { 1 };
     // Player stats info
@@ -69,6 +72,8 @@ void Entity::itemNPC::drawMainContent()
                 inventorySpaceEmpty->setItem(newItem);
                 inventorySpaceEmpty->setAmount(1);
                 entityHandler::getInstance().getPlayer()->getInventory().addGold(-itemPrice);
+
+                AudioManager::getInstance().playSound("item_npc_trade");
             }
             else
             {

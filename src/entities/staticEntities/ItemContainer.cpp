@@ -1,6 +1,7 @@
 #include "ItemContainer.h"
 #include "../../Inventory/InventoryManager.h"
 #include "../../Items/ItemFactory.h"
+#include "../../Settings/AudioManager.h"
 
 using namespace Entity;
 
@@ -68,11 +69,26 @@ void ItemContainer::clearAllItems()
 
 void ItemContainer::openInventory()
 {
+    if (!wasOpenedByPlayer) {
+        AudioManager::getInstance().playSound("chest_open");
+        wasOpenedByPlayer = true;
+
+        if (containerType == CONTAINER_TYPE::LOOTBAG)
+            AudioManager::getInstance().playSound("chest_open");
+        else
+            AudioManager::getInstance().playSound("chest_open");
+
+        if (containerType == CONTAINER_TYPE::IRON_CHEST || containerType == CONTAINER_TYPE::GOLD_CHEST) {
+                containerState = CONTAINER_STATE::OPEN;
+                updateSprite();
+        }
+    }
     InventoryManager::addOrSetInventory(&inventory, INVENTORY_TYPES::OTHER);
 }
 
 void ItemContainer::closeInventory()
 {
+    AudioManager::getInstance().playSound("chest_close");
     InventoryManager::removeInventory(INVENTORY_TYPES::OTHER);
 }
 

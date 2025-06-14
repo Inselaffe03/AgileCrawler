@@ -1,6 +1,7 @@
 #include "ItemContainer.h"
 #include "../../Inventory/InventoryManager.h"
 #include "../../Settings/AudioManager.h"
+#include "../../Items/ItemFactory.h"
 
 using namespace Entity;
 
@@ -47,14 +48,14 @@ void ItemContainer::setRandomItems(const int amount)
 
     for (int i = 0; i < amount; i++)
     {
-        inventory.getSlot(i).setItem(Item::createItem(static_cast<Items>(distr(gen))));
+        inventory.getSlot(i).setItem(ItemFactory::createItem(static_cast<Items>(distr(gen))));
         inventory.getSlot(i).setAmount(ceil(inventory.getSlot(i).getItem()->maxStackSize * distr2(gen)));
     }
 
 }
 void ItemContainer::clearItem(const int pos)
 {
-    inventory.getSlot(pos).setItem(Item::createItem(Items::None));
+    inventory.getSlot(pos).setItem(ItemFactory::createItem(Items::None));
     inventory.getSlot(pos).setAmount(0);
 }
 

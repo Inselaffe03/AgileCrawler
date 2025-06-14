@@ -6,9 +6,8 @@
 class Potions final : public Item
 {
 public:
-    Potions(Items _id, int _duration);
-
-    explicit Potions(Items _id);
+    Potions(Items _id, std::string name, int maxStackSize, int textureTopPos, int textureLeftPos, int textureWidth,
+            int textureHeight, int price, int _duration);
 
     std::string getAdditionalDisplayInfo() override;
 

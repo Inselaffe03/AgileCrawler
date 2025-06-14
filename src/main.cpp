@@ -31,6 +31,8 @@
 #include "entities/movableEntities/Player/barbarPlayer.h"
 #include "Menus/PlayerClassMenu.h"
 #include "Settings/AudioManager.h"
+#include "Inventory/Hotbar.h"
+#include "Items/ItemFactory.h"
 
 using namespace Entity;
 
@@ -301,7 +303,7 @@ int main()
                 );
 
                 //creating an Inventory
-                Inventory hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
+                Hotbar hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
                 bool inventoryVisible {false};
                 bool playerTraitsVisible{false};
 
@@ -423,12 +425,13 @@ int main()
 
                     if (InputHandler::Instance()->keyPress(Settings::get().attackKey))
                     {
+                        hotbar.handleAction();
                         if (dynamic_cast<barbarPlayer*>(player))
                         {
                             auto barbarPlayer = dynamic_cast<Entity::barbarPlayer*>(player);
                             barbarPlayer->doAttack(m_WorldId);
                         }
-                    }
+
                         /*else if (dynamic_cast<rangerPlayer*>(player))
                         {
                             auto rangerPlayer = dynamic_cast<rangerPlayer*>(player);
@@ -447,15 +450,36 @@ int main()
                             entityHandler::getInstance().createEnemy(mousePos, enemyItems, {1});
                         }
                         */
+                    }
+                    if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey1))
+                    {
+                        hotbar.setActiveSlotIndex(0, m_WorldId, player);
+                    }
+                    else if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey2))
+                    {
+                        hotbar.setActiveSlotIndex(1, m_WorldId, player);
+                    }
+                    else if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey3))
+                    {
+                        hotbar.setActiveSlotIndex(2, m_WorldId, player);
+                    }
+                    else if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey4))
+                    {
+                        hotbar.setActiveSlotIndex(3, m_WorldId, player);
+                    }
+                    else if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey5))
+                    {
+                        hotbar.setActiveSlotIndex(4, m_WorldId, player);
+                    }
 
                     // Up-Down Movement
                     if (InputHandler::Instance()->keyDown(Settings::get().moveForwardKey))
                     {
-                        player->setLinearVelocity({ player->getLinearVelocity().x, -PLAYER_SPEED });
+                        player->setLinearVelocity({ player->getLinearVelocity().x, -entityHandler::getInstance().getPlayer()->getSpeed() });
                     }
                     else if (InputHandler::Instance()->keyDown(Settings::get().moveBackwardKey))
                     {
-                        player->setLinearVelocity({ player->getLinearVelocity().x, PLAYER_SPEED });
+                        player->setLinearVelocity({ player->getLinearVelocity().x, entityHandler::getInstance().getPlayer()->getSpeed() });
                     }
                     else
                     {
@@ -464,11 +488,11 @@ int main()
                     // Left-Right Movement
                     if (InputHandler::Instance()->keyDown(Settings::get().moveRightKey))
                     {
-                        player->setLinearVelocity({ PLAYER_SPEED, player->getLinearVelocity().y });
+                        player->setLinearVelocity({ entityHandler::getInstance().getPlayer()->getSpeed(), player->getLinearVelocity().y });
                     }
                     else if (InputHandler::Instance()->keyDown(Settings::get().moveLeftKey))
                     {
-                        player->setLinearVelocity({ -PLAYER_SPEED, player->getLinearVelocity().y });
+                        player->setLinearVelocity({ -entityHandler::getInstance().getPlayer()->getSpeed(), player->getLinearVelocity().y });
                     }
                     else
                     {
@@ -506,13 +530,14 @@ int main()
 
                     if (ImGui::Button("attack enemy"))
                     {
-                        auto &enemies = entityHandler::getInstance().getEnemies();
+                        player->doAttack(player, m_WorldId);
+                        auto& enemies = entityHandler::getInstance().getEnemies();
                         if (!enemies.empty())
                         {
                             auto &enemy = enemies.front();
                             if (enemy->isSpawned())
                             {
-                                enemy->setCurrentHp(enemy->getCurrentHp() - 20);
+                                enemy->setCurrentHp(enemy->getCurrentHp() - entityHandler::getInstance().getPlayer()->getDamage());
                                 enemy->onHit(20);
                             }
                         }
@@ -591,13 +616,17 @@ int main()
                     if (inventoryVisible) //Draw all open inventories
                     {
                         InventoryManager::drawAllOpenInventories(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
-                    } else if (playerTraitsVisible)
+                        hotbar.drawActiveSlot(m_Window, WINDOW_HEIGHT, WINDOW_WIDTH);
+                        InventoryManager::drawAllItems(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
+                    }
+                    else if (playerTraitsVisible)
                     {
                         entityHandler::getInstance().getPlayer()->renderTraits(m_Window, WINDOW_WIDTH / 5,
                                                                                WINDOW_HEIGHT / 3);
                     } else //Hotbar is always visible
                     {
                         hotbar.drawSlots(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
+                        hotbar.drawActiveSlot(m_Window, WINDOW_HEIGHT, WINDOW_WIDTH);
                         hotbar.drawItems(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                     }
 

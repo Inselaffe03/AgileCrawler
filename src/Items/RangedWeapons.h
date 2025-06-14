@@ -8,7 +8,9 @@ class RangedWeapons final : public Weapons
 public:
     RangedWeapons() = delete;
 
-    RangedWeapons(Items _id, int damage, float velocity);
+    RangedWeapons(Items _id, std::string name, int maxStackSize, int textureTopPos, int textureLeftPos,
+                  int textureWidth,
+                  int textureHeight, int price, int damage, float _velocity);
 
     std::string getAdditionalDisplayInfo() override;
 

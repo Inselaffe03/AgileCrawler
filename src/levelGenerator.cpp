@@ -208,7 +208,7 @@ void levelGenerator::goNorth()
         //chooses the correct Room
         loadRoomSet();
         this->room_index = this->levels[this->level_index].getRoom();
-        currentRoom = &room_list[room_index];
+        this->currentRoom = &room_list[room_index];;
         currentRoom->setIsRoomLoaded(true);
         currentRoom->load();
 
@@ -247,7 +247,7 @@ void levelGenerator::goSouth()
         //chooses the correct Room
         loadRoomSet();
         this->room_index = this->levels[this->level_index].getRoom();
-        currentRoom = &room_list[room_index];
+        this->currentRoom = &room_list[room_index];;
         currentRoom->setIsRoomLoaded(true);
         currentRoom->load();
 
@@ -286,7 +286,7 @@ void levelGenerator::goEast()
         //chooses the correct Room
         loadRoomSet();
         this->room_index = this->levels[this->level_index].getRoom();
-        currentRoom = &room_list[room_index];
+        this->currentRoom = &room_list[room_index];;
         currentRoom->setIsRoomLoaded(true);
         currentRoom->load();
 
@@ -324,7 +324,7 @@ void levelGenerator::goWest()
         //chooses the correct Room
         loadRoomSet();
         this->room_index = this->levels[this->level_index].getRoom();
-        currentRoom = &room_list[room_index];
+        this->currentRoom = &room_list[room_index];;
         currentRoom->setIsRoomLoaded(true);
         currentRoom->load();
 
@@ -428,7 +428,7 @@ void levelGenerator::generateRequiredRooms(int x, int y)
     this->levels[level_index].setRoomSet(0);
     loadRoomSet();
     this->room_index = this->levels[this->level_index].getRoom();
-    currentRoom = &room_list[room_index];
+    this->currentRoom = &room_list[room_index];;
     currentRoom->setIsRoomLoaded(true);
     currentRoom->load();
 
@@ -463,7 +463,7 @@ void levelGenerator::generateRequiredRooms(int x, int y)
     this->levels[level_index].setRoomSet(0);
     loadRoomSet();
     this->room_index = this->levels[this->level_index].getRoom();
-    currentRoom = &room_list[room_index];
+    this->currentRoom = &room_list[room_index];;
     currentRoom->setIsRoomLoaded(true);
     currentRoom->load();**/
 

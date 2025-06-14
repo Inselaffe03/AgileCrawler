@@ -233,8 +233,7 @@ int main()
                 // Boolean value for handling multiple things after a room change
                 bool roomWasChanged {false};
                 //Choosing the current room
-                Room *currentRoom{&room_list[0]};
-                currentRoom->setIsRoomCleared(true);
+                Level.currentRoom->setIsRoomCleared(true);
 
                 // Calculate physics scaling
                 const float m_WidthBox2D = WINDOW_WIDTH / PPM;
@@ -297,18 +296,18 @@ int main()
 
                 //creating a MovingItem a la manzke
                 b2Vec2 playerPosition { Level.currentRoom->player_spawn };
-                entityHandler::getInstance().createPlayer(playerPosition);
+                entityHandler::getInstance().createPlayer(playerPosition, selectedClass, hotbar);
 
-                b2Vec2 enemyPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
+                //b2Vec2 enemyPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
                 //creating a melee enemy
 
                 std::vector<std::shared_ptr<Item>> enemyItems = {Item::createItem(Items::GreenStaff)};
-                entityHandler::getInstance().createEnemy(enemyPosition, enemyItems, {1});
+                /**entityHandler::getInstance().createEnemy(enemyPosition, enemyItems, {1});
                 b2Vec2 npcPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
                 entityHandler::getInstance().createExpNPC(npcPosition, "Achilles");
 
                 npcPosition = {rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
-                entityHandler::getInstance().createItemNPC(npcPosition, "gregor");
+                entityHandler::getInstance().createItemNPC(npcPosition, "gregor");**/
 
                 bool m_GamePaused{false};
 
@@ -530,7 +529,8 @@ int main()
                     }
 
                     // Update loop
-                    entityHandler::getInstance().updateEntities(deltaTime, *currentRoom, inventoryVisible);
+
+                    entityHandler::getInstance().updateEntities(deltaTime, *Level.currentRoom, inventoryVisible);
 
                     // update player rotation
                     b2Vec2 relativePos{
@@ -647,7 +647,7 @@ int main()
                             for (int e {0}; e<Level.currentRoom->getNumberOfEnemySpawns(); e++)
                             {
                                 temp_spawnPosition = Level.currentRoom->enemy_spawns[e];
-                                entityHandler::getInstance().createEnemy(temp_spawnPosition, {Item(Items::GreenStaff)}, {1});
+                                entityHandler::getInstance().createEnemy(temp_spawnPosition, enemyItems, {1});
                             }
                         }
 

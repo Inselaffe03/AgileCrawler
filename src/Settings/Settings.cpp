@@ -26,6 +26,7 @@ void Settings::bindKeys() const
     InputHandler::Instance()->bindKey(moveBackwardKey);
     InputHandler::Instance()->bindKey(attackKey);
     InputHandler::Instance()->bindKey(inventoryKey);
+    InputHandler::Instance()->bindKey(playerTraitsKey);
     InputHandler::Instance()->bindKey(hotbarHotkey1);
     InputHandler::Instance()->bindKey(hotbarHotkey2);
     InputHandler::Instance()->bindKey(hotbarHotkey3);
@@ -41,6 +42,7 @@ void Settings::loadDefaults()
     volNPC = 100;
     volEffects = 100;
     difficulty = 2;
+    fontSize = 1;
     loadDefaultKeys();
 }
 
@@ -52,6 +54,7 @@ void Settings::loadDefaultKeys()
     moveRightKey = static_cast<int>(sf::Keyboard::D);
     attackKey = static_cast<int>(sf::Keyboard::Space);
     inventoryKey = static_cast<int>(sf::Keyboard::E);
+    playerTraitsKey = static_cast<int>(sf::Keyboard::C);
     hotbarHotkey1 = static_cast<int>(sf::Keyboard::Num1);
     hotbarHotkey2 = static_cast<int>(sf::Keyboard::Num2);
     hotbarHotkey3 = static_cast<int>(sf::Keyboard::Num3);
@@ -88,6 +91,7 @@ void Settings::load()
         else if (key == "moveRightKey") moveRightKey = std::stoi(value);
         else if (key == "attackKey") attackKey = std::stoi(value);
         else if (key == "inventoryKey") inventoryKey = std::stoi(value);
+        else if (key == "playerTraitsKey") playerTraitsKey = std::stoi(value);
         else if (key == "hotbarHotkey1") hotbarHotkey1 = std::stoi(value);
         else if (key == "hotbarHotkey2") hotbarHotkey2 = std::stoi(value);
         else if (key == "hotbarHotkey3") hotbarHotkey3 = std::stoi(value);
@@ -112,6 +116,7 @@ void Settings::save() const
     file << "moveRightKey = " << moveRightKey << "\n";
     file << "attackKey = " << attackKey << "\n";
     file << "inventoryKey = " << inventoryKey << "\n";
+    file << "playerTraitsKey = " << playerTraitsKey << "\n";
     file << "hotbarHotkey1 = " << hotbarHotkey1 << "\n";
     file << "hotbarHotkey2 = " << hotbarHotkey2 << "\n";
     file << "hotbarHotkey3 = " << hotbarHotkey3 << "\n";

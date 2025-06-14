@@ -17,6 +17,7 @@ SettingsMenu::SettingsMenu(sf::RenderWindow& window)
     { "Strafe Right", &settings.moveRightKey, 3 },
     { "Attack", &settings.attackKey, 4 },
     { "Open Inventory", &settings.inventoryKey, 5 },
+    { "Open Player Traits", &settings.playerTraitsKey, 6 },
     {"Hotbar Hotkey 1", &settings.hotbarHotkey1, 6},
     {"Hotbar Hotkey 2", &settings.hotbarHotkey2, 7},
     {"Hotbar Hotkey 3", &settings.hotbarHotkey3, 8},
@@ -157,6 +158,7 @@ void SettingsMenu::renderMenu()
         ImGui::SliderFloat("Music", &settings.volMusic, 0.f, 100.f);
         ImGui::SliderFloat("NPC", &settings.volNPC, 0.f, 100.f);
         ImGui::SliderFloat("Effects", &settings.volEffects, 0.f, 100.f);
+        ImGui::SliderFloat("Font Size", &settings.fontSize, 1.f, 5.f);
     }
 
     if (ImGui::CollapsingHeader("Keybinds", ImGuiTreeNodeFlags_DefaultOpen))
@@ -208,6 +210,8 @@ void SettingsMenu::renderMenu()
         settings.bindKeys();
         m_choice = 0;
         m_shouldExit = true;
+        ImGuiIO& io{ImGui::GetIO()};
+        io.FontGlobalScale = settings.fontSize; // or any other value hardcoded or loaded from your config logic
     }
     ImGui::SameLine();
     if (ImGui::Button("Reset Keybinds", ImVec2(c_buttonWidth, 40)))

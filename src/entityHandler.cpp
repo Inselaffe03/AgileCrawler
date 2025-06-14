@@ -10,6 +10,7 @@
 #include "entities/staticEntities/NPC/itemNPC.h"
 #include "Inventory/InventoryManager.h"
 #include "Settings/AudioManager.h"
+#include "Settings/Settings.h"
 
 using namespace Entity;
 std::unique_ptr<entityHandler> entityHandler::m_instance = nullptr;
@@ -182,13 +183,63 @@ void entityHandler::createPlayer(const b2Vec2& position)
 
 void entityHandler::createEnemy(const b2Vec2& position, std::vector<std::shared_ptr<Item>>& _items, std::vector<int> _amounts)
 {
-    enemies.emplace_back(
-        std::make_unique<meleeEnemy>(
-            10, 10, 100, 100, 2.73f, 2.5f)
-    );
+
+    int difficulty = Settings::get().difficulty;
+
+    float hpMultiplier = 1.0f;
+    float damageMultiplier = 1.0f;
+    float movementSpeedMultiplier = 1.0f;
+
+    switch (difficulty)
+    {
+        case 0: // Easy
+            hpMultiplier = 0.75f;
+            damageMultiplier = 0.75f;
+            movementSpeedMultiplier = 0.9f;
+            break;
+        case 1: // Normal
+            hpMultiplier = 1.0f;
+            damageMultiplier = 1.0f;
+            movementSpeedMultiplier = 1.0f;
+            break;
+        case 2: // Hard
+            hpMultiplier = 1.5f;
+            damageMultiplier = 1.25f;
+            movementSpeedMultiplier = 1.1f;
+            break;
+        default:
+            std::cerr << "Unbekannter Schwierigkeitsgrad: " << difficulty << ", nutze Standardwerte.\n";
+            break;
+    }
+
+    int baseHp = 100;
+    int baseDamage = 10;
+    float baseAttackRange = 2.73f;
+    float baseMovementSpeed = 2.5f;
+    int baseExperience = 10;
+
+    int hp = static_cast<int>(baseHp * hpMultiplier);
+    int dmg = static_cast<int>(baseDamage * damageMultiplier);
+    float movementSpeed = baseMovementSpeed * movementSpeedMultiplier;
+
+    enemies.emplace_back(std::make_unique<meleeEnemy>(
+        dmg,
+        baseExperience,
+        hp,
+        hp,
+        baseAttackRange,
+        movementSpeed
+    ));
 
     enemies.back()->Spawn(m_WorldId, position);
     enemies.back()->setDropItems(_items, _amounts);
+
+    // Debug-Output
+    std::cout << "Gegner erstellt: HP=" << hp
+              << ", Schaden=" << dmg
+              << ", Bewegung=" << movementSpeed
+              << ", Schwierigkeit=" << difficulty
+              << std::endl;
 }
 
 void entityHandler::createExperience(const b2Vec2& position, int expAmount)

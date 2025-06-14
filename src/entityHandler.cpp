@@ -11,6 +11,9 @@
 #include "entities/staticEntities/NPC/itemNPC.h"
 #include "Menus/PlayerClassMenu.h"
 #include "Inventory/InventoryManager.h"
+#include "Settings/AudioManager.h"
+#include "Settings/Settings.h"
+
 using namespace Entity;
 std::unique_ptr<entityHandler> entityHandler::m_instance = nullptr;
 
@@ -70,42 +73,62 @@ void entityHandler::updateEntities(float deltaTime, Room& room,bool inventoryVis
     float distanceToClosestContainer{CHEST_OPEN_DISTANCE};
     for (int i = 0; i < itemContainer.size(); i++)
     {
+        auto const& container = itemContainer[i];
+
         // update if a lootbag is empty, remove it
-        if (itemContainer[i]->getContainerType() == CONTAINER_TYPE::LOOTBAG &&
-            CONTAINER_STATE::OPEN == itemContainer[i]->containerState &&
-            itemContainer[i]->isEmpty())
+        if (container->getContainerType() == CONTAINER_TYPE::LOOTBAG &&
+            container->containerState == CONTAINER_STATE::OPEN &&
+            container->isEmpty() &&
+            container->wasOpenedByPlayer)
         {
             itemContainer.erase(itemContainer.begin() + i);
+            --i;
             continue;
         }
 
         // find index of the closest itemContainer thats in distance
-        if (itemContainer[i]->isSpawned() &&
-            b2Distance(itemContainer[i]->getPosition(), player->getPosition()) < distanceToClosestContainer)
+        if (container->isSpawned())
         {
-            closestContainerIndex = i;
-        }
-    }
-    if (-1 == closestContainerIndex)
-    {
-        InventoryManager::removeInventory(INVENTORY_TYPES::OTHER);
-    } else
-    {
-        if (CONTAINER_STATE::CLOSED == itemContainer[closestContainerIndex]->containerState && inventoryVisible)
-        {
-            itemContainer[closestContainerIndex]->containerState = CONTAINER_STATE::OPEN;
-            itemContainer[closestContainerIndex]->updateSprite();
+            float distance = b2Distance(container->getPosition(), player->getPosition());
 
-            // if chest was not opened before and items has not been placed, then add random loot to itemContainer
-            if (itemContainer[closestContainerIndex]->isEmpty())
+            if (distance < distanceToClosestContainer)
             {
-                // TODO hier kann noch ein etwas besserer Code zur generierung von Loot in einer Kiste rein
-                itemContainer[closestContainerIndex]->setRandomItems(3);
+                closestContainerIndex = i;
+                distanceToClosestContainer = distance;
             }
         }
-        itemContainer[closestContainerIndex]->openInventory();
     }
-    auto barbarPlayer = dynamic_cast<Entity::barbarPlayer*>(player.get());
+
+
+    if (closestContainerIndex != -1 && inventoryVisible)
+    {
+        auto const& container = itemContainer[closestContainerIndex];
+
+        if (container->containerState == CONTAINER_STATE::CLOSED)
+        {
+            container->wasOpenedByPlayer = true;
+            container->containerState = CONTAINER_STATE::OPEN;
+            container->updateSprite();
+
+            if (container->isEmpty())
+            {
+                container->setRandomItems(3); // optionally generate loot
+            }
+
+            if (container->getContainerType() == CONTAINER_TYPE::LOOTBAG)
+                AudioManager::getInstance().playSound("chest_open"); // same sound as chest
+            else
+                AudioManager::getInstance().playSound("chest_open");
+        }
+
+        container->openInventory();
+    }
+    else
+    {
+        InventoryManager::removeInventory(INVENTORY_TYPES::OTHER);
+    }
+
+auto barbarPlayer = dynamic_cast<Entity::barbarPlayer*>(player.get());
     if (barbarPlayer)
     {
         barbarPlayer->update();
@@ -183,13 +206,63 @@ void entityHandler::createPlayer(const b2Vec2& position, const PlayerClass selec
 
 void entityHandler::createEnemy(const b2Vec2& position, std::vector<std::shared_ptr<Item>>& _items, std::vector<int> _amounts)
 {
-    enemies.emplace_back(
-        std::make_unique<meleeEnemy>(
-            10, 10, 100, 100, 2.73f, 2.5f)
-    );
+
+    int difficulty = Settings::get().difficulty;
+
+    float hpMultiplier = 1.0f;
+    float damageMultiplier = 1.0f;
+    float movementSpeedMultiplier = 1.0f;
+
+    switch (difficulty)
+    {
+        case 0: // Easy
+            hpMultiplier = 0.75f;
+            damageMultiplier = 0.75f;
+            movementSpeedMultiplier = 0.9f;
+            break;
+        case 1: // Normal
+            hpMultiplier = 1.0f;
+            damageMultiplier = 1.0f;
+            movementSpeedMultiplier = 1.0f;
+            break;
+        case 2: // Hard
+            hpMultiplier = 1.5f;
+            damageMultiplier = 1.25f;
+            movementSpeedMultiplier = 1.1f;
+            break;
+        default:
+            std::cerr << "Unbekannter Schwierigkeitsgrad: " << difficulty << ", nutze Standardwerte.\n";
+            break;
+    }
+
+    int baseHp = 100;
+    int baseDamage = 10;
+    float baseAttackRange = 2.73f;
+    float baseMovementSpeed = 2.5f;
+    int baseExperience = 10;
+
+    int hp = static_cast<int>(baseHp * hpMultiplier);
+    int dmg = static_cast<int>(baseDamage * damageMultiplier);
+    float movementSpeed = baseMovementSpeed * movementSpeedMultiplier;
+
+    enemies.emplace_back(std::make_unique<meleeEnemy>(
+        dmg,
+        baseExperience,
+        hp,
+        hp,
+        baseAttackRange,
+        movementSpeed
+    ));
 
     enemies.back()->Spawn(m_WorldId, position);
     enemies.back()->setDropItems(_items, _amounts);
+
+    // Debug-Output
+    std::cout << "Gegner erstellt: HP=" << hp
+              << ", Schaden=" << dmg
+              << ", Bewegung=" << movementSpeed
+              << ", Schwierigkeit=" << difficulty
+              << std::endl;
 }
 
 void entityHandler::createExperience(const b2Vec2& position, int expAmount)

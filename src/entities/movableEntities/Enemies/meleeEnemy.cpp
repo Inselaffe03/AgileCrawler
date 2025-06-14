@@ -148,17 +148,24 @@ void meleeEnemy::doAttack(Player* player, const b2WorldId& worldId, Room& room)
             b2RevoluteJoint_EnableMotor(m_weaponJoint, true);
             float angle = b2RevoluteJoint_GetAngle(m_weaponJoint);
             if (angle <= -0.45f * PI)
+            {
                 m_weapon->attack(20);
+                player->onHit(m_weapon->getDamage());
+            }
             else if (angle >= 0.45f * PI)
+            {
                 m_weapon->attack(-20);
+                player->onHit(m_weapon->getDamage());
+            }
         }
+
     }
 }
 
 void meleeEnemy::equipWeapon(const b2WorldId worldId)
 {
     // Create and spawn the weapon
-    m_weapon = std::make_unique<Weapon>(10);
+    m_weapon = std::make_unique<Weapon>(m_damage);
 
     // Get enemy position and spawn weapon nearby
     b2Vec2 enemyPos = getPosition();
@@ -200,8 +207,6 @@ void meleeEnemy::render(sf::RenderWindow& window)
     {
         this->m_weapon->render(window);
     }
-
-
 }
 
 void meleeEnemy::Despawn()

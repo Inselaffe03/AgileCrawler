@@ -6,6 +6,7 @@
 #include "../Player/Player.h"
 #include <cmath>
 #include <memory>
+#include "../../../Settings/AudioManager.h"
 
 Projectile::Projectile(std::string texturePath, int textureTopPos, int textureLeftPos, int textureWidth,
                        int textureHeight,
@@ -88,6 +89,8 @@ std::unique_ptr<Projectile> Projectile::createAndFireFromPlayer(b2Vec2 position,
     projectile->setLinearVelocity(velocity);
     projectile->setRotation(b2MakeRot(adjustedRotationRad));
 
+    AudioManager::getInstance().playSound("projectile_fire");
+
     return projectile;
 }
 
@@ -106,6 +109,3 @@ void Projectile::setDamage(int damage) {
 int Projectile::getDamage() {
     return m_damage;
 }
-
-
-

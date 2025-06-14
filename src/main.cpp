@@ -31,17 +31,15 @@
 #include "Menus/DeathMenu.h"
 #include "Menus/PauseMenu.h"
 #include "entityHandler.h"
+#include "Menus/PlayerClassMenu.h"
 
 using namespace Entity;
 
 /// Application states for main loop
 enum class AppState
 {
-    Menu, Settings, Credits, Game, Exit, GameLoop
+    Menu, Settings, Credits, Game, Exit, ClassSelection
 };
-
-
-
 
 
 /**
@@ -56,14 +54,15 @@ int main()
     int ArrowCooldown = 0;
     // Create SFML window and initialize ImGui-SFML
     sf::RenderWindow m_Window(
-        sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
-        "AgileCrawler"
+            sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
+            "AgileCrawler"
     );
     m_Window.setFramerateLimit(FPS);
     ImGui::SFML::Init(m_Window);
 
 
-    AppState m_State = AppState::Menu;
+    AppState m_State {AppState::Menu};
+    PlayerClass selectedClass;
 
     // Main state machine loop
     while (m_State != AppState::Exit)
@@ -80,9 +79,9 @@ int main()
                 // 0=NewGame,1=LoadGame -> Game
                 // 2=Settings -> Settings, 3=Credits -> Credits, else Exit
                 if (m_Choice == 0)
-                    m_State = AppState::Game;
+                    m_State = AppState::ClassSelection;
                 else if (m_Choice == 1)
-                    m_State = AppState::Game; // Load game logic can be added later)
+                    m_State = AppState::ClassSelection; // Load game logic can be added later)
                 else if (m_Choice == 2)
                     m_State = AppState::Settings;
                 else if (m_Choice == 3)
@@ -131,10 +130,10 @@ int main()
                     constexpr float c_padding = 300.0f;
                     const sf::Vector2u c_winSize = m_Window.getSize();
 
-                    ImGui::SetNextWindowPos(ImVec2(2*c_padding, c_padding), ImGuiCond_Always);
+                    ImGui::SetNextWindowPos(ImVec2(2 * c_padding, c_padding), ImGuiCond_Always);
                     ImGui::SetNextWindowSize(
-                        ImVec2(c_winSize.x - 4*c_padding, c_winSize.y - 2 * c_padding),
-                        ImGuiCond_Always
+                            ImVec2(c_winSize.x - 4 * c_padding, c_winSize.y - 2 * c_padding),
+                            ImGuiCond_Always
                     );
 
 
@@ -145,8 +144,8 @@ int main()
                                  ImGuiWindowFlags_NoResize |
                                  ImGuiWindowFlags_AlwaysAutoResize |
                                  ImGuiWindowFlags_NoMove
-                                 );
-                    ImGui::TextColored(ImVec4(1.0f, 0.0f, 1.0f, 1.0f),"Agile Crawler");
+                    );
+                    ImGui::TextColored(ImVec4(1.0f, 0.0f, 1.0f, 1.0f), "Agile Crawler");
 
                     ImGui::Spacing();
                     ImGui::Separator();
@@ -190,8 +189,26 @@ int main()
                 break;
             }
 
-            case AppState::GameLoop:
+            case AppState::ClassSelection:
             {
+                PlayerClassMenu m_PlayerClassMenu(m_Window);
+                const int m_Choice = m_PlayerClassMenu.run();
+
+                if (m_Choice == 1)
+                {
+                    selectedClass = BARBAR;
+                    m_State = AppState::Game;
+                }
+                else if (m_Choice == 2)
+                {
+                    selectedClass = RANGER;
+                    m_State = AppState::Game;
+                }
+                else if (m_Choice == 3)
+                    m_State = AppState::Menu;
+                else if (m_Choice == -1)
+                    m_State = AppState::Exit;
+                break;
             }
 
             case AppState::Game:
@@ -199,9 +216,9 @@ int main()
                 //==========================Initialization START==========================
                 // Initialize Box2D world
                 b2WorldDef worldDef = b2DefaultWorldDef();
-                worldDef.gravity = b2Vec2 { 0, 0 };
+                worldDef.gravity = b2Vec2{0, 0};
                 worldDef.enableSleep = false;
-                b2WorldId m_WorldId { b2CreateWorld(&worldDef) };
+                b2WorldId m_WorldId{b2CreateWorld(&worldDef)};
 
                 entityHandler::getInstance(m_WorldId);
                 collisionHandler collisionHandler;
@@ -212,7 +229,7 @@ int main()
                 std::vector<Room> room_list = readRoomData("../../assets/rooms/roomlist.txt", m_WorldId);
 
                 //Choosing the current room
-                Room* currentRoom{&room_list[0]};
+                Room *currentRoom{&room_list[0]};
                 currentRoom->setIsRoomCleared(true);
 
                 // Calculate physics scaling
@@ -223,31 +240,31 @@ int main()
                 auto createBoundaries = [&]()
                 {
                     b2BodyDef boundaryDef = b2DefaultBodyDef();
-                    boundaryDef.position = b2Vec2 { 0.0f, 0.0f };
+                    boundaryDef.position = b2Vec2{0.0f, 0.0f};
                     b2BodyId boundaryId = b2CreateBody(m_WorldId, &boundaryDef);
 
                     b2ShapeDef shapeDef = b2DefaultShapeDef();
                     shapeDef.material.friction = 0.3f;
 
                     std::array<b2Segment, 4> edges = {
-                    b2Segment {
-                    { 0, m_HeightBox2D },
-                    { m_WidthBox2D, m_HeightBox2D }
-                    },
-                    b2Segment {
-                    { 0, 0 },
-                    { m_WidthBox2D, 0 }
-                    },
-                    b2Segment {
-                    { 0, 0 },
-                    { 0, m_HeightBox2D }
-                    },
-                    b2Segment {
-                    { m_WidthBox2D, 0 },
-                    { m_WidthBox2D, m_HeightBox2D }
-                    }
+                            b2Segment{
+                                    {0,            m_HeightBox2D},
+                                    {m_WidthBox2D, m_HeightBox2D}
+                            },
+                            b2Segment{
+                                    {0,            0},
+                                    {m_WidthBox2D, 0}
+                            },
+                            b2Segment{
+                                    {0, 0},
+                                    {0, m_HeightBox2D}
+                            },
+                            b2Segment{
+                                    {m_WidthBox2D, 0},
+                                    {m_WidthBox2D, m_HeightBox2D}
+                            }
                     };
-                    for (auto& e: edges)
+                    for (auto &e: edges)
                     {
                         b2CreateSegmentShape(boundaryId, &shapeDef, &e);
                     }
@@ -265,28 +282,31 @@ int main()
 
                 // create a chestsa
                 entityHandler::getInstance().createItemContainer(
-                        CONTAINER_TYPE::CHEST, 10, 5,
+                        CONTAINER_TYPE::IRON_CHEST, 10, 5,
                         {10, 10}
                 );
 
-                //creating a MovingItem a la manzke
-                b2Vec2 playerPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
-                entityHandler::getInstance().createPlayer(playerPosition);
-
-                b2Vec2 enemyPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
-                //creating a melee enemy
-                entityHandler::getInstance().createEnemy(enemyPosition, {Item(Items::GreenStaff)}, {1});
-
-                b2Vec2 npcPosition { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
-                entityHandler::getInstance().createExpNPC(npcPosition, "Achilles");
-
-                npcPosition =  { rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM };
-                entityHandler::getInstance().createItemNPC(npcPosition, "gregor");
                 //creating an Inventory
                 Inventory hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
-                bool inventoryVisible = false;
+                bool inventoryVisible {false};
+                bool playerTraitsVisible{false};
 
-                bool m_GamePaused { false };
+                //creating a MovingItem a la manzke
+                b2Vec2 playerPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
+                entityHandler::getInstance().createPlayer(playerPosition, selectedClass, hotbar);
+
+                b2Vec2 enemyPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
+                //creating a melee enemy
+
+                std::vector<std::shared_ptr<Item>> enemyItems = {Item::createItem(Items::GreenStaff)};
+                entityHandler::getInstance().createEnemy(enemyPosition, enemyItems, {1});
+                b2Vec2 npcPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
+                entityHandler::getInstance().createExpNPC(npcPosition, "Achilles");
+
+                npcPosition = {rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
+                entityHandler::getInstance().createItemNPC(npcPosition, "gregor");
+
+                bool m_GamePaused{false};
 
                 sf::Vector2i mousePosition;
 
@@ -313,7 +333,7 @@ int main()
                 //==========================Game Input Handling START==========================
                 while (m_Window.isOpen())
                 {
-                    auto player { entityHandler::getInstance().getPlayer() };
+                    auto player{entityHandler::getInstance().getPlayer()};
 
                     // Pause Menu Handling
                     if (m_GamePaused)
@@ -342,7 +362,7 @@ int main()
                         }
                     }
 
-                    float deltaTime { m_GameClock.restart().asSeconds() };
+                    float deltaTime{m_GameClock.restart().asSeconds()};
                     sf::Event event;
 
                     while (m_Window.pollEvent(event))
@@ -378,13 +398,22 @@ int main()
                         inventoryVisible = !inventoryVisible;
                     }
 
-                    if (InputHandler::Instance()->keyPress(Settings::get().attackKey))
+                    if (InputHandler::Instance()->keyPress(Settings::get().playerTraitsKey))
+                    {
+                        playerTraitsVisible = !playerTraitsVisible;
+                    }
+
+                    if (InputHandler::Instance()->keyDown(Settings::get().attackKey))
                     {
                         if (!arrowSpawned)
                         {
                             entityHandler::getInstance().createProjectile();
                             arrowSpawned = true;
+                            mousePosition = InputHandler::Instance()->getMousePosition(m_Window);
+                            b2Vec2 mousePos { static_cast<float>(mousePosition.x) / PPM, static_cast<float>(mousePosition.y) / PPM};
+                            entityHandler::getInstance().createEnemy(mousePos, enemyItems, {1});
                         }
+
                     }
 
                     // Up-Down Movement
@@ -418,10 +447,10 @@ int main()
 
                     // Rotation
                     mousePosition = InputHandler::Instance()->getMousePosition(m_Window);
-                //==========================Game Input Handling END==========================
+                    //==========================Game Input Handling END==========================
 
 
-                //==========================Game Calculations START============================
+                    //==========================Game Calculations START============================
 
                     // Death Screen
                     if (player->getHp() <= 0)
@@ -445,10 +474,10 @@ int main()
 
                     if (ImGui::Button("attack enemy"))
                     {
-                        auto& enemies = entityHandler::getInstance().getEnemies();
+                        auto &enemies = entityHandler::getInstance().getEnemies();
                         if (!enemies.empty())
                         {
-                            auto& enemy = enemies.front();
+                            auto &enemy = enemies.front();
                             if (enemy->isSpawned())
                             {
                                 enemy->setCurrentHp(enemy->getCurrentHp() - entityHandler::getInstance().getPlayer()->getDamage());
@@ -482,13 +511,13 @@ int main()
                     }
 
                     // Update loop
-                    entityHandler::getInstance().updateEntities(deltaTime);
+                    entityHandler::getInstance().updateEntities(deltaTime, *currentRoom, inventoryVisible);
 
                     // update player rotation
-                    b2Vec2 relativePos {
-                        static_cast<float>(mousePosition.x) - player->getPosition().x * PPM,
-                        static_cast<float>(mousePosition.y) - player->getPosition().y * PPM
-                        };
+                    b2Vec2 relativePos{
+                            static_cast<float>(mousePosition.x) - player->getPosition().x * PPM,
+                            static_cast<float>(mousePosition.y) - player->getPosition().y * PPM
+                    };
                     float rotation = atan2(relativePos.y, relativePos.x);
                     player->setRotation(b2MakeRot(rotation - PI / 2));
 
@@ -502,16 +531,17 @@ int main()
                     {
                         arrowSpawned = false;
                         ArrowCooldown = 0;
-                    }else{
-                        ArrowCooldown++;
+                    } else
+                    {
+                        ArrowCooldown += selectedClass == BARBAR ? 1 : 2; // Different cooldown based on class
                     }
                     //handle collisions
                     collisionHandler.handleCollision(m_WorldId);
 
-                //==========================Game Calculations END============================
+                    //==========================Game Calculations END============================
 
 
-                //==========================Game Rendering START===============================
+                    //==========================Game Rendering START===============================
 
 
                     // render loop
@@ -529,24 +559,27 @@ int main()
                     if (inventoryVisible) //Draw all open inventories
                     {
                         InventoryManager::drawAllOpenInventories(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
-                    }
-                    else //Hotbar is always visible
+                    } else if (playerTraitsVisible)
+                    {
+                        entityHandler::getInstance().getPlayer()->renderTraits(m_Window, WINDOW_WIDTH / 5,
+                                                                               WINDOW_HEIGHT / 3);
+                    } else //Hotbar is always visible
                     {
                         hotbar.drawSlots(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                         hotbar.drawItems(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                     }
 
-                //==========================Game Rendering END===============================
+                    //==========================Game Rendering END===============================
 
-                //==========================GUI Rendering START===============================
+                    //==========================GUI Rendering START===============================
 
                     ImGui::End();
                     ImGui::End();
 
                     m_Window.draw(xpText);
 
-                //==========================GUI Rendering END===============================
-                //==========================Game Cleanup START================================
+                    //==========================GUI Rendering END===============================
+                    //==========================Game Cleanup START================================
 
 
                     //remove dead entities

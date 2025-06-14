@@ -9,6 +9,8 @@
 #include "MovableEntity.h"
 #include "../staticEntities/Experience/FadingText.h"
 #include "../../Inventory/PlayerInventory.h"
+#include "imgui-SFML.h"
+#include "../../Items/Item.h"
 
 #define PLAYER_SIZE 20
 
@@ -31,8 +33,10 @@ namespace Entity
         };
         PlayerInventory inventory;
 
+        void renderText(sf::RenderWindow &window, int leftPos, int topPos, std::string text);
+
     public:
-        Player(int _hp, int _hpMax, int _xp);
+        Player(int _hp, int _hpMax, int _xp, const std::string& texturePath);
 
         ~Player() = default;
 
@@ -52,12 +56,14 @@ namespace Entity
 
         void render(sf::RenderWindow& window) override;
 
-        auto getTraits() const { return m_traits; }
+        auto getTraits() { return &m_traits; }
         int getLevel() const { return m_level; }
 
         void increaseTraits(std::string trait, int requiredExp);
 
         PlayerInventory& getInventory() { return inventory; }
+
+        void renderTraits(sf::RenderWindow& window, int posX, int posY);
 
         int getDamage() const { return m_damage; }
         void setDamage(int _damage) { m_damage = _damage; }

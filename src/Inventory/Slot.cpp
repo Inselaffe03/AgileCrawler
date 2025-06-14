@@ -1,15 +1,14 @@
 #include "Slot.h"
 
-#include <iostream>
 #include <sstream>
 
 #include "InventoryManager.h"
 
-void Slot::setItem(const Item& _item)
+void Slot::setItem(const std::shared_ptr<Item>& _item)
 {
     //Set the item in the slot
     item = _item;
-    if (item.id != Items::None) //Check if the item is empty
+    if (item->id != Items::None) //Check if the item is empty
     {
         hasItem = true;
     }
@@ -22,17 +21,17 @@ void Slot::setItem(const Item& _item)
 void Slot::setAmount(const int _amount)
 {
     //Set the _amount of the item in the slot
-    if (_amount <= item.maxStackSize)
+    if (_amount <= item->maxStackSize)
     {
         amount = _amount;
     }
     else
     {
-        amount = this->item.maxStackSize;
+        amount = this->item->maxStackSize;
     }
 }
 
-Item Slot::getItem() const
+std::shared_ptr<Item> Slot::getItem() const
 {
     //Get the item in the slot
     return item;
@@ -55,6 +54,13 @@ void Slot::drawSlot(const float x, const float y, const float SlotSize, sf::Rend
     window.draw(inventorySlot);
 }
 
+void Slot::swapWith(Slot& other)
+{
+    std::swap(hasItem, other.hasItem);
+    std::swap(item, other.item);
+    std::swap(amount, other.amount);
+}
+
 
 void Slot::drawItem(const float x, const float y, const float SlotSize, sf::RenderWindow& window,
                     const sf::Event& event)
@@ -68,12 +74,12 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
 
         if (!isDragging)
         {
-            item.render(window, x + SlotSize / 2, y + SlotSize / 2);
+            item->render(window, x + SlotSize / 2, y + SlotSize / 2);
         }
 
         if (inventorySlot.getGlobalBounds().contains(static_cast<float>(mousePos.x), static_cast<float>(mousePos.y)))
-        // Drag-and-Drop-Logic
-        const sf::Vector2i mousePos = sf::Mouse::getPosition(window);
+            // Drag-and-Drop-Logic
+            const sf::Vector2i mousePos = sf::Mouse::getPosition(window);
         const sf::Vector2f mouseWorldPos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
         if (inventorySlot.getGlobalBounds().contains(mouseWorldPos))
         {
@@ -83,8 +89,8 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
                 {
                     isDragging = true;
                     dragOffset = {
-                            static_cast<int>(mouseWorldPos.x - item.getPosition().x),
-                            static_cast<int>(mouseWorldPos.y - item.getPosition().y)
+                    static_cast<int>(mouseWorldPos.x - item->getPosition().x),
+                    static_cast<int>(mouseWorldPos.y - item->getPosition().y)
                     };
                 }
             }
@@ -100,17 +106,17 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
                 {
                     //Hover Effect to display item information
                     //Display details based on the item type
-                    std::string itemInfo {item.name};
-                    // if (item.id != Items::CrossbowBolt) //Change to item type ammunition once that's done...
+                    std::string itemInfo { item->name };
+                    // if (item->id != Items::CrossbowBolt) //Change to item type ammunition once that's done...
                     // {
-                    //     itemInfo += "\n" + item.getAdditionalDisplayInfo();
-                    //     std::cout << item.getAdditionalDisplayInfo() << std::endl;
+                    //     itemInfo += "\n" + item->getAdditionalDisplayInfo();
+                    //     std::cout << item->getAdditionalDisplayInfo() << std::endl;
                     // }
-                    if (item.maxStackSize > 1)
+                    if (item->maxStackSize > 1)
                     {
                         itemInfo += "\nAmount: " + std::to_string(amount);
                     }
-                    itemInfo += "\n" + item.getDisplayEffects();
+                    itemInfo += "\n" + item->getDisplayEffects();
                     std::istringstream iss(itemInfo);
                     std::string line;
                     int lineCounter = 0;
@@ -164,12 +170,12 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
 
         if (isDragging)
         {
-            item.render(window, static_cast<float>(mouseWorldPos.x),
-                        static_cast<float>(mouseWorldPos.y));
+            item->render(window, static_cast<float>(mouseWorldPos.x),
+                         static_cast<float>(mouseWorldPos.y));
         }
         else
         {
-            item.render(window, x + SlotSize / 2, y + SlotSize / 2);
+            item->render(window, x + SlotSize / 2, y + SlotSize / 2);
         }
 
         if (event.type == sf::Event::MouseButtonReleased && event.mouseButton.button == sf::Mouse::Left)

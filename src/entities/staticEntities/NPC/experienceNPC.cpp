@@ -50,7 +50,7 @@ namespace Entity
                 ImGui::Text("%s", traitDescriptions[i].c_str());
                 ImGui::EndTooltip();
             }
-            int playerTrait = playerTraits.at(options[i]);
+            int playerTrait = playerTraits->at(options[i]);
             ImGui::SameLine(column_width * 0.5f);
             ImGui::TextColored(ImVec4(1.0f, 0.7f, 0.0f, 1.0f), "Level: %d", playerTrait);
 

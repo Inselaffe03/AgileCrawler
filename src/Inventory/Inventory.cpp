@@ -50,34 +50,39 @@ void Inventory::moveSlot(const Inventory& fromInventory, const int fromIndex, co
 
     Slot& currentSlot = const_cast<Inventory&>(fromInventory).getSlot(fromIndex); //Get the current slot (Start)
     Slot& targetSlot = const_cast<Inventory&>(toInventory).getSlot(toIndex); //Target slot (End)
-
-    if (targetSlot.getItem().id == currentSlot.getItem().id && targetSlot.getItem().id != Items::None)
-    { //Checking if both items are the same type and stack them if possible
-        const int maxStack { currentSlot.getItem().maxStackSize };
-        const int totalAmount { targetSlot.getAmount() + currentSlot.getAmount() };
-        if (totalAmount <= maxStack)
-        { //Reset the old slot to empty
-            targetSlot.setAmount(totalAmount);
-            currentSlot.setAmount(0);
-            Item item {};
-            currentSlot.setItem(item);
+    if (targetSlot.hasItem)
+    {
+        if (targetSlot.getItem()->id == currentSlot.getItem()->id && targetSlot.getItem()->id != Items::None)
+        { //Checking if both items are the same type and stack them if possible
+            const int maxStack { currentSlot.getItem()->maxStackSize };
+            const int totalAmount { targetSlot.getAmount() + currentSlot.getAmount() };
+            if (totalAmount <= maxStack)
+            { //Reset the old slot to empty
+                targetSlot.setAmount(totalAmount);
+                const std::shared_ptr<Item> emptyItem {Item::createItem(Items::None)};
+                currentSlot.setItem(emptyItem);
+                currentSlot.setAmount(0);
+                return;
+            }
+            // If the stack limit is surpassed, split the items
+            targetSlot.setAmount(maxStack);
+            currentSlot.setAmount(totalAmount - maxStack);
             return;
         }
-        // If the stack limit is surpassed, split the items
-        targetSlot.setAmount(maxStack);
-        currentSlot.setAmount(totalAmount - maxStack);
-        return;
+
+        // Swap items if they are different or one is empty
+        currentSlot.swapWith(targetSlot);
+    }
+    else
+    {
+        // If the target slot is empty, move the item
+        targetSlot.setItem(currentSlot.getItem());
+        targetSlot.setAmount(currentSlot.getAmount());
+        const std::shared_ptr<Item> emptyItem {Item::createItem(Items::None)};
+        currentSlot.setItem(emptyItem);
+        currentSlot.setAmount(0);
     }
 
-    // Swap items if they are different or one is empty
-    const Item tempItem = targetSlot.getItem();
-    const int tempAmount = targetSlot.getAmount();
-
-    targetSlot.setItem(currentSlot.getItem());
-    targetSlot.setAmount(currentSlot.getAmount());
-
-    currentSlot.setItem(tempItem);
-    currentSlot.setAmount(tempAmount);
 }
 
 //Manage dragging and dropping of items --> only one allowed at a time
@@ -191,6 +196,16 @@ int Inventory::getSlotIndex(const Slot& slot) const
 Slot *Inventory::getEmptySlot() {
     for (auto &slot : slots) {
         if (!slot.hasItem) {
+            return &slot;
+        }
+    }
+    return nullptr;
+}
+
+Slot *Inventory::getSlotWithItem(Items items)
+{
+    for (auto &slot : slots) {
+        if (slot.hasItem && slot.getItem()->id == items && slot.getAmount() < slot.getItem()->maxStackSize) {
             return &slot;
         }
     }

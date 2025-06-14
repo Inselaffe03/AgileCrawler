@@ -3,36 +3,139 @@
 //
 
 #include "meleeEnemy.h"
+#include "AStarPathfinder.h"
+#include "../../../Room.h"
+#include "../../../Constants.h"
+#include "rayCasting.h"
+#include <SFML/Graphics.hpp>
+
 using namespace Entity;
 
-void meleeEnemy::move(const b2Vec2& target)
+void meleeEnemy::moveToPathTarget(Room& room)
 {
-    if (inReach(target))
+    if (m_path.empty() || m_currentPathIndex >= static_cast<int>(m_path.size()))
     {
-        setLinearVelocity(0.0f, 0.0f);
+        setLinearVelocity(0.f, 0.f);
+        m_hasRandomTarget = false;
         return;
     }
 
-    //b2Vec2 direction { getPosition().x - target.x, getPosition().y - target.y };
-    b2Vec2 direction { target.x - getPosition().x, target.y - getPosition().y };
-    float length = sqrt(direction.x * direction.x + direction.y * direction.y);
+    m_nextMovement = m_path[m_currentPathIndex];
+    b2Vec2 targetPos = m_path[m_currentPathIndex];
+    b2Vec2 currentPos = getPosition();
+    b2Vec2 direction = targetPos - currentPos;
 
-    if (length > 0)
+    float distance = b2Distance(currentPos, targetPos);
+    if (distance < 0.2f)
     {
+        ++m_currentPathIndex;
+        return;
+    }
+
+
+
+    float length = std::sqrt(direction.x * direction.x + direction.y * direction.y);
+    if (length > 0.0001f) {
         direction.x /= length;
         direction.y /= length;
     }
 
+
     setLinearVelocity(direction.x * m_movementSpeed, direction.y * m_movementSpeed);
 }
 
-void meleeEnemy::doAttack(Player* player, const b2WorldId& worldId)
+bool meleeEnemy::inReach(const b2Vec2& target) const
+{
+    const auto distance = b2Distance(this->getPosition(), target);
+    return distance <= m_attackRange;
+}
+
+void meleeEnemy::doAttack(Player* player, const b2WorldId& worldId, Room& room)
 {
     ++m_frameCounter;
-    //auto target { findPlayerPos( /*EINE INSTANZ vom player*/) };
-    //moving towards the player
-    //if inReach(target) swing sword
-    move(player->getPosition());
+    --m_astarCooldownCounter;
+    m_wanderCooldown++;
+
+    auto rayStart = this->getPosition();
+    auto s = b2Vec2 { -getRotation().s, getRotation().c };
+    auto rayEnd = rayStart + s * m_attackRange * 5;
+
+    bool hitPlayer = performRaycastAndCheckHit(rayStart, rayEnd, player->m_bodyId, room);
+
+    if (hitPlayer || m_haveSeen)
+    {
+        m_haveSeen = true;
+        m_hasRandomTarget = false;
+
+        if (m_astarCooldownCounter <= 0)
+        {
+            auto [sx, sy] = room.getTilePosition(getPosition());
+            auto [gx, gy] = room.getTilePosition(player->getPosition());
+
+            auto rawPath = AStarPathfinding(sx, sy, gx, gy, room);
+            m_path.clear();
+            for (const auto& tilePos : rawPath)
+            {
+                int tileX = static_cast<int>(tilePos.x);
+                int tileY = static_cast<int>(tilePos.y);
+                m_path.push_back(room.getPositionInMeters(tileX, tileY));
+            }
+
+
+            m_currentPathIndex = 1;
+            m_astarCooldownCounter = 30;
+        }
+
+
+    }
+    else
+    {
+        // Random movement if player not seen
+        static std::mt19937 rng(static_cast<unsigned>(std::time(nullptr))); // Initialising random number generator
+        std::uniform_int_distribution<int> randX(0, room.room_width); // Area for X
+        std::uniform_int_distribution<int> randY(0, room.room_height); // rea for Y
+
+
+
+        int randomX = randX(rng);
+        int randomY = randY(rng);
+
+
+        // Loop Look only for Valid tiles (value 0) in the room layout
+        do {
+            randomX = randX(rng);
+            randomY = randY(rng);
+        } while (room.room_layout[randomY][randomX] != 0);
+
+
+        auto randVec = room.getPositionInMeters(randomX, randomY);
+        auto [sx, sy] = room.getTilePosition(getPosition());
+
+
+
+
+        if (m_hasRandomTarget == false || m_wanderCooldown > 500)
+        {
+            m_wanderCooldown =0;
+            auto rawPath = AStarPathfinding(sx, sy, randomX, randomY, room);
+            m_path.clear();
+
+            for (const auto& tilePos : rawPath)
+            {
+                int tileX = static_cast<int>(tilePos.x);
+                int tileY = static_cast<int>(tilePos.y);
+                m_path.push_back(room.getPositionInMeters(tileX, tileY));
+
+                m_path = { getPosition(), randVec };
+                m_currentPathIndex = 1;
+                m_hasRandomTarget = true;
+            }
+        }
+    }
+
+
+    moveToPathTarget(room);
+
     if (!m_weapon && inReach(player->getPosition()))
     {
         equipWeapon(worldId);
@@ -43,21 +146,13 @@ void meleeEnemy::doAttack(Player* player, const b2WorldId& worldId)
         if (m_frameCounter % 60 == 0 && inReach(player->getPosition()))
         {
             b2RevoluteJoint_EnableMotor(m_weaponJoint, true);
-            if (b2RevoluteJoint_GetAngle(m_weaponJoint) <= -0.45 * PI)
+            float angle = b2RevoluteJoint_GetAngle(m_weaponJoint);
+            if (angle <= -0.45f * PI)
                 m_weapon->attack(20);
-            else if (b2RevoluteJoint_GetAngle(m_weaponJoint) >= 0.45 * PI)
+            else if (angle >= 0.45f * PI)
                 m_weapon->attack(-20);
         }
     }
-}
-
-
-
-bool meleeEnemy::inReach(const b2Vec2& target) const
-{
-    const auto distance { b2Distance(this->getPosition(), target) };
-
-    return distance <= m_attackRange;
 }
 
 void meleeEnemy::equipWeapon(const b2WorldId worldId)
@@ -105,10 +200,8 @@ void meleeEnemy::render(sf::RenderWindow& window)
     {
         this->m_weapon->render(window);
     }
-}
 
-void meleeEnemy::doAttack(Player& player)
-{
+
 }
 
 void meleeEnemy::Despawn()

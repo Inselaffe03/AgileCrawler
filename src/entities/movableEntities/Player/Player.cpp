@@ -22,7 +22,10 @@ void Player::damage(const int damage) {
     onHit(damage);
 }
 
-void Player::render(sf::RenderWindow &window) {
+void Player::render(sf::RenderWindow& window)
+{
+    m_frameCounter++;
+
     MovableEntity::render(window);
 
     // Heart Icon

@@ -5,7 +5,7 @@
 #ifndef EXPERIENCE_H
 #define EXPERIENCE_H
 #include "../StaticEntity.h"
-#include "../../movableEntities/Player.h"
+#include "../../movableEntities/Player/Player.h"
 #include "FadingText.h"
 
 namespace Entity

@@ -3,9 +3,10 @@
 //
 #include "entityHandler.h"
 #include <algorithm>
-#include "entities/movableEntities/Player.h"
+#include "entities/movableEntities/Player/Player.h"
 #include "entities/movableEntities/Enemies/Enemy.h"
 #include "entities/movableEntities/Enemies/meleeEnemy.h"
+#include "entities/movableEntities/Player/barbarPlayer.h"
 #include "entities/staticEntities/NPC/experienceNPC.h"
 #include "entities/staticEntities/NPC/itemNPC.h"
 #include "Menus/PlayerClassMenu.h"
@@ -104,8 +105,11 @@ void entityHandler::updateEntities(float deltaTime, Room& room,bool inventoryVis
         }
         itemContainer[closestContainerIndex]->openInventory();
     }
-
-    player->update();
+    auto barbarPlayer = dynamic_cast<Entity::barbarPlayer*>(player.get());
+    if (barbarPlayer)
+    {
+        barbarPlayer->update();
+    }
 }
 
 Entity::Player *entityHandler::getPlayer() const
@@ -150,7 +154,7 @@ void entityHandler::createPlayer(const b2Vec2& position, const PlayerClass selec
     {
         if (selectedClass == BARBAR)
         {
-            player = std::make_unique<Entity::Player>(100, 100, 200, "../../assets/Char_Barb_Sprite.png");
+            player = std::make_unique<Entity::barbarPlayer>(100, 100, 200, "../../assets/Char_Barb_Sprite.png");
 
             hotbar.getEmptySlot()->setItem(Item::createItem(Items::BroadSword));
 
@@ -158,7 +162,7 @@ void entityHandler::createPlayer(const b2Vec2& position, const PlayerClass selec
         }
         else
         {
-            player = std::make_unique<Entity::Player>(80, 80, 200, "../../assets/Char_Ranger_Sprite.png");
+            player = std::make_unique<Entity::barbarPlayer>(80, 80, 200, "../../assets/Char_Ranger_Sprite.png");
 
             hotbar.getEmptySlot()->setItem(Item::createItem(Items::Bow));
             Slot* arrowSlot {hotbar.getEmptySlot()};
@@ -273,8 +277,6 @@ void entityHandler::render(sf::RenderWindow& window)
         npc->render(window);
         npc->openGUI();
     }
-
-
 }
 
 void entityHandler::createProjectile()

@@ -6,7 +6,7 @@
 #define ENTITYHANDLER_H
 #include <memory>
 
-#include "entities/movableEntities/Player.h"
+#include "entities/movableEntities/Player/Player.h"
 #include "entities/movableEntities/Enemies/Enemy.h"
 #include "entities/movableEntities/Projectile/Projectile.h"
 #include "entities/staticEntities/ItemContainer.h"

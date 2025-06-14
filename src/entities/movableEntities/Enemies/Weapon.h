@@ -8,7 +8,8 @@
 
 namespace Entity
 {
-    class Weapon : public MovableEntity{
+    class Weapon : public MovableEntity
+    {
     public:
         ///
         /// @param _damage
@@ -20,15 +21,17 @@ namespace Entity
 
         ///
         /// @return the damage of the weapon
-        int getDamage()const { return m_damage;}
+        int getDamage() const { return m_damage; }
 
         ///
         /// @param damage sets the damage of the weapon
-        void setDamage(int damage){m_damage = damage;}
+        void setDamage(int damage) { m_damage = damage; }
 
+        void update(b2Rot playerBodyRotation, b2Vec2 playerPosition);
+
+        b2RevoluteJointDef m_jointToOwner;
     private:
         int m_damage;
-        b2RevoluteJointDef m_jointToOwner;
 
     };
 }

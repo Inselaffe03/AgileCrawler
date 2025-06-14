@@ -19,7 +19,6 @@ bool AStarPathfinder::findPath(int startX, int startY, int goalX, int goalY, Roo
 
     if (!isValid(start, *currentRoom) || !isValid(goal, *currentRoom))
     {
-        std::cout << "Invalid start or goal position for A*" << std::endl;
         return false;
     }
 
@@ -65,7 +64,6 @@ bool AStarPathfinder::findPath(int startX, int startY, int goalX, int goalY, Roo
         }
     }
 
-    std::cout << "No path found by A*" << std::endl;
     return false;
 }
 
@@ -196,7 +194,6 @@ std::vector<b2Vec2> AStarPathfinding(int startX, int startY, int goalX, int goal
     }
     else
     {
-        std::cout << "Path found with 0 nodes (new A*)" << std::endl;
         static std::vector<b2Vec2> emptyPath; // Return an empty path if no path is found
         return emptyPath;
     }

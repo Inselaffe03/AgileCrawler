@@ -46,7 +46,7 @@ void Player::equipItem(const b2WorldId worldId, const std::shared_ptr<Item>& ite
 
     b2Transform playerTransform = b2Body_GetTransform(m_bodyId);
 
-    const b2Vec2 localPlayerRightHand = { -1.f, 0.3f }; // players right hand
+    const b2Vec2 localPlayerRightHand = { -1.f, 0.6f }; // players right hand
     b2Vec2 worldHandPosition = b2TransformPoint(playerTransform, localPlayerRightHand);
 
     m_equipedItem->Spawn(worldId, worldHandPosition, b2_kinematicBody);

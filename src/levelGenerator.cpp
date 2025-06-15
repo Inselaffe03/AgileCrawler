@@ -478,5 +478,5 @@ void levelGenerator::generateRequiredRooms(int x, int y)
     currentRoom->setIsRoomLoaded(true);
     currentRoom->load();
 
-    this->levels[this->level_index].setDepth(this->size);
+    this->levels[this->level_index].setDepth(this->size/2);
 }

@@ -97,7 +97,16 @@ void Room::render(sf::RenderWindow &window) {
           window.draw(debugBox);
         }
       } else if (room_layout[y][x] == 2) {
-        spriteToDraw = &door_sprite;
+        if (x+y == 16 || x+y == 34)
+        {
+          std::cout << x+y << std::endl;
+          spriteToDraw = &door_sprite_2;
+        }
+        else
+        {
+          std::cout << x+y << std::endl;
+          spriteToDraw = &door_sprite;
+        }
       } else if (room_layout[y][x] == 3) {
         spriteToDraw = &rock_sprite;
         if(showCollisionBox) {
@@ -254,12 +263,16 @@ void Room::loadSprites() {
   if(!door_texture.loadFromFile("../../assets/temporary-door.png"))
     throw std::runtime_error("Failed to load temporary-door.png");
 
+  if(!door_texture_2.loadFromFile("../../assets/temporary-door_2.png"))
+    throw std::runtime_error("Failed to load temporary-door_2.png");
+
   if(!rock_texture.loadFromFile("../../assets/temporary-rock.png"))
     throw std::runtime_error("Failed to load temporary-rock.png");
 
   wall_sprite.setTexture(wall_texture);
   floor_sprite.setTexture(floor_texture);
   door_sprite.setTexture(door_texture);
+  door_sprite_2.setTexture(door_texture_2);
   rock_sprite.setTexture(rock_texture);
   ladder_sprite.setTexture(ladder_texture);
 }

@@ -113,7 +113,19 @@ void entityHandler::updateEntities(float deltaTime, Room& room,bool inventoryVis
 
             if (container->isEmpty())
             {
-                container->setRandomItems(3); // optionally generate loot
+                int itemCount { 3 };
+                if (player->hasEffect(effectType::LUCK))
+                {
+                    static std::random_device rd;
+                    static std::mt19937 gen(rd());
+                    static std::uniform_real_distribution<> dis(0.0, 1.0);
+
+                    if (dis(gen) < 0.20)
+                    {
+                        itemCount = 4;
+                    }
+                }
+                container->setRandomItems(itemCount); // optionally generate loot
             }
 
             if (container->getContainerType() == CONTAINER_TYPE::LOOTBAG)
@@ -129,7 +141,9 @@ void entityHandler::updateEntities(float deltaTime, Room& room,bool inventoryVis
         InventoryManager::removeInventory(INVENTORY_TYPES::OTHER);
     }
 
-auto barbarPlayer = dynamic_cast<Entity::barbarPlayer*>(player.get());
+    player->updateEffects();
+
+    auto barbarPlayer = dynamic_cast<Entity::barbarPlayer*>(player.get());
     if (barbarPlayer)
     {
         barbarPlayer->update();

@@ -6,8 +6,7 @@
 #include "../entityHandler.h"
 #include "../entities/movableEntities/Player/Player.h"
 #include "../Items/ItemFactory.h"
-
-
+#include "../Items/Potions.h"
 
 namespace Entity
 {
@@ -53,6 +52,13 @@ void Hotbar::handleAction() const
 
     if (item->type == ITEM_TYPE::POTION) //Remove one potion when it's used
     {
+        const auto potion {std::dynamic_pointer_cast<Potions>(item)};
+        if (!potion->applyPotionEffect())
+        {
+            std::cout << "Potion effect already applied. Potion won't be used" << std::endl;
+            return; // If the potion effect was not applied, do not remove the potion
+        }
+
         hotbar->getSlot(activeSlotIndex).setAmount(hotbar->getSlot(activeSlotIndex).getAmount() - 1);
         if (hotbar->getSlot(activeSlotIndex).getAmount() <= 0)
         {

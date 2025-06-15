@@ -28,7 +28,7 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
         textureWidth = 20;
         textureHeight = 88;
         maxStackSize = 1;
-        m_effects.emplace_back(effectType::EXTRA_DAMAGE, amountType::PERCENTAGE, 10);
+        m_effects.emplace_back(effectType::EXTRA_DAMAGE, amountType::PERCENTAGE, 10, 0);
         m_price = 200;
         damage = 10;
         range = 1.5f;
@@ -42,7 +42,7 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
         textureWidth = 24;
         textureHeight = 76;
         maxStackSize = 1;
-        m_effects.emplace_back(effectType::EXTRA_DAMAGE, amountType::PERCENTAGE, 10);
+        m_effects.emplace_back(effectType::EXTRA_DAMAGE, amountType::PERCENTAGE, 10, 0);
         m_price = 200;
         damage = 15;
         range = 2.0f;
@@ -69,7 +69,7 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
         textureWidth = 20;
         textureHeight = 88;
         maxStackSize = 1;
-        m_effects.emplace_back(effectType::POISON, amountType::CONSTANT, 5);
+        m_effects.emplace_back(effectType::POISON, amountType::CONSTANT, 5, 0);
         m_price = 200;
         damage = 5;
         velocity = 1.0f;
@@ -83,7 +83,7 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
         textureWidth = 20;
         textureHeight = 88;
         maxStackSize = 1;
-        m_effects.emplace_back(effectType::LIFE_STEAL, amountType::PERCENTAGE, 10);
+        m_effects.emplace_back(effectType::LIFE_STEAL, amountType::PERCENTAGE, 10, 0);
         m_price = 200;
         damage = 5;
         velocity = 1.0f;
@@ -97,7 +97,7 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
         textureWidth = 20;
         textureHeight = 88;
         maxStackSize = 1;
-        m_effects.emplace_back(effectType::LIFE_STEAL, amountType::PERCENTAGE, 20);
+        m_effects.emplace_back(effectType::LIFE_STEAL, amountType::PERCENTAGE, 20, 0);
         m_price = 300;
         damage = 10;
         velocity = 1.2f;
@@ -111,7 +111,7 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
         textureWidth = 20;
         textureHeight = 88;
         maxStackSize = 1;
-        m_effects.emplace_back(effectType::POISON, amountType::CONSTANT, 10);
+        m_effects.emplace_back(effectType::POISON, amountType::CONSTANT, 10, 0);
         m_price = 300;
         damage = 10;
         velocity = 1.2f;
@@ -138,7 +138,7 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
         textureWidth = 56;
         textureHeight = 56;
         maxStackSize = 1;
-        m_effects.emplace_back(effectType::RESISTANCE, amountType::PERCENTAGE, 10);
+        m_effects.emplace_back(effectType::RESISTANCE, amountType::PERCENTAGE, 10, 0);
         m_price = 50;
     }
     else if (_id == Items::OvalWoodenShield)
@@ -150,7 +150,7 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
         textureWidth = 56;
         textureHeight = 56;
         maxStackSize = 1;
-        m_effects.emplace_back(effectType::RESISTANCE, amountType::PERCENTAGE, 15);
+        m_effects.emplace_back(effectType::RESISTANCE, amountType::PERCENTAGE, 15, 0);
         m_price = 100;
     }
     else if (_id == Items::SquareWoodenShield)
@@ -162,7 +162,7 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
         textureWidth = 40;
         textureHeight = 56;
         maxStackSize = 1;
-        m_effects.emplace_back(effectType::RESISTANCE, amountType::PERCENTAGE, 20);
+        m_effects.emplace_back(effectType::RESISTANCE, amountType::PERCENTAGE, 20, 0);
         m_price = 100;
     }
     else if (_id == Items::BusterSword)
@@ -185,7 +185,7 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
         textureWidth = 56;
         textureHeight = 56;
         maxStackSize = 1;
-        m_effects.emplace_back(effectType::THORNS, amountType::PERCENTAGE, 10);
+        m_effects.emplace_back(effectType::THORNS, amountType::PERCENTAGE, 10, 0);
         m_price = 200;
     }
     else if (_id == Items::OvalMetalShield)
@@ -197,7 +197,7 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
         textureWidth = 56;
         textureHeight = 56;
         maxStackSize = 1;
-        m_effects.emplace_back(effectType::THORNS, amountType::PERCENTAGE, 15);
+        m_effects.emplace_back(effectType::THORNS, amountType::PERCENTAGE, 15, 0);
         m_price = 200;
     }
     else if (_id == Items::SquareMetalShield)
@@ -209,7 +209,7 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
         textureWidth = 40;
         textureHeight = 56;
         maxStackSize = 1;
-        m_effects.emplace_back(effectType::THORNS, amountType::PERCENTAGE, 20);
+        m_effects.emplace_back(effectType::THORNS, amountType::PERCENTAGE, 20, 0);
         m_price = 200;
     }
     else if (_id == Items::Ninjato)
@@ -308,9 +308,9 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
         textureWidth = 44;
         textureHeight = 48;
         maxStackSize = 16;
-        m_effects.emplace_back(effectType::REGENERATION, amountType::CONSTANT, 10);
         m_price = 8;
         duration = 10;
+        m_effects.emplace_back(effectType::REGENERATION, amountType::CONSTANT, 10, duration);
     }
     else if (_id == Items::InstantHealPotion)
     {
@@ -321,9 +321,9 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
         textureWidth = 44;
         textureHeight = 48;
         maxStackSize = 16;
-        m_effects.emplace_back(effectType::INSTANT_HEAL, amountType::CONSTANT, 40);
         m_price = 12;
         duration = 0;
+        m_effects.emplace_back(effectType::INSTANT_HEAL, amountType::CONSTANT, 40, duration);
     }
     else if (_id == Items::ManaRegenerationPotion)
     {
@@ -334,9 +334,9 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
         textureWidth = 44;
         textureHeight = 48;
         maxStackSize = 16;
-        m_effects.emplace_back(effectType::MANA_REGENERATION, amountType::CONSTANT, 10);
         m_price = 8;
         duration = 10;
+        m_effects.emplace_back(effectType::MANA_REGENERATION, amountType::CONSTANT, 10, duration);
     }
     else if (_id == Items::LuckPotion)
     {
@@ -347,9 +347,9 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
         textureWidth = 45;
         textureHeight = 49;
         maxStackSize = 16;
-        m_effects.emplace_back(effectType::LUCK, amountType::PERCENTAGE, 20);
         m_price = 42;
         duration = 30;
+        m_effects.emplace_back(effectType::LUCK, amountType::PERCENTAGE, 20, duration);
     }
 
 
@@ -366,7 +366,7 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
     if (type == POTION)
     {
         return std::make_shared<Potions>(_id, name, maxStackSize, textureTopPos, textureLeftPos, textureWidth,
-                                         textureHeight, m_price, duration);
+                                         textureHeight, m_price, duration, m_effects);
     }
     //Use unspecified class for other item types
     return std::make_shared<Item>(_id, name, maxStackSize, textureTopPos, textureLeftPos, textureWidth, textureHeight,

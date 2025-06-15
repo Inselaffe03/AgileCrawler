@@ -2,6 +2,8 @@
 
 #include <sstream>
 
+#include "Hotbar.h"
+#include "../entityHandler.h"
 #include "InventoryManager.h"
 
 void Slot::setItem(const std::shared_ptr<Item>& _item)
@@ -196,6 +198,18 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
                             static_cast<float>(mouseWorldPos.x), static_cast<float>(mouseWorldPos.y)))
                         {
                             Inventory::moveSlot(inventory, startSlot, *inv, i);
+                            if (inventory.type == INVENTORY_TYPES::HOTBAR)
+                            {
+                                auto& hotbar = dynamic_cast<Hotbar&>(inventory);
+                                auto activeSlotIndex = hotbar.getActiveSlotIndex();
+                                //hotbar.setActiveSlotIndex(activeSlotIndex, hotbar.m_WorldId, entityHandler::getInstance().getPlayer());
+                            }
+                            if (inv->type == INVENTORY_TYPES::HOTBAR)
+                            {
+                                auto& hotbar = *dynamic_cast<Hotbar*>(inv);
+                                auto activeSlotIndex = hotbar.getActiveSlotIndex();
+                                //hotbar.setActiveSlotIndex(activeSlotIndex, hotbar.m_WorldId, entityHandler::getInstance().getPlayer());
+                            }
                             break;
                         }
                     }

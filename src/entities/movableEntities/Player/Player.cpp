@@ -3,10 +3,8 @@
 #include "imgui-SFML.h"
 #include "../../../Items/Item.h"
 #include "../../../Items/ItemFactory.h"
-#include "../../../Items/Weapons.h"
-#include "../Enemies/Weapon.h"
+#include "../../../Items/RangedWeapons.h"
 
-class MeleeWeapon;
 using namespace Entity;
 
 Player::Player(int _hp, int _hpMax, int _xp, const std::string& texturePath) : MovableEntity(texturePath, 0, 0, 128, 128, 1.5f),
@@ -46,51 +44,41 @@ void Player::equipItem(const b2WorldId worldId, const std::shared_ptr<Item>& ite
         return;
     }
 
-    const float itemScale {item->type == POTION ? 0.5f : 1.f};
-    m_equipedItem = std::make_unique<MovableEntity>(
-        item->getTexturePath(),
-        item->getTextureTopPos(),
-        item->getTextureLeftPos(),
-        item->getTextureWidth(),
-        item->getTextureHeight(),
+    const float itemScale {item->type == POTION || item->type == AMMO ? 0.5f : 1.f};
+    m_equipedItem = std::make_unique<EquipedItem>(
+        item,
         itemScale
     );
 
-    constexpr b2Vec2 localPlayerRightHand { -1.f, 0.9f };
-    const b2Transform playerTransform { b2Body_GetTransform(m_bodyId) };
-    const b2Vec2 worldHandPosition { b2TransformPoint(playerTransform, localPlayerRightHand) };
+    b2Transform playerTransform = b2Body_GetTransform(m_bodyId);
 
-    m_equipedItem->Spawn(worldId, worldHandPosition);
+    const b2Vec2 localPlayerRightHand = { -1.f, 0.6f }; // players right hand
+    b2Vec2 worldHandPosition = b2TransformPoint(playerTransform, localPlayerRightHand);
 
-    const float playerAngle { b2Rot_GetAngle(playerTransform.q) };
+    m_equipedItem->Spawn(worldId, worldHandPosition, b2_kinematicBody);
 
-    float flippedAngle;
-    if (item->name.find("bow") != std::string::npos)
-    {
-        flippedAngle = playerAngle - PI/2;
-    }else
-    {
-        flippedAngle = playerAngle + PI;
+    if (m_equipedItem) {
+        b2Vec2 weaponLocalAnchor = {0.0f, 0.9f}; // swords pommel (schwertknauf)
+        m_equipedItem->m_jointToOwner.localAnchorA = localPlayerRightHand; // Player's local anchor
+        m_equipedItem->m_jointToOwner.localAnchorB = weaponLocalAnchor; // Weapon's local anchor1
     }
-
-    const b2Rot flippedRot { std::cos(flippedAngle), std::sin(flippedAngle) };
-    b2Body_SetTransform(m_equipedItem->m_bodyId, worldHandPosition, flippedRot);
-
-    b2WeldJointDef weldDef = b2DefaultWeldJointDef();
-    weldDef.bodyIdA = m_bodyId;
-    weldDef.bodyIdB = m_equipedItem->m_bodyId;
-    weldDef.collideConnected = false;
-
-    weldDef.localAnchorA = localPlayerRightHand;
-    weldDef.localAnchorB = b2Body_GetLocalPoint(m_equipedItem->m_bodyId, worldHandPosition);
-
-    weldDef.referenceAngle = flippedAngle - playerAngle;
-
-    m_itemJoint = b2CreateWeldJoint(worldId, &weldDef);
 }
 
+void Player::update(float deltaTime)
+{
+    if (auto * rangedWeapon = dynamic_cast<RangedWeapons*>(m_equipedItem.get()))
+    {
+        rangedWeapon->update(deltaTime);
+        m_equipedItem->m_sprite.setTextureRect(rangedWeapon->currentBowRect());
+    }
+    if (m_equipedItem)
+    {
+        m_equipedItem->update(this->getRotation(), this->getPosition());
+    }
+}
 
-void Player::render(sf::RenderWindow& window) {
+void Player::render(sf::RenderWindow& window)
+{
     m_frameCounter++;
 
     MovableEntity::render(window);
@@ -229,62 +217,8 @@ void Player::renderText(sf::RenderWindow &window, int leftPos, int topPos, std::
     window.draw(label);
 }
 
-
-void Player::equipWeapon(const b2WorldId worldId)
-{
-    // Create and spawn the weapon
-    m_weapon = std::make_unique<Weapon>(10, "../../assets/sword.png");
-
-    // Get enemy position and spawn weapon nearby
-    b2Vec2 enemyPos = getPosition();
-    b2Vec2 worldAnchor { enemyPos.x + 0.3f, enemyPos.y + 0.9f };
-    m_weapon->Spawn(worldId, worldAnchor);
-
-    // Create joint configuration
-    b2RevoluteJointDef jointDef = b2DefaultRevoluteJointDef();
-    jointDef.bodyIdA = m_bodyId;
-    jointDef.bodyIdB = m_weapon->m_bodyId;
-    jointDef.collideConnected = false;
-
-
-    // Set anchor points (right hand of enemy)
-    jointDef.localAnchorA = b2Body_GetLocalPoint(m_bodyId, worldAnchor);
-
-    worldAnchor = { m_weapon->getPosition().x, m_weapon->getPosition().y + 0.9f };
-    jointDef.localAnchorB = b2Body_GetLocalPoint(m_weapon->m_bodyId, worldAnchor);
-
-    // Configure joint limits and motor
-    jointDef.enableLimit = true;
-    jointDef.lowerAngle = -0.5 * PI;
-    jointDef.upperAngle = 0.5 * PI;
-
-    jointDef.referenceAngle = 180.f;
-
-    jointDef.enableMotor = true;
-    jointDef.motorSpeed = 0.0f;
-    jointDef.maxMotorTorque = 20.0f;
-
-    // Create joint
-    m_weaponJoint = b2CreateRevoluteJoint(worldId, &jointDef);
-}
-
-void Player::doAttack(Entity::Player *player, const b2WorldId& worldId)
-{
-    equipWeapon(worldId);
-    b2RevoluteJoint_EnableMotor(m_weaponJoint, true);
-    if (b2RevoluteJoint_GetAngle(m_weaponJoint) <= -0.45 * PI)
-        m_weapon->attack(20);
-    else if (b2RevoluteJoint_GetAngle(m_weaponJoint) >= 0.45 * PI)
-        m_weapon->attack(-20);
-    if (m_weapon)
-    {
-        if (m_frameCounter % 60 == 0)
-        {
-            b2RevoluteJoint_EnableMotor(m_weaponJoint, true);
-            if (b2RevoluteJoint_GetAngle(m_weaponJoint) <= -0.45 * PI)
-                m_weapon->attack(20);
-            else if (b2RevoluteJoint_GetAngle(m_weaponJoint) >= 0.45 * PI)
-                m_weapon->attack(-20);
-        }
-    }
+EquipedItem *Player::getActiveWeapon() const{
+    if (m_equipedItem)
+        return m_equipedItem.get();
+    return nullptr;
 }

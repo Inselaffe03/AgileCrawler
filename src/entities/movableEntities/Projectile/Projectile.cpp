@@ -22,7 +22,7 @@ void Projectile::stop() {
 }
 
 
-void Projectile::update()
+void Projectile::update(float deltaTime)
 {
     constexpr float ROTATION_THRESHOLD = 0.1f;
     // Prüfe, ob sich die Ausrichtung stark verändert hat
@@ -46,7 +46,6 @@ void Projectile::update()
         }
     }
     // Zeitbasis: 1 Frame = 1/60 Sekunden
-    constexpr float deltaTime = 1.0f / 60.0f;
     // Verstrichene Zeit erhöhen
     m_elapsedTime += deltaTime;
 
@@ -63,19 +62,20 @@ void Projectile::update()
 }
 
 
-
-
-std::unique_ptr<Projectile> Projectile::createAndFireFromPlayer(b2Vec2 position,b2Rot rotation ,b2WorldId worldId, std::string texturePath, int textureWidth, int textureHeight , float scale)
+std::unique_ptr<Projectile> Projectile::createAndFireFromPlayer(b2Vec2 position, b2Rot rotation, b2WorldId worldId,
+                                                                std::string texturePath, int textureWidth,
+                                                                int textureHeight, float scale, b2Vec2 velocity)
 {
 
     float rotationRad = std::atan2(rotation.s, rotation.c);
 
     // 90 Grad hinzufügen
-    float adjustedRotationRad = rotationRad + (3.14159265f / 2.0f);
+    float adjustedRotationRad = rotationRad;
 
     float speed = 30.0f;
     b2Vec2 direction = { std::cos(adjustedRotationRad), std::sin(adjustedRotationRad) };
-    b2Vec2 velocity = speed * direction;
+    if (velocity == b2Vec2_zero)
+        velocity = speed * direction;
 
     auto projectile = std::make_unique<Projectile>(
         texturePath, 0, 0, textureWidth, textureHeight, scale,
@@ -109,3 +109,6 @@ void Projectile::setDamage(int damage) {
 int Projectile::getDamage() {
     return m_damage;
 }
+
+
+

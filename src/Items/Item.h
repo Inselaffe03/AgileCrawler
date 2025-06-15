@@ -5,6 +5,8 @@
 #include <string>
 #include <vector>
 #include "Effects.h"
+#include "box2d/math_functions.h"
+#include "box2d/types.h"
 #include "SFML/Graphics/RenderWindow.hpp"
 #include "SFML/Graphics/Sprite.hpp"
 #include "SFML/Graphics/Texture.hpp"
@@ -16,6 +18,7 @@ enum ITEM_TYPE
     SHIELD,
     AMMO,
     POTION,
+    NONE
 };
 
 
@@ -70,13 +73,17 @@ public:
     Items id { Items::None }; //Enum ID of the item
     std::string name;
     int maxStackSize { 64 }; //Max stack size of the item
+    b2RevoluteJointDef m_jointToOwner;
+    b2BodyId m_bodyId;
 
     Item() = delete; //id 0 = empty slot
 
     Item(Items _id, std::string _name, int _maxStackSize, int _textureTopPos, int _textureLeftPos, int _textureWidth,
-         int _textureHeight, int _price);
+         int _textureHeight, int _price, ITEM_TYPE type);
 
     sf::Vector2f getPosition() const;
+
+    void update(b2Rot playerBodyRotation, b2Vec2 playerPosition) const;
 
     void render(sf::RenderWindow& window, float posX, float posY);
 

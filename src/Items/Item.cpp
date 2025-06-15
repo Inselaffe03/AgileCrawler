@@ -1,12 +1,16 @@
 #include "Item.h"
 #include <iostream>
 
+#include "../Constants.h"
+#include "box2d/math_functions.h"
+#include <box2d/box2d.h>
+
 
 Item::Item(const Items _id, std::string _name, const int _maxStackSize, const int _textureTopPos,
            const int _textureLeftPos, const int _textureWidth, const int _textureHeight,
-           const int _price) : textureTopPos(_textureTopPos), textureLeftPos(_textureLeftPos),
+           const int _price, ITEM_TYPE type) : textureTopPos(_textureTopPos), textureLeftPos(_textureLeftPos),
                                textureWidth(_textureWidth), textureHeight(_textureHeight), m_price(_price), id(_id),
-                               name(std::move(_name)), maxStackSize(_maxStackSize)
+                               name(std::move(_name)), maxStackSize(_maxStackSize), type(type)
 {
     m_texture.loadFromFile(texturePath, sf::IntRect(textureLeftPos, textureTopPos, textureWidth, textureHeight));
     m_texture.setSmooth(true);
@@ -20,7 +24,6 @@ sf::Vector2f Item::getPosition() const
 {
     return m_sprite.getPosition();
 }
-
 
 ///
 /// @param window current window to draw to

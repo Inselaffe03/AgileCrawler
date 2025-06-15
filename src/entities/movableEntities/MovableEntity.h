@@ -96,7 +96,7 @@ namespace Entity
         }
 
         /// update physics. Call this before the render()
-        void update() const;
+        virtual void update(float deltaTime);
 
         /// render the object to the window
         /// \param window the window, the object is drawn to

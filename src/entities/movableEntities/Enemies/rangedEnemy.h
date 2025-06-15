@@ -30,7 +30,6 @@ namespace Entity
         void doAttack(Player *player, const b2WorldId& worldId, Room& room) override;
         void Despawn() override;
 
-        const Weapon* getWeapon() const { return m_weapon.get(); }
 
 
     private:
@@ -40,7 +39,6 @@ namespace Entity
 
         b2JointId m_weaponJoint;
         int m_frameCounter { 0 };
-        std::unique_ptr<Entity::Weapon> m_weapon;
 
         std::vector<b2Vec2> m_path;
         bool m_hasRandomTarget {false};

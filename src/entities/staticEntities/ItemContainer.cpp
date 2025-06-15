@@ -1,7 +1,7 @@
 #include "ItemContainer.h"
 #include "../../Inventory/InventoryManager.h"
-#include "../../Settings/AudioManager.h"
 #include "../../Items/ItemFactory.h"
+#include "../../Settings/AudioManager.h"
 
 using namespace Entity;
 

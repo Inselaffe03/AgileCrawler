@@ -8,7 +8,7 @@
 #include <memory>
 #include <vector>
 #include "Enemy.h"
-#include "Weapon.h"
+#include "EquipedItem.h"
 #include "../../../Room.h"
 
 namespace Entity
@@ -22,26 +22,21 @@ namespace Entity
         ///aaaa
         /// @param worldId
         /// equip the weapon to the enemy
-        void equipWeapon(b2WorldId worldId);
 
-        ///
         /// @param window
         /// renders the enemy and its weapon
-        void render(sf::RenderWindow& window);
+        void render(sf::RenderWindow& window) override;
 
         void Despawn() override;
         void doAttack(Player *player, const b2WorldId& worldId, Room& room) override;
-        const Weapon *getWeapon() const { return m_weapon.get(); }
 
     private:
 
         void moveToPathTarget(Room& room);
         bool inReach(const b2Vec2& target) const;
 
-        b2JointId m_weaponJoint;
         int m_frameCounter { 0 };
 
-        std::unique_ptr<Entity::Weapon> m_weapon;
 
         std::vector<b2Vec2> m_path;
         bool m_hasRandomTarget {false};

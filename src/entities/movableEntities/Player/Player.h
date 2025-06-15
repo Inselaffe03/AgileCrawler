@@ -5,14 +5,18 @@
 #ifndef FH_PROJEKT_PLAYER_H
 #define FH_PROJEKT_PLAYER_H
 
-#include "SFML/Graphics.hpp"
-#include "../MovableEntity.h"
-#include "../../staticEntities/Experience/FadingText.h"
-#include "../../../Inventory/PlayerInventory.h"
 #include "imgui-SFML.h"
+#include "../MovableEntity.h"
+#include "../MovableEntity.h"
+#include "../../../Inventory/PlayerInventory.h"
+#include "../../../Inventory/PlayerInventory.h"
 #include "../../../Items/Item.h"
 #include "../../../Menus/PlayerClassMenu.h"
 #include "../../movableEntities/Enemies/Weapon.h"
+#include "../../staticEntities/Experience/FadingText.h"
+#include "../../staticEntities/Experience/FadingText.h"
+#include "../Enemies/EquipedItem.h"
+#include "SFML/Graphics.hpp"
 
 #define PLAYER_SIZE 20
 
@@ -20,9 +24,9 @@ namespace Entity
 {
     class Player : public MovableEntity
     {
-        PlayerClass m_selectedClass;
-        std::unique_ptr<MovableEntity> m_equipedItem;
+        std::unique_ptr<EquipedItem> m_equipedItem;
         b2JointId m_itemJoint;
+        PlayerClass m_selectedClass;
         int m_level { 0 };
         int hp;
         int hpMax;
@@ -64,30 +68,25 @@ namespace Entity
 
         void render(sf::RenderWindow& window) override;
 
+        void update(float deltaTime) override;
+
+        EquipedItem *getActiveWeapon() const;
         auto getTraits() { return &m_traits; }
         int getLevel() const { return m_level; }
         void doAttack(Player *player, const b2WorldId& worldId);
-
         void increaseTraits(std::string trait, int requiredExp);
 
         PlayerInventory& getInventory() { return inventory; }
 
         void renderTraits(sf::RenderWindow& window, int posX, int posY);
-
-        int getDamage() const { return m_damage; }
+int getDamage() const { return m_damage; }
         void setDamage(int _damage) { m_damage = _damage; }
 
         float getSpeed() const { return m_speed; }
         void setSpeed(float _speed) { m_speed = _speed; }
     private:
         void equipWeapon(b2WorldId worldId);
-        std::unique_ptr<Entity::Weapon> m_weapon;
-        b2JointId m_weaponJoint;
-
-
-        /// virtual method for a common function, to be implemented by derived classes
-        /// @param worldId
-        virtual void doAttack(const b2WorldId& worldId) = 0;
+        std::unique_ptr<Entity::EquipedItem> m_weapon;
     };
 }
 

@@ -316,13 +316,16 @@ int main()
                 );**/
 
                 //creating an Inventory
-                Hotbar hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
+                Hotbar hotbar(5, 5, INVENTORY_TYPES::HOTBAR, m_WorldId);
                 bool inventoryVisible {false};
                 bool playerTraitsVisible{false};
 
                 //creating a MovingItem a la manzke
                 b2Vec2 playerPosition { Level.currentRoom->player_spawn };
                 entityHandler::getInstance().createPlayer(playerPosition, selectedClass, hotbar);
+
+                //Player holding weapon in hotbar slot 0
+                hotbar.setActiveSlotIndex(0, m_WorldId, entityHandler::getInstance().getPlayer());
 
                 std::vector<std::shared_ptr<Item>> enemyItems = {ItemFactory::createItem(Items::GreenStaff)};
                 /*b2Vec2 meleeEnemyPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};

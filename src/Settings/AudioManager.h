@@ -43,7 +43,7 @@ private:
     sf::Music m_music;
     std::string m_currentMusicPath;
 
-    float m_masterVolume = 100.f;
-    float m_musicVolume = 50.f;
-    float m_effectsVolume = 50.f;
+    float m_masterVolume;
+    float m_musicVolume;
+    float m_effectsVolume;
 };

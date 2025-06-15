@@ -24,10 +24,13 @@
 #ifndef ROOM_H
 #define ROOM_H
 
-class Room {
+class Room
+{
 private:
-    sf::Texture wall_texture, floor_texture, door_texture, rock_texture;
-    sf::Sprite wall_sprite, floor_sprite, door_sprite, rock_sprite;
+    sf::Texture wall_texture, floor_texture, rock_texture;
+    sf::Sprite wall_sprite, floor_sprite, rock_sprite;
+    std::vector<sf::Texture> door_textures;
+    std::vector<sf::Sprite> door_sprites;
     b2WorldId worldId;
     std::vector<b2BodyId> collisionBodies;
     bool showCollisionBox {false};

@@ -637,30 +637,29 @@ int main()
                                     //since there are only 4 possible positions for doors, there are only 4 possible results for the direction key
                                     int int_door_x {static_cast<int>(Level.currentRoom->door_positions[i].x)};
                                     int int_door_y {static_cast<int>(Level.currentRoom->door_positions[i].y)};
-                                    std::cout << int_door_x << ", " << int_door_y << std::endl;
                                     int direction_key {int_door_x + int_door_y};
 
                                     switch (direction_key)
                                     {
                                         case (26): //North
                                             std::cout << "North transition triggered." << std::endl;
-                                        Level.goNorth(); // simulate press
-                                        player->setPosition(Level.currentRoom->south_spawn);
+                                            Level.goNorth(); // simulate press
+                                            player->setPosition(Level.currentRoom->south_spawn);
                                         break;
                                         case (16): //West
                                             std::cout << "West transition triggered." << std::endl;
-                                        Level.goWest();
-                                        player->setPosition(Level.currentRoom->east_spawn);
+                                            Level.goWest();
+                                            player->setPosition(Level.currentRoom->east_spawn);
                                         break;
                                         case (67): //East
                                             std::cout << "East transition triggered." << std::endl;
-                                        Level.goEast();
-                                        player->setPosition(Level.currentRoom->west_spawn);
+                                            Level.goEast();
+                                            player->setPosition(Level.currentRoom->west_spawn);
                                         break;
-                                        case (55):
+                                        case (55): //South
                                             std::cout << "South transition triggered." << std::endl;
-                                        Level.goSouth();
-                                        player->setPosition(Level.currentRoom->north_spawn);
+                                            Level.goSouth();
+                                            player->setPosition(Level.currentRoom->north_spawn);
                                         break;
                                     }
 

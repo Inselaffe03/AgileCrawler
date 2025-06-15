@@ -15,7 +15,8 @@
 //custom
 #include "Room.h"
 
-Room::Room(b2WorldId myWorldId) : room_layout {
+Room::Room(b2WorldId myWorldId) : room_layout
+{
   /* Meaning of different numbers:
    * 0 = floor
    * 1 = wall
@@ -54,9 +55,12 @@ Room::Room(b2WorldId myWorldId) : room_layout {
   loadSprites();
 }
 
-Room::Room(b2WorldId myWorldId, int layout[ROOM_HEIGHT][ROOM_WIDTH]) : worldId {myWorldId} {
-  for (int y {0}; y < room_height; y++) {
-    for (int x {0}; x < room_width; x++) {
+Room::Room(b2WorldId myWorldId, int layout[ROOM_HEIGHT][ROOM_WIDTH]) : worldId {myWorldId}
+{
+  for (int y {0}; y < room_height; y++)
+  {
+    for (int x {0}; x < room_width; x++)
+    {
       room_layout[y][x] = layout[y][x];
     }
   }
@@ -64,10 +68,13 @@ Room::Room(b2WorldId myWorldId, int layout[ROOM_HEIGHT][ROOM_WIDTH]) : worldId {
   loadSprites();
 }
 
-Room::Room(const Room& copy) {
+Room::Room(const Room& copy)
+{
   worldId = copy.worldId;
-  for (int y {0}; y < room_height; y++) {
-    for (int x {0}; x < room_width; x++) {
+  for (int y {0}; y < room_height; y++)
+  {
+    for (int x {0}; x < room_width; x++)
+    {
       room_layout[y][x] = copy.room_layout[y][x];
     }
   }
@@ -75,19 +82,25 @@ Room::Room(const Room& copy) {
   loadSprites();
 }
 
-Room::~Room() {
+Room::~Room()
+{
   unload();
 }
 
-void Room::render(sf::RenderWindow &window) {
+void Room::render(sf::RenderWindow &window)
+{
   sf::RectangleShape debugBox;
-  for (int y {0}; y < room_height; ++y) {
-    for (int x {0}; x < room_width; ++x) {
+  for (int y {0}; y < room_height; ++y)
+  {
+    for (int x {0}; x < room_width; ++x)
+    {
       sf::Sprite* spriteToDraw {nullptr};
 
-      if (room_layout[y][x] == 1) {
+      if (room_layout[y][x] == 1)
+      {
         spriteToDraw = &wall_sprite;
-        if(showCollisionBox) {
+        if(showCollisionBox)
+        {
           debugBox.setSize(sf::Vector2f(tile_size, tile_size));
           debugBox.setPosition(x * tile_size + OFFSETX, y * tile_size + OFFSETY);
           debugBox.setFillColor(sf::Color::Transparent);
@@ -95,8 +108,28 @@ void Room::render(sf::RenderWindow &window) {
           debugBox.setOutlineColor(sf::Color::Red);
           window.draw(debugBox);
         }
-      } else if (room_layout[y][x] == 2) {
-        spriteToDraw = &door_sprite;
+      }
+      else if (room_layout[y][x] == 2)
+      {
+        b2Vec2 temp_math {getPositionInMeters(x, y)};
+        int int_door_x {static_cast<int>(temp_math.x)};
+        int int_door_y {static_cast<int>(temp_math.y)};
+        int door_key {int_door_x + int_door_y};
+        switch (door_key)
+          {
+          case (26): //North
+            spriteToDraw = &door_sprites[0];
+          break;
+          case (16): //West
+            spriteToDraw = &door_sprites[1];
+          break;
+          case (67): //East
+            spriteToDraw = &door_sprites[2];
+          break;
+          case (55):
+            spriteToDraw = &door_sprites[3];
+          break;
+        }
       } else if (room_layout[y][x] == 3) {
         spriteToDraw = &rock_sprite;
         if(showCollisionBox) {
@@ -117,15 +150,19 @@ void Room::render(sf::RenderWindow &window) {
   }
 }
 
-void Room::load() {
+void Room::load()
+{
   float offsetXinMeter {OFFSETX / PPM};
   float offsetYinMeter {OFFSETY / PPM};
   float tileWidth {TILE_SIZE / PPM};
   float tileHeight {TILE_SIZE / PPM};
 
-  for (int y {0}; y < room_height; y++) {
-    for (int x {0}; x < room_width; x++) {
-      if (room_layout[y][x] == 1 || room_layout[y][x] == 3) {
+  for (int y {0}; y < room_height; y++)
+  {
+    for (int x {0}; x < room_width; x++)
+    {
+      if (room_layout[y][x] == 1 || room_layout[y][x] == 3)
+      {
         b2BodyDef boundaryDef = b2DefaultBodyDef();
         boundaryDef.position = b2Vec2{0.0f, 0.0f};
         b2BodyId boundaryId = b2CreateBody(worldId, &boundaryDef);
@@ -161,32 +198,43 @@ void Room::load() {
   }
 }
 
-void Room::unload() {
-  for (auto bodyId : collisionBodies) {
-    if (b2Body_IsValid(bodyId)) {
+void Room::unload()
+{
+  for (auto bodyId : collisionBodies)
+  {
+    if (b2Body_IsValid(bodyId))
+    {
       b2DestroyBody(bodyId);
     }
   }
   collisionBodies.clear();
 }
 
-bool Room::getIsRoomLoaded() {
+bool Room::getIsRoomLoaded()
+{
   return isRoomLoaded;
 }
 
-void Room::setIsRoomLoaded(bool value) {
+void Room::setIsRoomLoaded(bool value)
+{
   isRoomLoaded = value;
 }
 
-bool Room::getIsRoomCleared() {
+bool Room::getIsRoomCleared()
+{
   return isRoomCleared;
 }
 
-void Room::setIsRoomCleared(bool value) {
-  if (value == true) {
-    for (int y {0}; y<room_height; y++) {
-      for (int x {0}; x<room_width; x++) {
-        if (room_layout[y][x] == 4) {
+void Room::setIsRoomCleared(bool value)
+{
+  if (value == true)
+  {
+    for (int y {0}; y<room_height; y++)
+    {
+      for (int x {0}; x<room_width; x++)
+      {
+        if (room_layout[y][x] == 4)
+        {
           room_layout[y][x] = 0;
         }
       }
@@ -195,24 +243,29 @@ void Room::setIsRoomCleared(bool value) {
   isRoomCleared = value;
 }
 
-std::vector<Room> readRoomData(const char* fileName, b2WorldId myWorldId) {
+std::vector<Room> readRoomData(const char* fileName, b2WorldId myWorldId)
+{
   std::vector<Room> returnVector;
   std::vector<int> lineData;
   std::string temp;
   int layout[ROOM_HEIGHT][ROOM_WIDTH];
   int parse {0};
 
-  try {
+  try
+  {
     std::ifstream FileReader(fileName);
 
-    if (!FileReader) {
+    if (!FileReader)
+    {
       throw 404;
     }
 
-    while (getline(FileReader, temp)) {
+    while (getline(FileReader, temp))
+    {
       std::stringstream ss(temp);
       int temp2;
-      while (ss >> temp2) {
+      while (ss >> temp2)
+      {
         lineData.push_back(temp2);
       }
     }
@@ -220,134 +273,186 @@ std::vector<Room> readRoomData(const char* fileName, b2WorldId myWorldId) {
 
     const int roomTileNumber = ROOM_HEIGHT * ROOM_WIDTH;
 
-    for (int i {0}; i < lineData.size(); i+=roomTileNumber) {
-      for (int y {0}; y < ROOM_HEIGHT; y++) {
-        for (int x {0}; x < ROOM_WIDTH; x++) {
+    for (int i {0}; i < lineData.size(); i+=roomTileNumber)
+    {
+      for (int y {0}; y < ROOM_HEIGHT; y++)
+      {
+        for (int x {0}; x < ROOM_WIDTH; x++)
+        {
           layout[y][x] = lineData[parse++];
         }
       }
       Room input {myWorldId, layout};
       returnVector.push_back(input);
     }
-  } catch (int e) {
+  } catch (int e)
+  {
     std::cout << "Error " << e << ": File '" << fileName << "' does not exist.\n";
   }
 
   return returnVector;
 }
 
-void Room::loadSprites() {
-  if(!wall_texture.loadFromFile("../../assets/temporary-wall.png"))
-    throw std::runtime_error("Failed to load temporary-wall.png");
+void Room::loadSprites()
+{
+  if(!wall_texture.loadFromFile("../../assets/wall.png"))
+    throw std::runtime_error("Failed to load wall.png");
 
-  if(!floor_texture.loadFromFile("../../assets/temporary-floor.png"))
-    throw std::runtime_error("Failed to load temporary-floor.png");
+  if(!floor_texture.loadFromFile("../../assets/floor.png"))
+    throw std::runtime_error("Failed to load floor.png");
 
-  if(!door_texture.loadFromFile("../../assets/temporary-door.png"))
-    throw std::runtime_error("Failed to load temporary-door.png");
+  if(!door_textures[0].loadFromFile("../../assets/door0.png"))
+    throw std::runtime_error("Failed to load door0.png");
 
-  if(!rock_texture.loadFromFile("../../assets/temporary-rock.png"))
-    throw std::runtime_error("Failed to load temporary-rock.png");
+  if(!door_textures[1].loadFromFile("../../assets/door1.png"))
+    throw std::runtime_error("Failed to load door1.png");
+
+  if(!door_textures[2].loadFromFile("../../assets/door2.png"))
+    throw std::runtime_error("Failed to load door2.png");
+
+  if(!door_textures[3].loadFromFile("../../assets/door3.png"))
+    throw std::runtime_error("Failed to load door3.png");
+
+  if(!rock_texture.loadFromFile("../../assets/rock.png"))
+    throw std::runtime_error("Failed to load rock.png");
 
   wall_sprite.setTexture(wall_texture);
   floor_sprite.setTexture(floor_texture);
-  door_sprite.setTexture(door_texture);
+  for (auto texture : door_textures)
+  {
+    int d {0};
+    door_sprites[d++].setTexture(texture);
+  }
   rock_sprite.setTexture(rock_texture);
 }
 
-int Room::getNumberOfEnemySpawns() {
+int Room::getNumberOfEnemySpawns()
+{
   int number {0};
-  for (int y {0}; y<room_height; y++) {
-    for (int x {0}; x<room_width; x++) {
-      if (room_layout[y][x] == 4) {
+  for (int y {0}; y<room_height; y++)
+  {
+    for (int x {0}; x<room_width; x++)
+    {
+      if (room_layout[y][x] == 4)
+      {
         number++;
       }
     }
   } return number;
 }
 
-int Room::getNumberOfChestSpawns() {
+int Room::getNumberOfChestSpawns()
+{
   int number {0};
-  for (int y {0}; y<room_height; y++) {
-    for (int x {0}; x<room_width; x++) {
-      if (room_layout[y][x] == 5) {
+  for (int y {0}; y<room_height; y++)
+  {
+    for (int x {0}; x<room_width; x++)
+    {
+      if (room_layout[y][x] == 5)
+      {
         number++;
       }
     }
   } return number;
 }
 
-int Room::getNumberOfTraderSpawns() {
+int Room::getNumberOfTraderSpawns()
+{
   int number {0};
-  for (int y {0}; y<room_height; y++) {
-    for (int x {0}; x<room_width; x++) {
-      if (room_layout[y][x] == 6) {
+  for (int y {0}; y<room_height; y++)
+  {
+    for (int x {0}; x<room_width; x++)
+    {
+      if (room_layout[y][x] == 6)
+      {
         number++;
       }
     }
   } return number;
 }
 
-int Room::getNumberOfTrainerSpawns() {
+int Room::getNumberOfTrainerSpawns()
+{
   int number {0};
-  for (int y {0}; y<room_height; y++) {
-    for (int x {0}; x<room_width; x++) {
-      if (room_layout[y][x] == 7) {
+  for (int y {0}; y<room_height; y++)
+  {
+    for (int x {0}; x<room_width; x++)
+    {
+      if (room_layout[y][x] == 7)
+      {
         number++;
       }
     }
   } return number;
 }
 
-void Room::setSpawnVectors() {
-  for (int y {0}; y<room_height; y++) {
-    for (int x {0}; x<room_width; x++) {
-      if (room_layout[y][x] == 4) {
+void Room::setSpawnVectors()
+{
+  for (int y {0}; y<room_height; y++)
+  {
+    for (int x {0}; x<room_width; x++)
+    {
+      if (room_layout[y][x] == 4)
+      {
         enemy_spawns.push_back({getPositionInMeters(x, y)});
-      } else if (room_layout[y][x] == 5) {
+      } else if (room_layout[y][x] == 5)
+      {
         chest_spawns.push_back({getPositionInMeters(x, y)});
-      } else if (room_layout[y][x] == 6) {
+      } else if (room_layout[y][x] == 6)
+      {
         trader_spawns.push_back({getPositionInMeters(x, y)});
-      } else if (room_layout[y][x] == 7) {
+      } else if (room_layout[y][x] == 7)
+      {
         trainer_spawns.push_back({getPositionInMeters(x, y)});
-      } else if (room_layout[y][x] == 8) {
+      } else if (room_layout[y][x] == 8)
+      {
         player_spawn = getPositionInMeters(x, y);
         north_spawn = getPositionInMeters(x, y-7);
         south_spawn = getPositionInMeters(x, y+7);
         east_spawn = getPositionInMeters(x+14, y);
         west_spawn = getPositionInMeters(x-14, y);
-      } else if (room_layout[y][x] == 2) {
+      } else if (room_layout[y][x] == 2)
+      {
         door_positions.push_back(getPositionInMeters(x, y));
       }
     }
   }
 }
 
-b2Vec2 Room::getPositionInMeters(int x, int y) {
+b2Vec2 Room::getPositionInMeters(int x, int y)
+{
   float offsetXinMeter {OFFSETX / PPM};
   float offsetYinMeter {OFFSETY / PPM};
   return {offsetXinMeter + x * TILE_SIZE/PPM + TILE_SIZE/2/PPM, offsetYinMeter + y * TILE_SIZE/PPM + TILE_SIZE/2/PPM};
 }
 
-void writeRoomData(Room room, const char* fileName) {
-  try {
+void writeRoomData(Room room, const char* fileName)
+{
+  try
+  {
     std::ofstream saveFile(fileName, std::ios::app);
 
-    if (!saveFile) {
+    if (!saveFile)
+    {
       throw 404;
     }
 
-    for (int y {0}; y<room.room_height; y++) {
-      for (int x {0}; x<room.room_width; x++) {
+    for (int y {0}; y<room.room_height; y++)
+    {
+      for (int x {0}; x<room.room_width; x++)
+      {
         saveFile << room.room_layout[y][x] << " ";
       } saveFile << std::endl;
     }
     saveFile.close();
-  } catch (int e) {
+  } catch (int e)
+  {
     std::cout << "Error " << e << ": File '" << fileName << "' does not exist.\n";
   }
 }
-std::pair<int, int> Room::getTilePosition(b2Vec2 positionInMeters) {
+
+std::pair<int, int> Room::getTilePosition(b2Vec2 positionInMeters)
+{
   float offsetXinMeter {OFFSETX / PPM};
   float offsetYinMeter {OFFSETY / PPM};
 

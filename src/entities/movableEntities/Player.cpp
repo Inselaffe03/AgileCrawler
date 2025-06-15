@@ -91,12 +91,12 @@ void Player::render(sf::RenderWindow& window)
     {
         m_weapon->render(window);
     }
-    MovableEntity::render(window);
     if (m_equipedItem)
     {
         this->m_equipedItem->render(window);
     }
 
+    MovableEntity::render(window);
     // Heart Icon
     sf::Sprite heartSprite;
     heartSprite.setTexture(heartTexture);

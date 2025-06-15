@@ -383,10 +383,26 @@ int main()
 
                     if (InputHandler::Instance()->keyPress(Settings::get().attackKey))
                     {
-                        hotbar.handleAction();
+                        hotbar.handleActionPress();
                         if (!arrowSpawned)
                         {
-                            entityHandler::getInstance().createProjectile();
+                            //entityHandler::getInstance().createProjectile();
+                            arrowSpawned = true;
+                        }
+                    } if (InputHandler::Instance()->keyDown(Settings::get().attackKey))
+                    {
+                        hotbar.handleActionHold(deltaTime);
+                        if (!arrowSpawned)
+                        {
+                            //entityHandler::getInstance().createProjectile();
+                            arrowSpawned = true;
+                        }
+                    } if (InputHandler::Instance()->keyRelease(Settings::get().attackKey))
+                    {
+                        hotbar.handleActionRelease();
+                        if (!arrowSpawned)
+                        {
+                            //entityHandler::getInstance().createProjectile();
                             arrowSpawned = true;
                         }
                     }

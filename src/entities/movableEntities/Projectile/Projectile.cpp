@@ -13,11 +13,11 @@ Projectile::Projectile(std::string texturePath, int textureTopPos, int textureLe
     : MovableEntity(texturePath, textureTopPos, textureLeftPos, textureWidth, textureHeight, scale),
       m_velocity(velocity), m_lifetime(lifetime), m_damage(damage), m_elapsedTime(0.0f)
 {
-
 }
 
-void Projectile::stop() {
-    m_velocity = b2Vec2{0.0f, 0.0f};
+void Projectile::stop()
+{
+    m_velocity = b2Vec2 { 0.0f, 0.0f };
 }
 
 
@@ -25,22 +25,26 @@ void Projectile::update()
 {
     constexpr float ROTATION_THRESHOLD = 0.1f;
     // Prüfe, ob sich die Ausrichtung stark verändert hat
-    if (prefRotation.size() > 10) {
+    if (prefRotation.size() > 10)
+    {
         float angleA = std::atan2(prefRotation[10].s, prefRotation[10].c);
         float angleB = std::atan2(prefRotation.back().s, prefRotation.back().c);
         float angleDiff = std::fabs(angleA - angleB);
 
         // Winkeldifferenz auf [0, PI] normalisieren
-        if (angleDiff > PI) {
+        if (angleDiff > PI)
+        {
             angleDiff = 2 * PI - angleDiff;
         }
 
         // Wenn Drehung zu stark abweicht → Bewegung stoppen
-        if (angleDiff > ROTATION_THRESHOLD) {
-            setLinearVelocity(b2Vec2{0.0f, 0.0f});
+        if (angleDiff > ROTATION_THRESHOLD)
+        {
+            setLinearVelocity(b2Vec2 { 0.0f, 0.0f });
             setAngularVelocity(0.0f);
-            if (m_elapsedTime < m_lifetime*11/12){
-                m_elapsedTime = m_lifetime*11/12;
+            if (m_elapsedTime < m_lifetime * 11 / 12)
+            {
+                m_elapsedTime = m_lifetime * 11 / 12;
             }
         }
     }
@@ -49,12 +53,15 @@ void Projectile::update()
     // Verstrichene Zeit erhöhen
     m_elapsedTime += deltaTime;
 
-    if (m_elapsedTime >= m_lifetime) {
+    if (m_elapsedTime >= m_lifetime)
+    {
         // Geschwindigkeit auf 0 setzen
-        setLinearVelocity(b2Vec2{0.0f, 0.0f});
+        setLinearVelocity(b2Vec2 { 0.0f, 0.0f });
         setRotation(b2MakeRot(0.0f));  // Rotation auf 0 setzen
         m_timeExceeded = true;
-    } else {
+    }
+    else
+    {
         // Normale Kraft anwenden
         b2Body_ApplyForceToCenter(m_bodyId, getLinearVelocity(), false);
     }
@@ -62,11 +69,10 @@ void Projectile::update()
 }
 
 
-
-
-std::unique_ptr<Projectile> Projectile::createAndFireFromPlayer(b2Vec2 position,b2Rot rotation ,b2WorldId worldId, std::string texturePath, int textureWidth, int textureHeight , float scale)
+std::unique_ptr<Projectile> Projectile::createAndFireFromPlayer(b2Vec2 position, b2Rot rotation, b2WorldId worldId,
+                                                                std::string texturePath, int textureWidth,
+                                                                int textureHeight, float scale, b2Vec2 velocity)
 {
-
     float rotationRad = std::atan2(rotation.s, rotation.c);
 
     // 90 Grad hinzufügen
@@ -74,11 +80,12 @@ std::unique_ptr<Projectile> Projectile::createAndFireFromPlayer(b2Vec2 position,
 
     float speed = 30.0f;
     b2Vec2 direction = { std::cos(adjustedRotationRad), std::sin(adjustedRotationRad) };
-    b2Vec2 velocity = speed * direction;
+    if (velocity == b2Vec2_zero)
+        velocity = speed * direction;
 
     auto projectile = std::make_unique<Projectile>(
         texturePath, 0, 0, textureWidth, textureHeight, scale,
-        b2Vec2{0.0f, 0.0f}, 2.5f, 50
+        b2Vec2 { 0.0f, 0.0f }, 2.5f, 50
     );
 
     float offsetDistance = 2.0f;
@@ -91,21 +98,22 @@ std::unique_ptr<Projectile> Projectile::createAndFireFromPlayer(b2Vec2 position,
     return projectile;
 }
 
-void Projectile::setVelocity(b2Vec2& velocity) {
+void Projectile::setVelocity(b2Vec2& velocity)
+{
     m_velocity = velocity;
 }
 
-b2Vec2 Projectile::getVelocity() {
+b2Vec2 Projectile::getVelocity()
+{
     return m_velocity;
 }
 
-void Projectile::setDamage(int damage) {
+void Projectile::setDamage(int damage)
+{
     m_damage = damage;
 }
 
-int Projectile::getDamage() {
+int Projectile::getDamage()
+{
     return m_damage;
 }
-
-
-

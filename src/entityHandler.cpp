@@ -6,6 +6,7 @@
 #include "entities/movableEntities/Player/Player.h"
 #include "entities/movableEntities/Enemies/Enemy.h"
 #include "entities/movableEntities/Enemies/meleeEnemy.h"
+#include "entities/movableEntities/Enemies/rangedEnemy.h"
 #include "entities/staticEntities/NPC/experienceNPC.h"
 #include "entities/staticEntities/NPC/itemNPC.h"
 #include "Menus/PlayerClassMenu.h"
@@ -27,7 +28,7 @@ void entityHandler::destroyInstance()
     m_instance.reset();
 }
 
-void entityHandler::updateEntities(float deltaTime, Room& room, bool inventoryVisible)
+void entityHandler::updateEntities(float deltaTime, Room& room,bool inventoryVisible)
 
 {
     for (auto& enemy: enemies)
@@ -188,9 +189,9 @@ void entityHandler::createPlayer(const b2Vec2& position, const PlayerClass selec
     }
 }
 
-void entityHandler::createEnemy(const b2Vec2& position, std::vector<std::shared_ptr<Item> >& _items,
-                                std::vector<int> _amounts)
+void entityHandler::createEnemy(const b2Vec2& position, std::vector<std::shared_ptr<Item>>& _items, std::vector<int> _amounts, ENEMY_TYPE _enemyType)
 {
+
     int difficulty = Settings::get().difficulty;
 
     float hpMultiplier = 1.0f;
@@ -222,6 +223,9 @@ void entityHandler::createEnemy(const b2Vec2& position, std::vector<std::shared_
     int baseHp = 100;
     int baseDamage = 10;
     float baseAttackRange = 2.73f;
+    if (_enemyType == RANGED) {
+        baseAttackRange = 20.73f;
+    }
     float baseMovementSpeed = 2.5f;
     int baseExperience = 10;
 
@@ -229,14 +233,30 @@ void entityHandler::createEnemy(const b2Vec2& position, std::vector<std::shared_
     int dmg = static_cast<int>(baseDamage * damageMultiplier);
     float movementSpeed = baseMovementSpeed * movementSpeedMultiplier;
 
-    enemies.emplace_back(std::make_unique<meleeEnemy>(
-        dmg,
-        baseExperience,
-        hp,
-        hp,
-        baseAttackRange,
-        movementSpeed
-    ));
+    if (_enemyType == MELEE)
+    {
+        enemies.emplace_back(std::make_unique<meleeEnemy>(
+            dmg,
+            baseExperience,
+            hp,
+            hp,
+            baseAttackRange,
+            movementSpeed,
+            _enemyType
+        ));
+    }
+    if (_enemyType == RANGED)
+    {
+        enemies.emplace_back(std::make_unique<rangedEnemy>(
+            dmg,
+            baseExperience,
+            hp,
+            hp,
+            baseAttackRange,
+            movementSpeed,
+            _enemyType
+        ));
+    }
 
     enemies.back()->Spawn(m_WorldId, position);
     enemies.back()->setDropItems(_items, _amounts);
@@ -279,7 +299,7 @@ void entityHandler::removeEnemies()
     }
 }
 
-void entityHandler::removeExperience(Entity::Experience *experience)
+void entityHandler::removeExperience(Entity::Experience* experience)
 {
     auto it = std::find_if(experiences.begin(), experiences.end(),
                            [experience](const std::unique_ptr<Entity::Experience>& ptr)
@@ -333,11 +353,11 @@ void entityHandler::render(sf::RenderWindow& window)
     }
 }
 
-void entityHandler::createProjectile(b2Vec2 velocity)
+void entityHandler::createProjectile(b2Vec2 position, b2Rot rotation)
 {
     projectiles.emplace_back(
-        Projectile::createAndFireFromPlayer(getPlayer()->getPosition(), getPlayer()->getRotation(), m_WorldId,
-                                            "../../assets/Arrow_Sprite.png", 52, 12, 0.8f, velocity)
+        Projectile::createAndFireFromPlayer(position, rotation, m_WorldId,
+                                            "../../assets/Arrow_Sprite.png", 52, 12, 0.8f)
     );
 }
 

@@ -12,6 +12,7 @@
 #include "../../../Inventory/PlayerInventory.h"
 #include "../../../Items/Item.h"
 #include "../../../Menus/PlayerClassMenu.h"
+#include "../../movableEntities/Enemies/Weapon.h"
 #include "../../staticEntities/Experience/FadingText.h"
 #include "../../staticEntities/Experience/FadingText.h"
 #include "../Enemies/EquipedItem.h"
@@ -30,6 +31,9 @@ namespace Entity
         int hp;
         int hpMax;
         int m_xpAmount;
+        int m_damage { 10 };
+        float m_speed { 5 };
+        float m_maxSpeed { 20.0f };
         sf::Texture heartTexture;
         sf::Font font;
 
@@ -39,8 +43,6 @@ namespace Entity
         PlayerInventory inventory;
 
         void renderText(sf::RenderWindow &window, int leftPos, int topPos, std::string text);
-
-
         int m_frameCounter { 0 };
 
     public:
@@ -72,12 +74,16 @@ namespace Entity
         auto getTraits() { return &m_traits; }
         int getLevel() const { return m_level; }
         void doAttack(Player *player, const b2WorldId& worldId);
-        void increaseTraits(std::string trait);
+        void increaseTraits(std::string trait, int requiredExp);
 
         PlayerInventory& getInventory() { return inventory; }
 
         void renderTraits(sf::RenderWindow& window, int posX, int posY);
+int getDamage() const { return m_damage; }
+        void setDamage(int _damage) { m_damage = _damage; }
 
+        float getSpeed() const { return m_speed; }
+        void setSpeed(float _speed) { m_speed = _speed; }
     private:
         void equipWeapon(b2WorldId worldId);
         std::unique_ptr<Entity::EquipedItem> m_weapon;

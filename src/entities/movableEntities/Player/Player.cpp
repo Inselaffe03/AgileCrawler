@@ -1,8 +1,12 @@
 #include "Player.h"
 #include "../../../Settings/AudioManager.h"
-
+#include "imgui-SFML.h"
+#include "../../../Items/Item.h"
 #include "../../../Items/ItemFactory.h"
-#include "../../../Items/RangedWeapons.h"
+#include "../../../Items/Weapons.h"
+#include "../Enemies/Weapon.h"
+
+class MeleeWeapon;
 using namespace Entity;
 
 Player::Player(int _hp, int _hpMax, int _xp, const std::string& texturePath) : MovableEntity(texturePath, 0, 0, 128, 128, 1.5f),
@@ -12,12 +16,16 @@ Player::Player(int _hp, int _hpMax, int _xp, const std::string& texturePath) : M
     font.loadFromFile("../../assets/fonts/arial.ttf");
 
     // TODO switch to not default items in inventory
-    inventory.getSlot(0).setItem(ItemFactory::createItem(Items::BusterSword));
+    inventory.getSlot(0).setItem(ItemFactory::createItem(Items::BroadSword));
     inventory.getSlot(0).setAmount(1);
-    inventory.getSlot(1).setItem(ItemFactory::createItem(Items::RegenerationPotion));
-    inventory.getSlot(1).setAmount(2);
-    inventory.getSlot(2).setItem(ItemFactory::createItem(Items::CrossbowBolt));
-    inventory.getSlot(2).setAmount(3);
+    inventory.getSlot(1).setItem(ItemFactory::createItem(Items::Crossbow));
+    inventory.getSlot(1).setAmount(1);
+    inventory.getSlot(2).setItem(ItemFactory::createItem(Items::Arrow));
+    inventory.getSlot(2).setAmount(2);
+    inventory.getSlot(3).setItem(ItemFactory::createItem(Items::SquareMetalShield));
+    inventory.getSlot(3).setAmount(1);
+    inventory.getSlot(4).setItem(ItemFactory::createItem(Items::RegenerationPotion));
+    inventory.getSlot(4).setAmount(2);
 }
 
 void Player::damage(const int damage) {
@@ -135,12 +143,40 @@ void Player::addExp(int _exp)
     m_xpAmount += _exp;
 }
 
-void Player::increaseTraits(std::string trait) {
+void Player::increaseTraits(std::string trait, int requiredExp)
+{
     if (m_level * 10 > m_xpAmount)
-        return;
-    m_traits.at(trait)++;
+       return;
+    if (trait == "Strength")
+    {
+        m_traits.at(trait)++;
+        setDamage(getDamage() + 10);
+    }
+    else if (trait == "Dexterity")
+    {
+        if (getSpeed() == m_maxSpeed)
+        {
+            return;
+        }
+        m_traits.at(trait)++;
+        setSpeed(getSpeed() + 0.5f);
+    }
+    else if (trait == "Vigor")
+    {
+        m_traits.at(trait)++;
+        setHp(50 + getHp());
+        setHpMax(50 + getHpMax());
+    }
+    else if (trait == "Charisma")
+    {
+        if (m_traits.at(trait) == 25)
+        {
+            return;
+        }
+        m_traits.at(trait)++;
+    }
     m_level++;
-    m_xpAmount -= (m_level * 10) - 10; // Subtract the required experience for the next level
+    m_xpAmount -= requiredExp; // Subtract the required experience for the next level
 }
 
 void Entity::Player::renderTraits(sf::RenderWindow &window, int leftPos, int topPos) {

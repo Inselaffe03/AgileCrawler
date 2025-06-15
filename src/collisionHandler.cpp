@@ -37,13 +37,13 @@ void collisionHandler::handleCollision(const b2WorldId& world)
 
 
         if (playerInvolved && otherUserData != nullptr)
-            handlePlayerCollision(otherUserData);
+            handlePlayerCollision(otherUserData, beginEvent->shapeIdA, beginEvent->shapeIdB);
         else
             handleEnemyCollision(beginEvent->shapeIdA, beginEvent->shapeIdB);
     }
 }
 
-void collisionHandler::handlePlayerCollision(const void *otherUserData)
+void collisionHandler::handlePlayerCollision(const void *otherUserData, b2ShapeId shapeIdA, b2ShapeId shapeIdB)
 {
     for (auto& enemy: entityHandler::getInstance().getEnemies())
     {
@@ -51,6 +51,21 @@ void collisionHandler::handlePlayerCollision(const void *otherUserData)
         {
             entityHandler::getInstance().getPlayer()->damage(10);
             break;
+        }
+    }
+
+    auto userDataA { b2Shape_GetUserData(shapeIdA) };
+    auto userDataB { b2Shape_GetUserData(shapeIdB) };
+    for (auto& projectile: entityHandler::getInstance().getProjectiles())
+    {
+        if (userDataA == projectile.get() || userDataB == projectile.get())
+        {
+                if (userDataA == entityHandler::getInstance().getPlayer() || userDataB == entityHandler::getInstance().getPlayer())
+                {
+                    entityHandler::getInstance().getPlayer()->damage(projectile->getDamage());
+                    break;
+                }
+
         }
     }
 

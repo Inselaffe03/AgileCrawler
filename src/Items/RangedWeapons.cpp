@@ -7,6 +7,8 @@
 #include "../InputHandler.h"
 #include "../Settings/Settings.h"
 #include "box2d/math_functions.h"
+#include "../Inventory/InventoryManager.h"
+#include "../Inventory/Hotbar.h"
 
 RangedWeapons::RangedWeapons(Items _id, std::string name, int maxStackSize, int textureTopPos, int textureLeftPos,
     int textureWidth, int textureHeight, int price, int damage, float _velocity): Weapons(_id, std::move(name), maxStackSize, textureTopPos, textureLeftPos, textureWidth, textureHeight,
@@ -93,6 +95,10 @@ void RangedWeapons::shootArrow(float chargeRatio) const
     };
     auto playerPos = entityHandler::getInstance().getPlayer()->getPosition(); // Offset to spawn arrow slightly in front of player
     entityHandler::getInstance().createProjectile(playerPos, b2MakeRot(playerAngle - PI * 0.5f), arrowVelocityVec); // create arrow at the players pos
+
+    //remove Arrow / Bolt from inventory
+    const auto hotbar {dynamic_cast<Hotbar*>(InventoryManager::getSpecificInventory(INVENTORY_TYPES::HOTBAR))};
+    hotbar->removeAmmo();
 }
 
 void RangedWeapons::startChargingAttack()

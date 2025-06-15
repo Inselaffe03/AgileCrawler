@@ -25,25 +25,6 @@ sf::Vector2f Item::getPosition() const
     return m_sprite.getPosition();
 }
 
-void Item::update(const b2Rot playerBodyRotation, const b2Vec2 playerPosition) const
-{
-
-    float playerAngle = b2Rot_GetAngle(playerBodyRotation);
-    // Example: Sword points opposite to player's facing direction + its own default orientation
-    b2Rot desiredWeaponRotation = b2MakeRot(playerAngle + PI);
-    // If you need to implement rotational limits (like the old joint had),
-    // you would adjust desiredWeaponRotation here based on playerAngle, a reference angle, and limits.
-
-    b2Transform playerTransform = { playerPosition, playerBodyRotation };
-    b2Vec2 playerAnchorWorld = b2TransformPoint(playerTransform, m_jointToOwner.localAnchorA);
-
-    b2Vec2 weaponAnchorOffsetWorld = b2RotateVector(desiredWeaponRotation, m_jointToOwner.localAnchorB);
-    b2Vec2 desiredWeaponPosition = b2Sub(playerAnchorWorld, weaponAnchorOffsetWorld);
-
-    b2Body_SetTransform(this->m_bodyId, desiredWeaponPosition, desiredWeaponRotation);
-}
-
-
 ///
 /// @param window current window to draw to
 /// @param posX x position relative to window. (relative to the centerpoint of the item)

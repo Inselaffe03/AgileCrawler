@@ -20,7 +20,8 @@ namespace Entity
 
         auto player = entityHandler::getInstance().getPlayer();
         auto playerTraits = player->getTraits();
-        int requiredExp = player->getLevel() * 10;
+        float discountFactor = 1.0f - 0.02f * entityHandler::getInstance().getPlayer()->getTraits()->at("Charisma");
+        int requiredExp = (player->getLevel() * 10) * discountFactor;
         int currentExp = player->getExp();
 
         // Player stats info
@@ -65,7 +66,7 @@ namespace Entity
 
             if (ImGui::Button("Upgrade", ImVec2(80, 0)) && canAfford)
             {
-                player->increaseTraits(options[i]);
+                player->increaseTraits(options[i], requiredExp);
                 AudioManager::getInstance().playSound("experience_npc_trade");
             }
 
@@ -82,7 +83,8 @@ namespace Entity
 
     void experienceNPC::drawFooterContent()
     {
-        int requiredExp = entityHandler::getInstance().getPlayer()->getLevel() * 10;
+        float discountFactor = 1.0f - 0.02f * entityHandler::getInstance().getPlayer()->getTraits()->at("Charisma");
+        int requiredExp = entityHandler::getInstance().getPlayer()->getLevel() * 10 * discountFactor;
         ImGui::TextColored(ImVec4(0.9f, 0.4f, 0.4f, 1.0f),
                            "Each upgrade costs %d experience points", requiredExp);
     }

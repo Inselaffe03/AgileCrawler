@@ -21,7 +21,10 @@ public:
     int getActiveSlotIndex() const;
 
     void setActiveSlotIndex(int index, b2WorldId worldId, Entity::Player *); // Sets the active slot index in the hotbar
-    void handleAction() const;
+    std::shared_ptr<Item> handleAction() const;
+    void handleActionPress() const;
+    void handleActionRelease() const;
+    void handleActionHold(float deltaTime) const;
 
     void drawActiveSlot(sf::RenderWindow& window, int windowHeight, int windowWidth);
 

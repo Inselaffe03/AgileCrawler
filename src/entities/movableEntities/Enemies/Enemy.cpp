@@ -16,7 +16,7 @@ namespace
         return b2MakeRot(rotation + PI + PI / 2);
     }
 }
-void Enemy::update()
+void Enemy::update(float deltaTime)
 {
 
     if (m_nextMovement != b2Vec2_zero && !m_haveSeen)
@@ -30,7 +30,7 @@ void Enemy::update()
         setRotation(makeRot(this->getPosition(), target));
 
     }
-    MovableEntity::update();
+    MovableEntity::update(deltaTime);
 }
 void Enemy::drop(b2Vec2 expPos)
 {

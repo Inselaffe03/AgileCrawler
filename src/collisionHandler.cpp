@@ -8,7 +8,7 @@
 #include <SFML/Graphics.hpp>
 
 #include "entities/movableEntities/Enemies/meleeEnemy.h"
-#include "entities/movableEntities/Player/barbarPlayer.h"
+#include "Items/Weapons.h"
 
 using namespace Entity;
 
@@ -37,27 +37,40 @@ void collisionHandler::handleCollision(const b2WorldId& world)
 
 
         if (playerInvolved && otherUserData != nullptr)
-            handlePlayerCollision(otherUserData);
+            handlePlayerCollision(otherUserData, beginEvent->shapeIdA, beginEvent->shapeIdB);
         else
             handleEnemyCollision(beginEvent->shapeIdA, beginEvent->shapeIdB);
     }
 }
 
-void collisionHandler::handlePlayerCollision(const void *otherUserData)
+void collisionHandler::handlePlayerCollision(const void *otherUserData, b2ShapeId shapeIdA, b2ShapeId shapeIdB)
 {
     for (auto& enemy: entityHandler::getInstance().getEnemies())
     {
-        if (auto meleeEnemy = dynamic_cast<Entity::meleeEnemy *>(enemy.get()))
+        if (otherUserData == enemy.get())
         {
-            if (otherUserData == meleeEnemy->getWeapon() && meleeEnemy->getWeapon()->bm_isSpawned)
-            {
-                //entityHandler::getInstance().getPlayer()->damage(meleeEnemy->getWeapon()->getDamage());
-                break;
-            }
+            entityHandler::getInstance().getPlayer()->damage(10);
+            break;
         }
     }
 
-    for (auto& experience: entityHandler::getInstance().getExperience())
+    auto userDataA { b2Shape_GetUserData(shapeIdA) };
+    auto userDataB { b2Shape_GetUserData(shapeIdB) };
+    for (auto& projectile: entityHandler::getInstance().getProjectiles())
+    {
+        if (userDataA == projectile.get() || userDataB == projectile.get())
+        {
+                if (userDataA == entityHandler::getInstance().getPlayer() || userDataB == entityHandler::getInstance().getPlayer())
+                {
+                    entityHandler::getInstance().getPlayer()->damage(projectile->getDamage());
+                    break;
+                }
+
+        }
+    }
+
+    for
+    (auto& experience: entityHandler::getInstance().getExperience())
     {
         if (otherUserData == experience.get())
         {
@@ -72,7 +85,8 @@ void collisionHandler::handlePlayerCollision(const void *otherUserData)
         }
     }
 
-    for (auto& projectile: entityHandler::getInstance().getProjectiles())
+    for
+    (auto& projectile: entityHandler::getInstance().getProjectiles())
     {
         if (otherUserData == projectile.get())
         {
@@ -102,28 +116,20 @@ void collisionHandler::handleEnemyCollision(b2ShapeId shapeIdA, b2ShapeId shapeI
         }
     }
 
-    auto barbarPlayer { dynamic_cast<Entity::barbarPlayer *>(entityHandler::getInstance().getPlayer()) };
-    if (!barbarPlayer)
+    if (auto playerWeapon { entityHandler::getInstance().getPlayer()->getActiveWeapon() })
     {
-       return;
-    }
-
-    auto playerWeapon {barbarPlayer->getWeapon()};
-    if (!playerWeapon)
-    {
-        return;
-    }
-
-    for (auto& enemy: entityHandler::getInstance().getEnemies())
-    {
-        if (userDataA == playerWeapon || userDataB == playerWeapon)
+        for (auto& enemies : entityHandler::getInstance().getEnemies())
         {
-            // Player's weapon hit an enemy
-            if (userDataA == enemy.get() || userDataB == enemy.get())
+            if (userDataA == enemies.get() || userDataB == enemies.get())
             {
-                //enemy->onHit(playerWeapon->getDamage());
-                barbarPlayer->sleepWeapon();
-                break;
+                if (userDataA == playerWeapon || userDataB == playerWeapon)
+                {
+                    // Player's weapon hit an enemy
+                    auto weapon = dynamic_cast<Weapons*>(playerWeapon->m_Item.get());
+                    enemies->onHit(weapon->getDamage());
+                    std::cout << "Enemy hit by player's weapon" << std::endl;
+                    break;
+                }
             }
         }
     }

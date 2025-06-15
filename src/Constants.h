@@ -11,7 +11,6 @@
 
 // Timing
 #define FPS 60
-#define PLAYER_SPEED 5
 
 // Box2D
 #define PPM 30.0f // Pixels per meter. Box2D uses metric units, so we need to define a conversion
@@ -21,9 +20,9 @@
 #define PI 3.14159f
 
 // Room scales
-#define ROOM_HEIGHT 21
-#define ROOM_WIDTH 31
-#define TILE_SIZE 32
+#define ROOM_HEIGHT 19
+#define ROOM_WIDTH 33
+#define TILE_SIZE 48
 #define OFFSETX (WINDOW_WIDTH - ROOM_WIDTH * TILE_SIZE)/2
 #define OFFSETY (WINDOW_HEIGHT - ROOM_HEIGHT * TILE_SIZE)/2
 

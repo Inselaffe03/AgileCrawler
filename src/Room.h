@@ -26,8 +26,8 @@
 
 class Room {
 private:
-    sf::Texture wall_texture, floor_texture, door_texture, rock_texture;
-    sf::Sprite wall_sprite, floor_sprite, door_sprite, rock_sprite;
+    sf::Texture wall_texture, floor_texture, door_texture, rock_texture, ladder_texture;
+    sf::Sprite wall_sprite, floor_sprite, door_sprite, rock_sprite, ladder_sprite;
     b2WorldId worldId;
     std::vector<b2BodyId> collisionBodies;
     bool showCollisionBox {false};
@@ -40,7 +40,7 @@ public:
     const int room_height {ROOM_HEIGHT};
     std::vector<b2Vec2> enemy_spawns, chest_spawns, trader_spawns, trainer_spawns;
     b2Vec2 player_spawn, east_spawn, west_spawn, south_spawn, north_spawn;
-    std::vector<b2Vec2> door_positions;
+    std::vector<b2Vec2> door_positions, ladder_positions;
     std::vector<Entity::itemNPC*> traders_in_room;
     std::vector<Entity::experienceNPC*> trainers_in_room;
     std::vector<Entity::ItemContainer*> chests_in_room;

@@ -30,7 +30,8 @@
 #include "Menus/DeathMenu.h"
 #include "Menus/PauseMenu.h"
 #include "entityHandler.h"
-#include "entities/movableEntities/Player/barbarPlayer.h"
+#include "Inventory/Hotbar.h"
+#include "Items/ItemFactory.h"
 #include "Menus/PlayerClassMenu.h"
 #include "Settings/AudioManager.h"
 #include "Inventory/Hotbar.h"
@@ -51,20 +52,23 @@ enum class AppState
  */
 int main()
 {
+    auto& settings = Settings::get();
+    std::cout << "[main] Settings geladen: volAll=" << settings.volAll << std::endl;
+
     std::vector<std::unique_ptr<Projectile> > projectiles;
 
     bool arrowSpawned = false;
     int ArrowCooldown = 0;
     // Create SFML window and initialize ImGui-SFML
     sf::RenderWindow m_Window(
-            sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
-            "AgileCrawler"
+        sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
+        "AgileCrawler"
     );
     m_Window.setFramerateLimit(FPS);
     ImGui::SFML::Init(m_Window);
 
 
-    AppState m_State {AppState::Menu};
+    AppState m_State { AppState::Menu };
     PlayerClass selectedClass;
 
     // Main state machine loop
@@ -144,8 +148,8 @@ int main()
 
                     ImGui::SetNextWindowPos(ImVec2(2 * c_padding, c_padding), ImGuiCond_Always);
                     ImGui::SetNextWindowSize(
-                            ImVec2(c_winSize.x - 4 * c_padding, c_winSize.y - 2 * c_padding),
-                            ImGuiCond_Always
+                        ImVec2(c_winSize.x - 4 * c_padding, c_winSize.y - 2 * c_padding),
+                        ImGuiCond_Always
                     );
 
 
@@ -227,17 +231,24 @@ int main()
             {
                 //==========================Initialization START==========================//
 
+                // Setze gespeicherte Lautstärke-Werte aus Settings
+                AudioManager::getInstance().setMasterVolume(Settings::get().volAll);
+                AudioManager::getInstance().setMusicVolume(Settings::get().volMusic);
+                AudioManager::getInstance().setEffectsVolume(Settings::get().volEffects);
+
                 // Initialisiere den AudioManager
                 AudioManager::getInstance().init();
+
+                std::cout << "[main] AudioManager init done" << std::endl;
 
                 // Starte Hintergrundmusik
                 AudioManager::getInstance().playMusic("../../assets/sounds/music/background_music.ogg", true);
 
                 // Initialize Box2D world
                 b2WorldDef worldDef = b2DefaultWorldDef();
-                worldDef.gravity = b2Vec2{0, 0};
+                worldDef.gravity = b2Vec2 { 0, 0 };
                 worldDef.enableSleep = false;
-                b2WorldId m_WorldId{b2CreateWorld(&worldDef)};
+                b2WorldId m_WorldId { b2CreateWorld(&worldDef) };
 
                 entityHandler::getInstance(m_WorldId);
                 collisionHandler collisionHandler;
@@ -355,7 +366,7 @@ int main()
                 //==========================Game Input Handling START==========================
                 while (m_Window.isOpen())
                 {
-                    auto player{entityHandler::getInstance().getPlayer()};
+                    auto player { entityHandler::getInstance().getPlayer() };
 
                     // Pause Menu Handling
                     if (m_GamePaused)
@@ -384,7 +395,7 @@ int main()
                         }
                     }
 
-                    float deltaTime{m_GameClock.restart().asSeconds()};
+                    float deltaTime { m_GameClock.restart().asSeconds() };
                     sf::Event event;
 
                     while (m_Window.pollEvent(event))
@@ -427,31 +438,15 @@ int main()
 
                     if (InputHandler::Instance()->keyPress(Settings::get().attackKey))
                     {
-                        hotbar.handleAction();
-                        if (dynamic_cast<barbarPlayer*>(player))
-                        {
-                            auto barbarPlayer = dynamic_cast<Entity::barbarPlayer*>(player);
-                            barbarPlayer->doAttack(m_WorldId);
-                        }
-
-                        /*else if (dynamic_cast<rangerPlayer*>(player))
-                        {
-                            auto rangerPlayer = dynamic_cast<rangerPlayer*>(player);
-                            if (rangerPlayer->getWeapon() && rangerPlayer->getWeapon()->isSpawned())
-                            {
-                                rangerPlayer->doAttack(m_WorldId);
-                            }
-                        }*/
-                        /*
-                        if (!arrowSpawned)
-                        {
-                            entityHandler::getInstance().createProjectile();
-                            arrowSpawned = true;
-                            mousePosition = InputHandler::Instance()->getMousePosition(m_Window);
-                            b2Vec2 mousePos { static_cast<float>(mousePosition.x) / PPM, static_cast<float>(mousePosition.y) / PPM};
-                            entityHandler::getInstance().createEnemy(mousePos, enemyItems, {1});
-                        }
-                        */
+                        hotbar.handleActionPress();
+                    }
+                    if (InputHandler::Instance()->keyDown(Settings::get().attackKey))
+                    {
+                        hotbar.handleActionHold(deltaTime);
+                    }
+                    if (InputHandler::Instance()->keyRelease(Settings::get().attackKey))
+                    {
+                        hotbar.handleActionRelease();
                     }
                     if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey1))
                     {
@@ -473,6 +468,7 @@ int main()
                     {
                         hotbar.setActiveSlotIndex(4, m_WorldId, player);
                     }
+
 
                     // Up-Down Movement
                     if (InputHandler::Instance()->keyDown(Settings::get().moveForwardKey))
@@ -532,10 +528,10 @@ int main()
 
                     if (ImGui::Button("attack enemy"))
                     {
-                        auto &enemies = entityHandler::getInstance().getEnemies();
+                        auto& enemies = entityHandler::getInstance().getEnemies();
                         if (!enemies.empty())
                         {
-                            auto &enemy = enemies.front();
+                            auto& enemy = enemies.front();
                             if (enemy->isSpawned())
                             {
                                 enemy->setCurrentHp(enemy->getCurrentHp() - entityHandler::getInstance().getPlayer()->getDamage());
@@ -574,9 +570,9 @@ int main()
                     entityHandler::getInstance().updateEntities(deltaTime, *Level.currentRoom, inventoryVisible);
 
                     // update player rotation
-                    b2Vec2 relativePos{
-                            static_cast<float>(mousePosition.x) - player->getPosition().x * PPM,
-                            static_cast<float>(mousePosition.y) - player->getPosition().y * PPM
+                    b2Vec2 relativePos {
+                    static_cast<float>(mousePosition.x) - player->getPosition().x * PPM,
+                    static_cast<float>(mousePosition.y) - player->getPosition().y * PPM
                     };
                     float rotation = atan2(relativePos.y, relativePos.x);
                     player->setRotation(b2MakeRot(rotation - PI / 2));
@@ -591,7 +587,8 @@ int main()
                     {
                         arrowSpawned = false;
                         ArrowCooldown = 0;
-                    } else
+                    }
+                    else
                     {
                         ArrowCooldown += selectedClass == BARBAR ? 1 : 2; // Different cooldown based on class
                     }
@@ -768,7 +765,7 @@ int main()
 
                     entityHandler::getInstance().render(m_Window);
 
-                    if (inventoryVisible) //Draw all open inventories
+                    if (inventoryVisible) //Draw all open Inventories
                     {
                         InventoryManager::drawAllOpenInventories(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                         hotbar.drawActiveSlot(m_Window, WINDOW_HEIGHT, WINDOW_WIDTH);
@@ -802,14 +799,6 @@ int main()
                     //remove dead entities
                     entityHandler::getInstance().removeEnemies();
                     entityHandler::getInstance().removeProjectiles();
-                    if (dynamic_cast<barbarPlayer*>(player))
-                    {
-                        auto barbarPlayer = dynamic_cast<Entity::barbarPlayer*>(player);
-                        if (barbarPlayer->dequipWeaponNextCycle())
-                        {
-                            barbarPlayer->dequipWeapon();
-                        }
-                    }
                     //render imgui
                     ImGui::SFML::Render(m_Window);
                     //display everything

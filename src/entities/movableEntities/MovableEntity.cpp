@@ -108,7 +108,7 @@ void MovableEntity::setAngularVelocity(float a) const
     b2Body_SetAngularVelocity(m_bodyId, a);
 }
 
-void MovableEntity::update() const
+void MovableEntity::update(float deltaTime)
 {
     b2Body_ApplyForceToCenter(m_bodyId, getLinearVelocity(), false);
     //b2Body_ApplyAngularImpulse(m_bodyId, getRotation(), false);

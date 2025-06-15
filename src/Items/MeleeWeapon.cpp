@@ -7,7 +7,7 @@ MeleeWeapon::MeleeWeapon(const Items _id, std::string name, const int maxStackSi
                          const int textureLeftPos, const int textureWidth, const int textureHeight, const int price,
                          const int damage, const float range) : Weapons(_id, std::move(name), maxStackSize,
                                                                         textureTopPos, textureLeftPos, textureWidth,
-                                                                        textureHeight, price, damage), range(range)
+                                                                        textureHeight, price, damage, MELEEWEAPON), range(range)
 {
 }
 

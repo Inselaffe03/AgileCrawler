@@ -6,7 +6,7 @@
 PlayerClassMenu::PlayerClassMenu(sf::RenderWindow& window): Menu(window)
 {
     barbarTexture.loadFromFile("../../assets/sword.png");
-    rangerTexture.loadFromFile("../../assets/arrow_Sprite.png");
+    rangerTexture.loadFromFile("../../assets/Arrow_Sprite.png");
 }
 
 void PlayerClassMenu::renderMenu()

@@ -4,8 +4,8 @@
 
 Weapons::Weapons(const Items _id, std::string name, const int maxStackSize, const int textureTopPos,
                  const int textureLeftPos, const int textureWidth, const int textureHeight, const int price,
-                 const int damage) : Item(_id, std::move(name), maxStackSize, textureTopPos, textureLeftPos,
-                                          textureWidth, textureHeight, price), baseDamage(damage)
+                 const int damage, ITEM_TYPE type) : Item(_id, std::move(name), maxStackSize, textureTopPos, textureLeftPos,
+                                          textureWidth, textureHeight, price, type), baseDamage(damage)
 {
     setTopDownViewSprite(_id);
 }
@@ -14,6 +14,10 @@ int Weapons::getDamage() const
 {
     //Add effects here or later?
     return baseDamage;
+}
+
+void Weapons::doAttack()
+{
 }
 
 void Weapons::setTopDownViewSprite(const Items _id)

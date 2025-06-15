@@ -258,8 +258,8 @@ int main()
 
                 // Boolean value for handling multiple things after a room change
                 bool roomWasChanged {false};
-                //Choosing the current room
-                Level.currentRoom->setIsRoomCleared(true);
+                // Cooldown for avoiding continuous room changes
+                int change_cooldown {0};
 
                 // Calculate physics scaling
                 const float m_WidthBox2D = WINDOW_WIDTH / PPM;
@@ -598,7 +598,6 @@ int main()
                     //check player distance to doors in the room for transition
                     if (Level.currentRoom->getIsRoomCleared() && Level.currentRoom->getIsRoomLoaded())
                     {
-                        int change_cooldown {0};
                         if (change_cooldown > 0)
                             change_cooldown--;
                         else
@@ -640,7 +639,7 @@ int main()
                                     {
                                         case (26): //North
                                             std::cout << "North transition triggered." << std::endl;
-                                            Level.goNorth(); // simulate press
+                                            Level.goNorth();
                                             player->setPosition(Level.currentRoom->south_spawn);
                                         break;
                                         case (16): //West
@@ -659,7 +658,6 @@ int main()
                                             player->setPosition(Level.currentRoom->north_spawn);
                                         break;
                                     }
-
                                     //set to true to handle spawns later on
                                     roomWasChanged = true;
 

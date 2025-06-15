@@ -70,7 +70,7 @@ std::unique_ptr<Projectile> Projectile::createAndFireFromPlayer(b2Vec2 position,
     float rotationRad = std::atan2(rotation.s, rotation.c);
 
     // 90 Grad hinzufügen
-    float adjustedRotationRad = rotationRad;
+    float adjustedRotationRad = rotationRad + (3.14159265f / 2.0f);
 
     float speed = 30.0f;
     b2Vec2 direction = { std::cos(adjustedRotationRad), std::sin(adjustedRotationRad) };

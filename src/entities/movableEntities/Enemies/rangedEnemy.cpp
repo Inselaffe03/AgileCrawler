@@ -124,10 +124,16 @@ void rangedEnemy::doAttack(Player *player, const b2WorldId& worldId, Room& room)
         }
     }
 
+    if (!inReach(player->getPosition()) || !hitPlayer)
+    {
+        moveToPathTarget(room);
+    }
+    else
+    {
+        this->setLinearVelocity(0.f, 0.f);
+    }
 
-    moveToPathTarget(room);
-
-    if (m_frameCounter % 60 == 0)
+    if (hitPlayer && m_frameCounter % 180 == 0)
     {
         m_frameCounter = 0;
         entityHandler::getInstance().createProjectile(getPosition(), getRotation());

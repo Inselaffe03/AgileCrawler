@@ -250,7 +250,7 @@ void entityHandler::createEnemy(const b2Vec2& position, std::vector<std::shared_
             break;
     }
 
-    int baseHp = 100;
+    int baseHp = 25;
     int baseDamage = 10;
     float baseAttackRange = 2.73f;
     if (_enemyType == RANGED) {

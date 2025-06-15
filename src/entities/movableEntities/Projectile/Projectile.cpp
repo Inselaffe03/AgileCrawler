@@ -79,7 +79,7 @@ std::unique_ptr<Projectile> Projectile::createAndFireFromPlayer(b2Vec2 position,
 
     auto projectile = std::make_unique<Projectile>(
         texturePath, 0, 0, textureWidth, textureHeight, scale,
-        b2Vec2{0.0f, 0.0f}, 2.5f, 50
+        b2Vec2{0.0f, 0.0f}, 2.5f, 5
     );
 
     float offsetDistance = 2.0f;

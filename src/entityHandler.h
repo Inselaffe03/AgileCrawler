@@ -75,7 +75,7 @@ public:
 
     ///
     ///creates a projectile at the players position
-    void createProjectile();
+    void createProjectile(b2Vec2 velocity = b2Vec2_zero);
 
     ///
     /// @param _inventorySize size of the itemContainers inventory

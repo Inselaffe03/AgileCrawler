@@ -424,32 +424,29 @@ int main()
 
                     if (InputHandler::Instance()->keyPress(Settings::get().attackKey))
                     {
-                        hotbar.handleAction();
-                        // TODO: Anweisung hinzufügen, die Abfragt, ob es eine Attacke oder Trank ist --> hotbar.handleAction
-                        if (dynamic_cast<barbarPlayer*>(player))
-                        {
-                            auto barbarPlayer = dynamic_cast<Entity::barbarPlayer*>(player);
-                            barbarPlayer->doAttack(m_WorldId);
-                        }
-                    }
-                        /*else if (dynamic_cast<rangerPlayer*>(player))
-                        {
-                            auto rangerPlayer = dynamic_cast<rangerPlayer*>(player);
-                            if (rangerPlayer->getWeapon() && rangerPlayer->getWeapon()->isSpawned())
-                            {
-                                rangerPlayer->doAttack(m_WorldId);
-                            }
-                        }*/
-                        /*
+                        hotbar.handleActionPress();
                         if (!arrowSpawned)
                         {
-                            entityHandler::getInstance().createProjectile();
+                            //entityHandler::getInstance().createProjectile();
                             arrowSpawned = true;
-                            mousePosition = InputHandler::Instance()->getMousePosition(m_Window);
-                            b2Vec2 mousePos { static_cast<float>(mousePosition.x) / PPM, static_cast<float>(mousePosition.y) / PPM};
-                            entityHandler::getInstance().createEnemy(mousePos, enemyItems, {1});
                         }
-                        */
+                    } if (InputHandler::Instance()->keyDown(Settings::get().attackKey))
+                    {
+                        hotbar.handleActionHold(deltaTime);
+                        if (!arrowSpawned)
+                        {
+                            //entityHandler::getInstance().createProjectile();
+                            arrowSpawned = true;
+                        }
+                    } if (InputHandler::Instance()->keyRelease(Settings::get().attackKey))
+                    {
+                        hotbar.handleActionRelease();
+                        if (!arrowSpawned)
+                        {
+                            //entityHandler::getInstance().createProjectile();
+                            arrowSpawned = true;
+                        }
+                    }
                     if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey1))
                     {
                         hotbar.setActiveSlotIndex(0, m_WorldId, player);

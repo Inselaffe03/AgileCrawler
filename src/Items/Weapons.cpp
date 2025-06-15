@@ -16,6 +16,10 @@ int Weapons::getDamage() const
     return baseDamage;
 }
 
+void Weapons::doAttack()
+{
+}
+
 void Weapons::setTopDownViewSprite(const Items _id)
 {
     topDownLeftPos = 0;

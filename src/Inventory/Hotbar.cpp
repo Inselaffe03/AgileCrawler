@@ -3,7 +3,7 @@
 #include <iostream>
 
 #include "InventoryManager.h"
-#include "../entities/movableEntities/Player/Player.h"
+#include "../entities/movableEntities/Player.h"
 
 
 namespace Entity
@@ -39,15 +39,44 @@ int Hotbar::getActiveSlotIndex() const
 }
 
 
-void Hotbar::handleAction() const
+std::shared_ptr<Item> Hotbar::handleAction() const
 {
-    const auto item {slots[activeSlotIndex].getItem()};
+    auto item { slots[activeSlotIndex].getItem() };
     if (item == nullptr)
-        return;
+        return nullptr;
 
     std::cout << "Hotbar::handleAction()" << std::endl;
     std::cout << "Active Slot Index: " << activeSlotIndex << std::endl;
     std::cout << "Used Item: " << item->name << std::endl;
+
+    return item;
+}
+
+void Hotbar::handleActionPress() const
+{
+     const auto item {handleAction()};
+    if (auto *rangedWeapon = dynamic_cast<RangedWeapons*>(item.get()))
+    {
+        rangedWeapon->startChargingAttack();
+    }
+}
+
+void Hotbar::handleActionRelease() const
+{
+    const auto item {handleAction()};
+    if (Weapons *weapon = dynamic_cast<Weapons *>(item.get()))
+    {
+        weapon->doAttack();
+    }
+}
+
+void Hotbar::handleActionHold(float deltaTime) const
+{
+    const auto item {handleAction()};
+    if (auto *rangedWeapon = dynamic_cast<RangedWeapons*>(item.get()))
+    {
+        rangedWeapon->update(deltaTime);
+    }
 }
 
 void Hotbar::drawActiveSlot(sf::RenderWindow& window, const int windowHeight, const int windowWidth)

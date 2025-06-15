@@ -3,10 +3,8 @@
 #include "imgui-SFML.h"
 #include "../../../Items/Item.h"
 #include "../../../Items/ItemFactory.h"
-#include "../../../Items/Weapons.h"
-#include "../Enemies/Weapon.h"
+#include "../../../Items/RangedWeapons.h"
 
-class MeleeWeapon;
 using namespace Entity;
 
 Player::Player(int _hp, int _hpMax, int _xp, const std::string& texturePath) : MovableEntity(texturePath, 0, 0, 128, 128, 1.5f),

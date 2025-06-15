@@ -48,5 +48,4 @@ void EquipedItem::update(b2Rot playerBodyRotation, b2Vec2 playerPosition)
     }
     this->setPosition(desiredWeaponPosition);
     this->setRotation(desiredWeaponRotation);
-    this->setAngularVelocity( 0.0f );
 }

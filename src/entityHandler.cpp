@@ -353,11 +353,11 @@ void entityHandler::render(sf::RenderWindow& window)
     }
 }
 
-void entityHandler::createProjectile(b2Vec2 position, b2Rot rotation)
+void entityHandler::createProjectile(b2Vec2 position, b2Rot rotation, b2Vec2 velocity)
 {
     projectiles.emplace_back(
         Projectile::createAndFireFromPlayer(position, rotation, m_WorldId,
-                                            "../../assets/Arrow_Sprite.png", 52, 12, 0.8f)
+                                            "../../assets/Arrow_Sprite.png", 52, 12, 0.8f, velocity)
     );
 }
 

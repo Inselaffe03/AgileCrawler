@@ -91,8 +91,10 @@ void RangedWeapons::shootArrow(float chargeRatio) const
     finalVelocityMagnitude * cosf(playerAngle),
     finalVelocityMagnitude * sinf(playerAngle)
     };
-
-    entityHandler::getInstance().createProjectile(arrowVelocityVec); // create arrow at the players pos
+    auto playerPos = entityHandler::getInstance().getPlayer()->getPosition(); // Offset to spawn arrow slightly in front of player
+    auto offset = b2Vec2{2.5f * cosf(playerAngle), 3.5f * sinf(playerAngle)};
+    playerPos = b2Add(playerPos, offset); // Adjust player position to spawn arrow slightly in front of the player
+    entityHandler::getInstance().createProjectile(playerPos, b2MakeRot(playerAngle), arrowVelocityVec); // create arrow at the players pos
 }
 
 void RangedWeapons::startChargingAttack()

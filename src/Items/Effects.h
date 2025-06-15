@@ -1,5 +1,6 @@
 #ifndef EFFECTS_H
 #define EFFECTS_H
+#include <string>
 
 enum class effectType
 {
@@ -27,6 +28,7 @@ class Effects
 public:
     effectType m_effectType;
     amountType m_amountType;
+    std::string effectName;
     int m_amount;
     int duration;
 

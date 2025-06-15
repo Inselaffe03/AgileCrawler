@@ -65,6 +65,29 @@ void Player::update()
     }
 }
 
+void Player::renderEffects(sf::RenderWindow& window) const
+{
+    constexpr float marginLeft{10.f};
+    constexpr float marginTop{40.f};
+    constexpr float spacing{25.f};
+
+    float currentY = marginTop;
+
+    sf::Text effectText;
+    effectText.setFont(font);
+    effectText.setCharacterSize(16);
+    effectText.setFillColor(sf::Color::White);
+
+    for (const auto& effect : m_currentEffects)
+    {
+        effectText.setString(effect.effectName + ": " + std::to_string(effect.duration) + "s");
+        effectText.setPosition(marginLeft, currentY);
+        window.draw(effectText);
+
+        currentY += spacing;
+    }
+
+}
 
 void Player::render(sf::RenderWindow& window)
 {
@@ -75,6 +98,8 @@ void Player::render(sf::RenderWindow& window)
     {
         this->m_equipedItem->render(window);
     }
+
+    renderEffects(window);
 
     // Heart Icon
     sf::Sprite heartSprite;

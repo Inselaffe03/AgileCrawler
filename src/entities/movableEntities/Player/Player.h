@@ -85,10 +85,13 @@ namespace Entity
         /// @param worldId
         virtual void doAttack(const b2WorldId& worldId) = 0;
     private:
-        void equipWeapon(b2WorldId worldId);
         std::unique_ptr<Entity::EquipedItem> m_weapon;
         b2JointId m_weaponJoint;
-        int m_effectFrameCounter;
+        int m_effectFrameCounter { 0 };
+
+        void equipWeapon(b2WorldId worldId);
+
+        void renderEffects(sf::RenderWindow& window) const;
 
     };
 }

@@ -663,9 +663,6 @@ int main()
                                         break;
                                     }
 
-                                    //updating player
-                                    //player->setPosition(Level.currentRoom->player_spawn);
-
                                     //set to true to handle spawns later on
                                     roomWasChanged = true;
 
@@ -680,14 +677,22 @@ int main()
                     }
 
                     //handle events for properly loading a new room
-                    if (roomWasChanged) {
+                    if (roomWasChanged)
+                    {
                         b2Vec2 temp_spawnPosition {0};
 
-                        if (!Level.currentRoom->getIsRoomCleared()) {
+                        if (!Level.currentRoom->getIsRoomCleared())
+                        {
                             for (int e {0}; e<Level.currentRoom->getNumberOfEnemySpawns(); e++)
                             {
                                 temp_spawnPosition = Level.currentRoom->enemy_spawns[e];
-                                entityHandler::getInstance().createEnemy(temp_spawnPosition, enemyItems, {1}, RANGED);
+                                if (rand() % 100 < 50)
+                                {
+                                    entityHandler::getInstance().createEnemy(temp_spawnPosition, enemyItems, {1}, RANGED);
+                                } else
+                                {
+                                    entityHandler::getInstance().createEnemy(temp_spawnPosition, enemyItems, {1}, MELEE);
+                                }
                             }
                         }
 

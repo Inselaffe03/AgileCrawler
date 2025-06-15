@@ -99,12 +99,10 @@ void Room::render(sf::RenderWindow &window) {
       } else if (room_layout[y][x] == 2) {
         if (x+y == 16 || x+y == 34)
         {
-          std::cout << x+y << std::endl;
           spriteToDraw = &door_sprite_2;
         }
         else
         {
-          std::cout << x+y << std::endl;
           spriteToDraw = &door_sprite;
         }
       } else if (room_layout[y][x] == 3) {

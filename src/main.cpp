@@ -52,6 +52,9 @@ enum class AppState
  */
 int main()
 {
+    auto& settings = Settings::get();
+    std::cout << "[main] Settings geladen: volAll=" << settings.volAll << std::endl;
+
     std::vector<std::unique_ptr<Projectile> > projectiles;
 
     bool arrowSpawned = false;
@@ -228,8 +231,15 @@ int main()
             {
                 //==========================Initialization START==========================//
 
+                // Setze gespeicherte Lautstärke-Werte aus Settings
+                AudioManager::getInstance().setMasterVolume(Settings::get().volAll);
+                AudioManager::getInstance().setMusicVolume(Settings::get().volMusic);
+                AudioManager::getInstance().setEffectsVolume(Settings::get().volEffects);
+
                 // Initialisiere den AudioManager
                 AudioManager::getInstance().init();
+
+                std::cout << "[main] AudioManager init done" << std::endl;
 
                 // Starte Hintergrundmusik
                 AudioManager::getInstance().playMusic("../../assets/sounds/music/background_music.ogg", true);

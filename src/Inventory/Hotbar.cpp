@@ -8,6 +8,8 @@
 #include "../Items/ItemFactory.h"
 
 
+#include "../Items/Weapons.h"
+#include "../Items/RangedWeapons.h"
 
 namespace Entity
 {
@@ -42,71 +44,44 @@ int Hotbar::getActiveSlotIndex() const
 }
 
 
-void Hotbar::handleAction() const
+std::shared_ptr<Item> Hotbar::handleAction() const
 {
-    const auto item {slots[activeSlotIndex].getItem()};
+    auto item { slots[activeSlotIndex].getItem() };
     if (item == nullptr)
-        return;
+        return nullptr;
 
-    const auto hotbar {dynamic_cast<Hotbar*>(InventoryManager::getSpecificInventory(INVENTORY_TYPES::HOTBAR))};
-    const auto playerInventory {InventoryManager::getSpecificInventory(INVENTORY_TYPES::PLAYER_INVENTORY)};
-
-    if (item->type == ITEM_TYPE::POTION) //Remove one potion when it's used
-    {
-        hotbar->getSlot(activeSlotIndex).setAmount(hotbar->getSlot(activeSlotIndex).getAmount() - 1);
-        if (hotbar->getSlot(activeSlotIndex).getAmount() <= 0)
-        {
-            // If the slot is empty, set it to None
-            hotbar->getSlot(activeSlotIndex).setItem(ItemFactory::createItem(Items::None));
-            hotbar->getSlot(activeSlotIndex).setAmount(0);
-            hotbar->setActiveSlotIndex(activeSlotIndex, m_WorldId, entityHandler::getInstance().getPlayer());
-        }
-    }
-
-    //Check if player has ammo for ranged weapons
-    else if (item->type == ITEM_TYPE::RANGEDWEAPON)
-    {
-        Items ammoType;
-        if (item->id == Items::Bow || item->id == Items::Longbow)
-        {
-            ammoType = Items::Arrow;
-        }
-        else if (item->id == Items::Crossbow)
-        {
-            ammoType = Items::CrossbowBolt;
-        }
-        else
-        {
-            ammoType = Items::None; // No ammo type for magic ranged weapons
-        }
-        if (ammoType != Items::None)
-        {
-            Slot* ammoSlot {playerInventory->getSlotWithItem(ammoType)}; //not const
-            if (nullptr == ammoSlot) // No ammo in inventory, search in hotbar next
-            {
-                ammoSlot = hotbar->getSlotWithItem(ammoType);
-            }
-            if (nullptr == ammoSlot)
-            {
-                std::cerr << "You don't have any ammo for this weapon!" << std::endl;
-            }
-            else //remove one ammo from the slot
-            {
-                ammoSlot->setAmount(ammoSlot->getAmount() - 1);
-                if (ammoSlot->getAmount() <= 0)
-                {
-                    // If the ammo slot is empty, set it to None
-                    ammoSlot->setItem(ItemFactory::createItem(Items::None));
-                    ammoSlot->setAmount(0);
-                }
-            }
-        }
-    }
-    //Remaining Ranged Weapon Logic here...
-
-    std::cout << "Hotbar::handleAction()" << std::endl;
+   /* std::cout << "Hotbar::handleAction()" << std::endl;
     std::cout << "Active Slot Index: " << activeSlotIndex << std::endl;
     std::cout << "Used Item: " << item->name << std::endl;
+*/
+    return item;
+}
+
+void Hotbar::handleActionPress() const
+{
+     const auto item {handleAction()};
+    if (auto *rangedWeapon = dynamic_cast<RangedWeapons*>(item.get()))
+    {
+        rangedWeapon->startChargingAttack();
+    }
+}
+
+void Hotbar::handleActionRelease() const
+{
+    const auto item {handleAction()};
+    if (Weapons *weapon = dynamic_cast<Weapons *>(item.get()))
+    {
+        weapon->doAttack();
+    }
+}
+
+void Hotbar::handleActionHold(float deltaTime) const
+{
+    const auto item {handleAction()};
+    if (auto *rangedWeapon = dynamic_cast<RangedWeapons*>(item.get()))
+    {
+        rangedWeapon->update(deltaTime);
+    }
 }
 
 void Hotbar::drawActiveSlot(sf::RenderWindow& window, const int windowHeight, const int windowWidth)

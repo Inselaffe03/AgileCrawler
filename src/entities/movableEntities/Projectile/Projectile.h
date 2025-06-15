@@ -26,10 +26,11 @@ public:
         std::string texturePath,
         int textureWidth,
         int textureHeight,
-        float scale
+        float scale,
+        b2Vec2 velocity = b2Vec2_zero
         );
 
-    void update();
+    void update(float deltaTime);
     int getDamage() const { return m_damage; }
     bool isTimeExceeded() const { return m_timeExceeded; }
 

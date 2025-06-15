@@ -26,8 +26,6 @@ set( ENTITY_SOURCE
         entities/movableEntities/Enemies/AStarPathfinder.h
         entities/movableEntities/Enemies/rayCasting.cpp
         entities/movableEntities/Enemies/rayCasting.h
-        entities/movableEntities/Player/barbarPlayer.h
-        entities/movableEntities/Player/barbarPlayer.cpp
 )
 
 set ( STARTMENU_SOURCE
@@ -42,6 +40,10 @@ set ( STARTMENU_SOURCE
 )
 
 set ( ROOM_SOURCE
+        levelGenerator.h
+        levelGenerator.cpp
+        Level.h
+        Level.cpp
         Room.h
         Room.cpp
 )
@@ -94,6 +96,8 @@ set(Utilities_SOURCE
         Menus/PlayerClassMenu.h
         Settings/AudioManager.cpp
         Settings/AudioManager.h
+        entities/movableEntities/Enemies/rangedEnemy.cpp
+        entities/movableEntities/Enemies/rangedEnemy.h
 )
 
 set(OPENAL_DLL "${CMAKE_BINARY_DIR}/_deps/sfml-src/extlibs/bin/x64/OpenAL32.dll")
@@ -114,9 +118,11 @@ target_link_libraries(agilecrawler PRIVATE sfml-graphics sfml-audio)
 target_link_libraries(agilecrawler PRIVATE ImGui-SFML::ImGui-SFML)
 target_link_libraries(agilecrawler PRIVATE box2d)
 
+if(WIN32)
 add_custom_command(TARGET agilecrawler POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "${OPENAL_DLL}"
         $<TARGET_FILE_DIR:agilecrawler>
         COMMENT "Copying OpenAL32.dll to runtime dir"
 )
+endif ()

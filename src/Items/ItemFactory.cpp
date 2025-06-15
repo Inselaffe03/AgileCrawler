@@ -10,10 +10,11 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
 {
     std::string name;
     int textureTopPos, textureLeftPos, textureWidth, textureHeight, maxStackSize, m_price, damage, duration;
+    sf::IntRect normalBow, chargedBow;
     float range, velocity;
     std::vector<Effects> m_effects;
     ITEM_TYPE type;
-
+    bool isBow = false;
     if (_id == Items::None)
     {
         return std::make_shared<Item>(Items::None, "Empty Slot", 0, 0, 0, 0, 0, 0, NONE);
@@ -227,12 +228,11 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
     }
     else if (_id == Items::Bow)
     {
+        isBow = true;
         name = "Bow";
         type = RANGEDWEAPON;
-        textureTopPos = 312;
-        textureLeftPos = 64;
-        textureWidth = 24;
-        textureHeight = 52;
+        normalBow = sf::IntRect(64, 312, 24, 52);
+        chargedBow = sf::IntRect(304, 304, 52, 52);
         maxStackSize = 1;
         m_price = 100;
         damage = 10;
@@ -264,12 +264,11 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
     }
     else if (_id == Items::Longbow)
     {
+        isBow = true;
         name = "Longbow";
         type = RANGEDWEAPON;
-        textureTopPos = 388;
-        textureLeftPos = 64;
-        textureWidth = 24;
-        textureHeight = 68;
+        normalBow = sf::IntRect(64, 388, 24, 68);
+        chargedBow = sf::IntRect(304, 384, 56, 68);
         maxStackSize = 1;
         m_price = 250;
         damage = 15;
@@ -277,13 +276,11 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
     }
     else if (_id == Items::Crossbow)
     {
+        isBow = true;
         name = "Crossbow";
         type = RANGEDWEAPON;
-        textureTopPos = 488;
-        textureLeftPos = 64;
-        textureWidth = 52;
-        textureHeight = 46;
-        maxStackSize = 1;
+        normalBow = sf::IntRect(64, 488, 52, 48);
+        chargedBow = sf::IntRect(320, 488, 52, 44);
         m_price = 250;
         damage = 20;
         velocity = 2.5f;
@@ -360,8 +357,12 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
     }
     if (type == RANGEDWEAPON)
     {
-        return std::make_shared<RangedWeapons>(_id, name, maxStackSize, textureTopPos, textureLeftPos, textureWidth,
-                                               textureHeight, m_price, damage, velocity);
+        if (isBow)
+            return std::make_shared<RangedWeapons>(_id, name, maxStackSize, normalBow, chargedBow, m_price, damage,
+                                                   velocity);
+
+        return std::make_unique<RangedWeapons>(_id, name, maxStackSize, textureTopPos, textureLeftPos,
+                                               textureWidth, textureHeight, m_price, damage, velocity);
     }
     if (type == POTION)
     {

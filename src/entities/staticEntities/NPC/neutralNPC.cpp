@@ -111,8 +111,11 @@ namespace Entity
         ImGuiIO& io{ImGui::GetIO()};
         float scale{io.FontGlobalScale};
         ImGui::SetNextWindowSize(ImVec2(400*scale, 250*scale+100*scale), ImGuiCond_Always);
-        ImGui::Begin(getWindowTitle().c_str(), nullptr,
-                     ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoDecoration);
+        if (!ImGui::Begin(getWindowTitle().c_str(), nullptr,
+                     ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoDecoration))
+        {
+            return;
+        }
 
         // Header section
         ImGui::BeginChild("ShopHeader", ImVec2(0, 30), false); {

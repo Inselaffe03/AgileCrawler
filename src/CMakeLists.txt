@@ -59,6 +59,8 @@ set( INVENTORY_SOURCE
         Inventory/PlayerInventory.h
         Inventory/InventoryManager.cpp
         Inventory/InventoryManager.h
+        Inventory/Hotbar.cpp
+        Inventory/Hotbar.h
 )
 
 set ( ITEM_SOURCE
@@ -76,6 +78,8 @@ set ( ITEM_SOURCE
         Items/RangedWeapons.h
         Items/MeleeWeapon.cpp
         Items/MeleeWeapon.h
+        Items/ItemFactory.cpp
+        Items/ItemFactory.h
 )
 
 set(Utilities_SOURCE
@@ -94,6 +98,8 @@ set(Utilities_SOURCE
         Menus/PlayerClassMenu.h
         Settings/AudioManager.cpp
         Settings/AudioManager.h
+        entities/movableEntities/Enemies/rangedEnemy.cpp
+        entities/movableEntities/Enemies/rangedEnemy.h
 )
 
 set(OPENAL_DLL "${CMAKE_BINARY_DIR}/_deps/sfml-src/extlibs/bin/x64/OpenAL32.dll")

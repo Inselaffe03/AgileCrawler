@@ -26,7 +26,7 @@ void barbarPlayer::render(sf::RenderWindow& window)
 void barbarPlayer::equipWeapon(const b2WorldId worldId)
 {
     if (!m_weapon)
-        m_weapon = std::make_unique<Weapon>(10);
+        m_weapon = std::make_unique<Weapon>(10, "../../assets/sword.png");
 
     b2Transform playerTransform = b2Body_GetTransform(m_bodyId);
 

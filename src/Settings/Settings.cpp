@@ -27,6 +27,11 @@ void Settings::bindKeys() const
     InputHandler::Instance()->bindKey(attackKey);
     InputHandler::Instance()->bindKey(inventoryKey);
     InputHandler::Instance()->bindKey(playerTraitsKey);
+    InputHandler::Instance()->bindKey(hotbarHotkey1);
+    InputHandler::Instance()->bindKey(hotbarHotkey2);
+    InputHandler::Instance()->bindKey(hotbarHotkey3);
+    InputHandler::Instance()->bindKey(hotbarHotkey4);
+    InputHandler::Instance()->bindKey(hotbarHotkey5);
 }
 
 
@@ -50,6 +55,11 @@ void Settings::loadDefaultKeys()
     attackKey = static_cast<int>(sf::Keyboard::Space);
     inventoryKey = static_cast<int>(sf::Keyboard::E);
     playerTraitsKey = static_cast<int>(sf::Keyboard::C);
+    hotbarHotkey1 = static_cast<int>(sf::Keyboard::Num1);
+    hotbarHotkey2 = static_cast<int>(sf::Keyboard::Num2);
+    hotbarHotkey3 = static_cast<int>(sf::Keyboard::Num3);
+    hotbarHotkey4 = static_cast<int>(sf::Keyboard::Num4);
+    hotbarHotkey5 = static_cast<int>(sf::Keyboard::Num5);
 }
 
 
@@ -82,6 +92,11 @@ void Settings::load()
         else if (key == "attackKey") attackKey = std::stoi(value);
         else if (key == "inventoryKey") inventoryKey = std::stoi(value);
         else if (key == "playerTraitsKey") playerTraitsKey = std::stoi(value);
+        else if (key == "hotbarHotkey1") hotbarHotkey1 = std::stoi(value);
+        else if (key == "hotbarHotkey2") hotbarHotkey2 = std::stoi(value);
+        else if (key == "hotbarHotkey3") hotbarHotkey3 = std::stoi(value);
+        else if (key == "hotbarHotkey4") hotbarHotkey4 = std::stoi(value);
+        else if (key == "hotbarHotkey5") hotbarHotkey5 = std::stoi(value);
     }
 }
 
@@ -102,4 +117,9 @@ void Settings::save() const
     file << "attackKey = " << attackKey << "\n";
     file << "inventoryKey = " << inventoryKey << "\n";
     file << "playerTraitsKey = " << playerTraitsKey << "\n";
+    file << "hotbarHotkey1 = " << hotbarHotkey1 << "\n";
+    file << "hotbarHotkey2 = " << hotbarHotkey2 << "\n";
+    file << "hotbarHotkey3 = " << hotbarHotkey3 << "\n";
+    file << "hotbarHotkey4 = " << hotbarHotkey4 << "\n";
+    file << "hotbarHotkey5 = " << hotbarHotkey5 << "\n";
 }

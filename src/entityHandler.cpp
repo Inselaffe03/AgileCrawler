@@ -6,6 +6,7 @@
 #include "entities/movableEntities/Player/Player.h"
 #include "entities/movableEntities/Enemies/Enemy.h"
 #include "entities/movableEntities/Enemies/meleeEnemy.h"
+#include "entities/movableEntities/Enemies/rangedEnemy.h"
 #include "entities/movableEntities/Player/barbarPlayer.h"
 #include "entities/staticEntities/NPC/experienceNPC.h"
 #include "entities/staticEntities/NPC/itemNPC.h"
@@ -14,6 +15,7 @@
 #include "Settings/AudioManager.h"
 #include "Settings/Settings.h"
 
+#include "Items/ItemFactory.h"
 using namespace Entity;
 std::unique_ptr<entityHandler> entityHandler::m_instance = nullptr;
 
@@ -34,12 +36,25 @@ void entityHandler::updateEntities(float deltaTime, Room& room,bool inventoryVis
     {
         try
         {
-            auto meleeEnemy = dynamic_cast<Entity::meleeEnemy*>(enemy.get());
-
-            if (meleeEnemy->isSpawned() && meleeEnemy->getCurrentHp() > 0)
+            if (enemy->getEnemyType() == MELEE)
             {
-                meleeEnemy->update();
-                meleeEnemy->doAttack(getPlayer(), m_WorldId, room);
+                auto meleeEnemy = dynamic_cast<Entity::meleeEnemy*>(enemy.get());
+
+                if (meleeEnemy->isSpawned() && meleeEnemy->getCurrentHp() > 0)
+                {
+                    meleeEnemy->update();
+                    meleeEnemy->doAttack(getPlayer(), m_WorldId, room);
+                }
+            }
+            if (enemy->getEnemyType() == RANGED)
+            {
+                auto rangedEnemy = dynamic_cast<Entity::rangedEnemy*>(enemy.get());
+
+                if (rangedEnemy->isSpawned() && rangedEnemy->getCurrentHp() > 0)
+                {
+                    rangedEnemy->update();
+                    rangedEnemy->doAttack(getPlayer(), m_WorldId, room);
+                }
             }
         }
         catch (const std::bad_cast& e)
@@ -179,7 +194,7 @@ void entityHandler::createPlayer(const b2Vec2& position, const PlayerClass selec
         {
             player = std::make_unique<Entity::barbarPlayer>(100, 100, 200, "../../assets/Char_Barb_Sprite.png");
 
-            hotbar.getEmptySlot()->setItem(Item::createItem(Items::BroadSword));
+            hotbar.getEmptySlot()->setItem(ItemFactory::createItem(Items::BroadSword));
 
             player->getTraits()->at("Strength") += 2;
         }
@@ -187,9 +202,9 @@ void entityHandler::createPlayer(const b2Vec2& position, const PlayerClass selec
         {
             player = std::make_unique<Entity::barbarPlayer>(80, 80, 200, "../../assets/Char_Ranger_Sprite.png");
 
-            hotbar.getEmptySlot()->setItem(Item::createItem(Items::Bow));
+            hotbar.getEmptySlot()->setItem(ItemFactory::createItem(Items::Bow));
             Slot* arrowSlot {hotbar.getEmptySlot()};
-            arrowSlot->setItem(Item::createItem(Items::Arrow));
+            arrowSlot->setItem(ItemFactory::createItem(Items::Arrow));
             arrowSlot->setAmount(25);
 
             player->getTraits()->at("Charisma") += 2;
@@ -204,7 +219,7 @@ void entityHandler::createPlayer(const b2Vec2& position, const PlayerClass selec
     }
 }
 
-void entityHandler::createEnemy(const b2Vec2& position, std::vector<std::shared_ptr<Item>>& _items, std::vector<int> _amounts)
+void entityHandler::createEnemy(const b2Vec2& position, std::vector<std::shared_ptr<Item>>& _items, std::vector<int> _amounts, ENEMY_TYPE _enemyType)
 {
 
     int difficulty = Settings::get().difficulty;
@@ -238,6 +253,9 @@ void entityHandler::createEnemy(const b2Vec2& position, std::vector<std::shared_
     int baseHp = 100;
     int baseDamage = 10;
     float baseAttackRange = 2.73f;
+    if (_enemyType == RANGED) {
+        baseAttackRange = 20.73f;
+    }
     float baseMovementSpeed = 2.5f;
     int baseExperience = 10;
 
@@ -245,14 +263,30 @@ void entityHandler::createEnemy(const b2Vec2& position, std::vector<std::shared_
     int dmg = static_cast<int>(baseDamage * damageMultiplier);
     float movementSpeed = baseMovementSpeed * movementSpeedMultiplier;
 
-    enemies.emplace_back(std::make_unique<meleeEnemy>(
-        dmg,
-        baseExperience,
-        hp,
-        hp,
-        baseAttackRange,
-        movementSpeed
-    ));
+    if (_enemyType == MELEE)
+    {
+        enemies.emplace_back(std::make_unique<meleeEnemy>(
+            dmg,
+            baseExperience,
+            hp,
+            hp,
+            baseAttackRange,
+            movementSpeed,
+            _enemyType
+        ));
+    }
+    if (_enemyType == RANGED)
+    {
+        enemies.emplace_back(std::make_unique<rangedEnemy>(
+            dmg,
+            baseExperience,
+            hp,
+            hp,
+            baseAttackRange,
+            movementSpeed,
+            _enemyType
+        ));
+    }
 
     enemies.back()->Spawn(m_WorldId, position);
     enemies.back()->setDropItems(_items, _amounts);
@@ -352,10 +386,10 @@ void entityHandler::render(sf::RenderWindow& window)
     }
 }
 
-void entityHandler::createProjectile()
+void entityHandler::createProjectile(b2Vec2 position, b2Rot rotation)
 {
     projectiles.emplace_back(
-        Projectile::createAndFireFromPlayer(getPlayer()->getPosition(), getPlayer()->getRotation(), m_WorldId,
+        Projectile::createAndFireFromPlayer(position, rotation, m_WorldId,
                                             "../../assets/Arrow_Sprite.png", 52, 12, 0.8f)
     );
 }

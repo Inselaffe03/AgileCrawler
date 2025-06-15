@@ -20,7 +20,7 @@ MovableEntity::MovableEntity(
     m_bodyId({}),
     bm_isSpawned(false)
 {
-    m_texture.loadFromFile(texturePath, sf::IntRect(textureTopPos, textureLeftPos, textureWidth, textureHeigth));
+    m_texture.loadFromFile(texturePath, sf::IntRect(textureLeftPos, textureTopPos, textureWidth, textureHeigth));
     m_texture.setSmooth(true);
     m_sprite.setTexture(m_texture);
     float maxWidth = textureWidth > textureHeigth ? textureWidth : textureHeigth;

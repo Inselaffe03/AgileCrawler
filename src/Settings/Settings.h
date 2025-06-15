@@ -33,6 +33,11 @@ public:
     int attackKey{};
     int inventoryKey{};
     int playerTraitsKey{};
+    int hotbarHotkey1{};
+    int hotbarHotkey2{};
+    int hotbarHotkey3{};
+    int hotbarHotkey4{};
+    int hotbarHotkey5{};
 
     /**
      * @brief Loads all default settings, including volumes, difficulty, and default key bindings.

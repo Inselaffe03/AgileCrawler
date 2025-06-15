@@ -33,6 +33,8 @@
 #include "entities/movableEntities/Player/barbarPlayer.h"
 #include "Menus/PlayerClassMenu.h"
 #include "Settings/AudioManager.h"
+#include "Inventory/Hotbar.h"
+#include "Items/ItemFactory.h"
 #include "levelGenerator.h"
 
 using namespace Entity;
@@ -303,7 +305,7 @@ int main()
                 );**/
 
                 //creating an Inventory
-                Inventory hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
+                Hotbar hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
                 bool inventoryVisible {false};
                 bool playerTraitsVisible{false};
 
@@ -311,16 +313,20 @@ int main()
                 b2Vec2 playerPosition { Level.currentRoom->player_spawn };
                 entityHandler::getInstance().createPlayer(playerPosition, selectedClass, hotbar);
 
-                //b2Vec2 enemyPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
+                std::vector<std::shared_ptr<Item>> enemyItems = {ItemFactory::createItem(Items::GreenStaff)};
+                /*b2Vec2 meleeEnemyPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
                 //creating a melee enemy
+                entityHandler::getInstance().createEnemy(meleeEnemyPosition, enemyItems, {1}, MELEE);
 
-                std::vector<std::shared_ptr<Item>> enemyItems = {Item::createItem(Items::GreenStaff)};
-                /**entityHandler::getInstance().createEnemy(enemyPosition, enemyItems, {1});
-                b2Vec2 npcPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
+                b2Vec2 rangedEnemyPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
+                //creating a ranged enemy
+                entityHandler::getInstance().createEnemy(rangedEnemyPosition, enemyItems, {1}, RANGED);
+*/
+                /*b2Vec2 npcPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
                 entityHandler::getInstance().createExpNPC(npcPosition, "Achilles");
 
                 npcPosition = {rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
-                entityHandler::getInstance().createItemNPC(npcPosition, "gregor");**/
+                entityHandler::getInstance().createItemNPC(npcPosition, "gregor");*/
 
                 bool m_GamePaused{false};
 
@@ -421,12 +427,13 @@ int main()
 
                     if (InputHandler::Instance()->keyPress(Settings::get().attackKey))
                     {
+                        hotbar.handleAction();
                         if (dynamic_cast<barbarPlayer*>(player))
                         {
                             auto barbarPlayer = dynamic_cast<Entity::barbarPlayer*>(player);
                             barbarPlayer->doAttack(m_WorldId);
                         }
-                    }
+
                         /*else if (dynamic_cast<rangerPlayer*>(player))
                         {
                             auto rangerPlayer = dynamic_cast<rangerPlayer*>(player);
@@ -445,15 +452,36 @@ int main()
                             entityHandler::getInstance().createEnemy(mousePos, enemyItems, {1});
                         }
                         */
+                    }
+                    if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey1))
+                    {
+                        hotbar.setActiveSlotIndex(0, m_WorldId, player);
+                    }
+                    else if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey2))
+                    {
+                        hotbar.setActiveSlotIndex(1, m_WorldId, player);
+                    }
+                    else if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey3))
+                    {
+                        hotbar.setActiveSlotIndex(2, m_WorldId, player);
+                    }
+                    else if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey4))
+                    {
+                        hotbar.setActiveSlotIndex(3, m_WorldId, player);
+                    }
+                    else if (InputHandler::Instance()->keyPress(Settings::get().hotbarHotkey5))
+                    {
+                        hotbar.setActiveSlotIndex(4, m_WorldId, player);
+                    }
 
                     // Up-Down Movement
                     if (InputHandler::Instance()->keyDown(Settings::get().moveForwardKey))
                     {
-                        player->setLinearVelocity({ player->getLinearVelocity().x, -PLAYER_SPEED });
+                        player->setLinearVelocity({ player->getLinearVelocity().x, -entityHandler::getInstance().getPlayer()->getSpeed() });
                     }
                     else if (InputHandler::Instance()->keyDown(Settings::get().moveBackwardKey))
                     {
-                        player->setLinearVelocity({ player->getLinearVelocity().x, PLAYER_SPEED });
+                        player->setLinearVelocity({ player->getLinearVelocity().x, entityHandler::getInstance().getPlayer()->getSpeed() });
                     }
                     else
                     {
@@ -462,11 +490,11 @@ int main()
                     // Left-Right Movement
                     if (InputHandler::Instance()->keyDown(Settings::get().moveRightKey))
                     {
-                        player->setLinearVelocity({ PLAYER_SPEED, player->getLinearVelocity().y });
+                        player->setLinearVelocity({ entityHandler::getInstance().getPlayer()->getSpeed(), player->getLinearVelocity().y });
                     }
                     else if (InputHandler::Instance()->keyDown(Settings::get().moveLeftKey))
                     {
-                        player->setLinearVelocity({ -PLAYER_SPEED, player->getLinearVelocity().y });
+                        player->setLinearVelocity({ -entityHandler::getInstance().getPlayer()->getSpeed(), player->getLinearVelocity().y });
                     }
                     else
                     {
@@ -510,7 +538,7 @@ int main()
                             auto &enemy = enemies.front();
                             if (enemy->isSpawned())
                             {
-                                enemy->setCurrentHp(enemy->getCurrentHp() - 20);
+                                enemy->setCurrentHp(enemy->getCurrentHp() - entityHandler::getInstance().getPlayer()->getDamage());
                                 enemy->onHit(20);
                             }
                         }
@@ -660,7 +688,7 @@ int main()
                             for (int e {0}; e<Level.currentRoom->getNumberOfEnemySpawns(); e++)
                             {
                                 temp_spawnPosition = Level.currentRoom->enemy_spawns[e];
-                                entityHandler::getInstance().createEnemy(temp_spawnPosition, enemyItems, {1});
+                                entityHandler::getInstance().createEnemy(temp_spawnPosition, enemyItems, {1}, RANGED);
                             }
                         }
 
@@ -739,13 +767,18 @@ int main()
                     if (inventoryVisible) //Draw all open inventories
                     {
                         InventoryManager::drawAllOpenInventories(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
-                    } else if (playerTraitsVisible)
+                        hotbar.drawActiveSlot(m_Window, WINDOW_HEIGHT, WINDOW_WIDTH);
+                        InventoryManager::drawAllItems(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
+                    }
+                    else if (playerTraitsVisible)
                     {
                         entityHandler::getInstance().getPlayer()->renderTraits(m_Window, WINDOW_WIDTH / 5,
                                                                                WINDOW_HEIGHT / 3);
-                    } else //Hotbar is always visible
+                    }
+                    else //Hotbar is always visible
                     {
                         hotbar.drawSlots(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
+                        hotbar.drawActiveSlot(m_Window, WINDOW_HEIGHT, WINDOW_WIDTH);
                         hotbar.drawItems(m_Window, event, WINDOW_HEIGHT, WINDOW_WIDTH);
                     }
 

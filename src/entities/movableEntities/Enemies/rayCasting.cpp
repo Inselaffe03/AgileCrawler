@@ -90,7 +90,7 @@ bool performRaycastAndCheckHit(const b2Vec2& rayOrigin, const b2Vec2& rayEnd, co
             if (output.hit)
             {
 
-                if (room.getIsRoomLoaded() && performRayCastOnSegments(rayOrigin, rayEnd, room, output))
+                if (performRayCastOnSegments(rayOrigin, rayEnd, room, output))
                 {
                     return true;
                 }

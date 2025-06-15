@@ -3,6 +3,7 @@
 #include <iostream>
 
 #include "InventoryManager.h"
+#include "../Items/ItemFactory.h"
 
 //std::vector<Item> Inventory::fillChest()
 Inventory::Inventory(const int size, const int rowLength, const INVENTORY_TYPES type) : rowLength(rowLength),
@@ -59,7 +60,7 @@ void Inventory::moveSlot(const Inventory& fromInventory, const int fromIndex, co
             if (totalAmount <= maxStack)
             { //Reset the old slot to empty
                 targetSlot.setAmount(totalAmount);
-                const std::shared_ptr<Item> emptyItem {Item::createItem(Items::None)};
+                const std::shared_ptr<Item> emptyItem { ItemFactory::createItem(Items::None) };
                 currentSlot.setItem(emptyItem);
                 currentSlot.setAmount(0);
                 return;
@@ -78,11 +79,10 @@ void Inventory::moveSlot(const Inventory& fromInventory, const int fromIndex, co
         // If the target slot is empty, move the item
         targetSlot.setItem(currentSlot.getItem());
         targetSlot.setAmount(currentSlot.getAmount());
-        const std::shared_ptr<Item> emptyItem {Item::createItem(Items::None)};
+        const std::shared_ptr<Item> emptyItem { ItemFactory::createItem(Items::None) };
         currentSlot.setItem(emptyItem);
         currentSlot.setAmount(0);
     }
-
 }
 
 //Manage dragging and dropping of items --> only one allowed at a time
@@ -193,9 +193,12 @@ int Inventory::getSlotIndex(const Slot& slot) const
     return -1; // Slot not found
 }
 
-Slot *Inventory::getEmptySlot() {
-    for (auto &slot : slots) {
-        if (!slot.hasItem) {
+Slot *Inventory::getEmptySlot()
+{
+    for (auto& slot: slots)
+    {
+        if (!slot.hasItem)
+        {
             return &slot;
         }
     }

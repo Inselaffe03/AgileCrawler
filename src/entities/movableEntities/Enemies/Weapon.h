@@ -13,7 +13,7 @@ namespace Entity
     public:
         ///
         /// @param _damage
-        Weapon(int _damage);
+        Weapon(int _damage, std::string _texturepath);
 
         ///
         /// @param impulse moves the weapon in the direction of the impulse

@@ -8,6 +8,7 @@
 #include <SFML/Graphics.hpp>
 
 #include "entities/movableEntities/Enemies/meleeEnemy.h"
+#include "Items/Weapons.h"
 
 using namespace Entity;
 
@@ -54,12 +55,7 @@ void collisionHandler::handlePlayerCollision(const void *otherUserData)
     }
 
     for
-    (
-        auto& experience: entityHandler::getInstance()
-        .
-        getExperience()
-
-    )
+    (auto& experience: entityHandler::getInstance().getExperience())
     {
         if (otherUserData == experience.get())
         {
@@ -75,12 +71,7 @@ void collisionHandler::handlePlayerCollision(const void *otherUserData)
     }
 
     for
-    (
-        auto& projectile: entityHandler::getInstance()
-        .
-        getProjectiles()
-
-    )
+    (auto& projectile: entityHandler::getInstance().getProjectiles())
     {
         if (otherUserData == projectile.get())
         {
@@ -104,6 +95,24 @@ void collisionHandler::handleEnemyCollision(b2ShapeId shapeIdA, b2ShapeId shapeI
                 if (userDataA == enemy.get() || userDataB == enemy.get())
                 {
                     enemy.get()->onHit(projectile->getDamage());
+                    break;
+                }
+            }
+        }
+    }
+
+    if (auto playerWeapon { entityHandler::getInstance().getPlayer()->getActiveWeapon() })
+    {
+        for (auto& enemies : entityHandler::getInstance().getEnemies())
+        {
+            if (userDataA == enemies.get() || userDataB == enemies.get())
+            {
+                if (userDataA == playerWeapon || userDataB == playerWeapon)
+                {
+                    // Player's weapon hit an enemy
+                    auto weapon = dynamic_cast<Weapons*>(playerWeapon->m_Item.get());
+                    enemies->onHit(weapon->getDamage());
+                    std::cout << "Enemy hit by player's weapon" << std::endl;
                     break;
                 }
             }

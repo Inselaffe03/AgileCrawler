@@ -39,6 +39,8 @@ namespace Entity
         PlayerInventory inventory;
 
         void renderText(sf::RenderWindow &window, int leftPos, int topPos, std::string text);
+
+
         int m_frameCounter { 0 };
 
     public:
@@ -66,6 +68,7 @@ namespace Entity
 
         void update(float deltaTime) override;
 
+        EquipedItem *getActiveWeapon() const;
         auto getTraits() { return &m_traits; }
         int getLevel() const { return m_level; }
         void doAttack(Player *player, const b2WorldId& worldId);
@@ -78,8 +81,6 @@ namespace Entity
     private:
         void equipWeapon(b2WorldId worldId);
         std::unique_ptr<Entity::EquipedItem> m_weapon;
-        b2JointId m_weaponJoint;
-
     };
 }
 

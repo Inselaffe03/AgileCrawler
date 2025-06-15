@@ -7,6 +7,9 @@ class RangedWeapons final : public Weapons
 {
 public:
     RangedWeapons() = delete;
+    RangedWeapons(Items _id, std::string name, int maxStackSize, int textureTopPos, int textureLeftPos,
+                     int textureWidth,
+                     int textureHeight, int price, int damage, float _velocity);
 
     RangedWeapons(Items _id, std::string name, int maxStackSize,sf::IntRect normal, sf::IntRect charged, int price, int damage, float _velocity);
 

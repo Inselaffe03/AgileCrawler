@@ -46,10 +46,10 @@ std::shared_ptr<Item> Hotbar::handleAction() const
     if (item == nullptr)
         return nullptr;
 
-    std::cout << "Hotbar::handleAction()" << std::endl;
+   /* std::cout << "Hotbar::handleAction()" << std::endl;
     std::cout << "Active Slot Index: " << activeSlotIndex << std::endl;
     std::cout << "Used Item: " << item->name << std::endl;
-
+*/
     return item;
 }
 

@@ -37,13 +37,16 @@ void EquipedItem::update(b2Rot playerBodyRotation, b2Vec2 playerPosition)
     if (m_Item->type == RANGEDWEAPON)
     {
         desiredWeaponRotation = b2MakeRot(playerAngle + PI * 1.5f);
-        auto *rangedWeapon = dynamic_cast<RangedWeapons*>(m_Item.get());
+        auto *rangedWeapon = dynamic_cast<RangedWeapons *>(m_Item.get());
         static sf::Texture texture;
-        if (!texture.loadFromFile("../../assets/items_sprite.png")) {
+        if (!texture.loadFromFile("../../assets/items_sprite.png"))
+        {
             // Fehlerbehandlung, falls das Laden fehlschlägt
         }
         m_sprite.setTexture(texture);
         m_sprite.setTextureRect(rangedWeapon->currentBowRect());
     }
-    b2Body_SetTransform(this->m_bodyId, desiredWeaponPosition, desiredWeaponRotation);
+    this->setPosition(desiredWeaponPosition);
+    this->setRotation(desiredWeaponRotation);
+    this->setAngularVelocity( 0.0f );
 }

@@ -8,6 +8,12 @@
 #include "../Settings/Settings.h"
 #include "box2d/math_functions.h"
 
+RangedWeapons::RangedWeapons(Items _id, std::string name, int maxStackSize, int textureTopPos, int textureLeftPos,
+    int textureWidth, int textureHeight, int price, int damage, float _velocity): Weapons(_id, std::move(name), maxStackSize, textureTopPos, textureLeftPos, textureWidth, textureHeight,
+                                                                 price, damage, RANGEDWEAPON)
+{
+}
+
 RangedWeapons::RangedWeapons(const Items _id, std::string name, const int maxStackSize, const sf::IntRect normal,
                              const sf::IntRect charged, const int price,
                              const int damage, const float _velocity) : Weapons(_id, std::move(name), maxStackSize,
@@ -17,8 +23,6 @@ RangedWeapons::RangedWeapons(const Items _id, std::string name, const int maxSta
 {
     m_normalBowRect = normal;
     m_chargedBowRect = charged;
-    //m_normalBowRect = sf::IntRect(64, 312, 24, 52);
-    //m_chargedBowRect = sf::IntRect(304, 304, 52, 52);
     m_isCharging = false;
     m_chargeTime = 0.0f;
 }
@@ -97,17 +101,6 @@ void RangedWeapons::startChargingAttack()
     {
         m_isCharging = true;
         m_chargeTime = 0.0f;
-        if (m_sprite.getTexture()) // Ensure texture is loaded on m_sprite
-        {
-            /*m_sprite.setTextureRect(m_normalBowRect);
-            m_sprite.setOrigin(m_normalBowRect.width / 2.f, m_normalBowRect.height / 2.f);
-            m_sprite.setColor(sf::Color::White); // Make bow sprite visible
-            */
-        }
-        else
-        {
-            std::cerr << "RangedWeapon::startChargingAttack: m_sprite has no texture!" << std::endl;
-        }
     }
 }
 
@@ -133,24 +126,6 @@ void RangedWeapons::update(float deltaTime)
     if (m_isCharging)
     {
         m_chargeTime += deltaTime;
-
-        if (m_chargeTime >= MAX_CHARGE_TIME)
-        {
-            // Switch to charged bow sprite if not already set
-            if (m_sprite.getTextureRect() != m_chargedBowRect)
-            {
-                //m_sprite.setTextureRect(m_chargedBowRect);
-                //m_sprite.setOrigin(m_chargedBowRect.width / 2.f,m_chargedBowRect.height / 2.f); // Adjust origin for charged bow
-            }
-        }
-        else
-        {
-            // Ensure normal bow sprite is shown if charge is not max
-            if (m_sprite.getTextureRect() != m_normalBowRect)
-            {
-                //m_sprite.setTextureRect(m_normalBowRect);
-                //m_sprite.setOrigin(m_normalBowRect.width / 2.f,m_normalBowRect.height / 2.f); // Adjust origin for normal bow
-            }
-        }
     }
 }
+

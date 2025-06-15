@@ -34,6 +34,7 @@ void entityHandler::updateEntities(float deltaTime, Room& room, bool inventoryVi
     {
 
             enemy->doAttack(getPlayer(), m_WorldId, room);
+        enemy->update(deltaTime);
     }
 
     for (auto it = fadingTexts.begin(); it != fadingTexts.end();)

@@ -52,10 +52,6 @@ void Entity::itemNPC::drawMainContent()
         int itemPrice = std::stoi(item[2]);
         bool canAfford = playerGold >= itemPrice;
 
-        if (!canAfford)
-            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.3f, 0.3f, 0.3f, 0.6f));
-
-
         if (ImGui::Button("Buy", ImVec2(80, 0)) && canAfford)
         {
 
@@ -111,7 +107,7 @@ std::vector<std::array<std::string, 3> > getItemNamesAndDescriptionAndPrice()
     {
         auto tmpItem {ItemFactory::createItem(static_cast<Items>(i))};
         inserter[0] = tmpItem->name;
-        std::string additionalInfo { tmpItem->getDisplayEffects() + "\n" };
+        std::string additionalInfo { tmpItem->getAdditionalDisplayInfo() + "\n" };
         inserter[1] = additionalInfo;
         inserter[2] = std::to_string(tmpItem->getPrice());
 

@@ -38,11 +38,6 @@ void Player::equipItem(const b2WorldId worldId, const std::shared_ptr<Item>& ite
         return;
     }
 
-   /* if (m_equipedItem->isSpawned())
-    {
-        m_equipedItem->Despawn();
-    }*/
-
     const float itemScale {item->type == POTION || item->type == AMMO ? 0.5f : 1.f};
     m_equipedItem = std::make_unique<EquipedItem>(
         item,
@@ -65,7 +60,6 @@ void Player::equipItem(const b2WorldId worldId, const std::shared_ptr<Item>& ite
 
 void Player::update(float deltaTime)
 {
-
     if (auto * rangedWeapon = dynamic_cast<RangedWeapons*>(m_equipedItem.get()))
     {
         rangedWeapon->update(deltaTime);
@@ -76,7 +70,6 @@ void Player::update(float deltaTime)
         m_equipedItem->update(this->getRotation(), this->getPosition());
     }
 }
-
 
 void Player::render(sf::RenderWindow& window)
 {
@@ -188,4 +181,10 @@ void Player::renderText(sf::RenderWindow &window, int leftPos, int topPos, std::
     label.setPosition(leftPos, topPos);
 
     window.draw(label);
+}
+
+EquipedItem *Player::getActiveWeapon() const{
+    if (m_equipedItem)
+        return m_equipedItem.get();
+    return nullptr;
 }

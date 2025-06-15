@@ -49,6 +49,14 @@ std::shared_ptr<Item> Hotbar::handleAction() const
     if (item == nullptr)
         return nullptr;
 
+    return item;
+}
+
+void Hotbar::handleActionPress() const
+{
+    const auto item {handleAction()};
+    if (item == nullptr)
+        return;
 
     const auto hotbar {dynamic_cast<Hotbar*>(InventoryManager::getSpecificInventory(INVENTORY_TYPES::HOTBAR))};
 
@@ -58,7 +66,7 @@ std::shared_ptr<Item> Hotbar::handleAction() const
         if (!potion->applyPotionEffect())
         {
             std::cout << "Potion effect already applied. Potion won't be used" << std::endl;
-            return nullptr; // If the potion effect was not applied, do not remove the potion
+            return; // If the potion effect was not applied, do not remove the potion
         }
 
         hotbar->getSlot(activeSlotIndex).setAmount(hotbar->getSlot(activeSlotIndex).getAmount() - 1);
@@ -71,12 +79,6 @@ std::shared_ptr<Item> Hotbar::handleAction() const
         }
     }
 
-    return item;
-}
-
-void Hotbar::handleActionPress() const
-{
-    const auto item {handleAction()};
     if (auto *rangedWeapon = dynamic_cast<RangedWeapons*>(item.get()))
     {
         rangedWeapon->startChargingAttack();

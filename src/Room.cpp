@@ -118,19 +118,20 @@ void Room::render(sf::RenderWindow &window)
         switch (door_key)
           {
           case (26): //North
-            spriteToDraw = &door_sprites[0];
+            spriteToDraw = &door_sprite0;
           break;
           case (16): //West
-            spriteToDraw = &door_sprites[1];
+            spriteToDraw = &door_sprite1;
           break;
           case (67): //East
-            spriteToDraw = &door_sprites[2];
+            spriteToDraw = &door_sprite2;
           break;
           case (55):
-            spriteToDraw = &door_sprites[3];
+            spriteToDraw = &door_sprite3;
           break;
         }
-      } else if (room_layout[y][x] == 3) {
+      } else if (room_layout[y][x] == 3)
+      {
         spriteToDraw = &rock_sprite;
         if(showCollisionBox) {
           debugBox.setSize(sf::Vector2f(tile_size, tile_size));
@@ -140,7 +141,8 @@ void Room::render(sf::RenderWindow &window)
           debugBox.setOutlineColor(sf::Color::Red);
           window.draw(debugBox);
         }
-      } else {
+      } else
+      {
         spriteToDraw = &floor_sprite;
       }
 
@@ -301,16 +303,16 @@ void Room::loadSprites()
   if(!floor_texture.loadFromFile("../../assets/floor.png"))
     throw std::runtime_error("Failed to load floor.png");
 
-  if(!door_textures[0].loadFromFile("../../assets/door0.png"))
+  if(!door_texture0.loadFromFile("../../assets/door0.png"))
     throw std::runtime_error("Failed to load door0.png");
 
-  if(!door_textures[1].loadFromFile("../../assets/door1.png"))
+  if(!door_texture1.loadFromFile("../../assets/door1.png"))
     throw std::runtime_error("Failed to load door1.png");
 
-  if(!door_textures[2].loadFromFile("../../assets/door2.png"))
+  if(!door_texture2.loadFromFile("../../assets/door2.png"))
     throw std::runtime_error("Failed to load door2.png");
 
-  if(!door_textures[3].loadFromFile("../../assets/door3.png"))
+  if(!door_texture3.loadFromFile("../../assets/door3.png"))
     throw std::runtime_error("Failed to load door3.png");
 
   if(!rock_texture.loadFromFile("../../assets/rock.png"))
@@ -318,11 +320,10 @@ void Room::loadSprites()
 
   wall_sprite.setTexture(wall_texture);
   floor_sprite.setTexture(floor_texture);
-  for (auto texture : door_textures)
-  {
-    int d {0};
-    door_sprites[d++].setTexture(texture);
-  }
+  door_sprite0.setTexture(door_texture0);
+  door_sprite1.setTexture(door_texture1);
+  door_sprite2.setTexture(door_texture2);
+  door_sprite3.setTexture(door_texture3);
   rock_sprite.setTexture(rock_texture);
 }
 

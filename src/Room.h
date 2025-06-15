@@ -27,10 +27,8 @@
 class Room
 {
 private:
-    sf::Texture wall_texture, floor_texture, rock_texture;
-    sf::Sprite wall_sprite, floor_sprite, rock_sprite;
-    std::vector<sf::Texture> door_textures;
-    std::vector<sf::Sprite> door_sprites;
+    sf::Texture wall_texture, floor_texture, rock_texture, door_texture0, door_texture1, door_texture2, door_texture3;
+    sf::Sprite wall_sprite, floor_sprite, rock_sprite, door_sprite0, door_sprite1, door_sprite2, door_sprite3;
     b2WorldId worldId;
     std::vector<b2BodyId> collisionBodies;
     bool showCollisionBox {false};

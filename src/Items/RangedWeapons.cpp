@@ -8,10 +8,11 @@
 #include "../Settings/Settings.h"
 #include "box2d/math_functions.h"
 
-RangedWeapons::RangedWeapons(const Items _id, std::string name, const int maxStackSize, const sf::IntRect normal, const sf::IntRect charged, const int price,
+RangedWeapons::RangedWeapons(const Items _id, std::string name, const int maxStackSize, const sf::IntRect normal,
+                             const sf::IntRect charged, const int price,
                              const int damage, const float _velocity) : Weapons(_id, std::move(name), maxStackSize,
-                                                                            textureTopPos, textureLeftPos, textureWidth,
-                                                                            textureHeight, price, damage),
+                                                                            normal.top, normal.left, normal.width,
+                                                                            normal.height, price, damage, RANGEDWEAPON),
                                                                         velocity(_velocity)
 {
     m_normalBowRect = normal;
@@ -98,9 +99,10 @@ void RangedWeapons::startChargingAttack()
         m_chargeTime = 0.0f;
         if (m_sprite.getTexture()) // Ensure texture is loaded on m_sprite
         {
-            m_sprite.setTextureRect(m_normalBowRect);
+            /*m_sprite.setTextureRect(m_normalBowRect);
             m_sprite.setOrigin(m_normalBowRect.width / 2.f, m_normalBowRect.height / 2.f);
             m_sprite.setColor(sf::Color::White); // Make bow sprite visible
+            */
         }
         else
         {
@@ -108,17 +110,26 @@ void RangedWeapons::startChargingAttack()
         }
     }
 }
+
 bool RangedWeapons::isCurrentlyCharging() const
 {
     return m_isCharging;
 }
+
 bool RangedWeapons::canAttack()
 {
-    return true;
+    if ((m_frameCounter - entityHandler::getInstance().getPlayer()->getTraits()->find("Dexterity")->second) > 66)
+    {
+        m_frameCounter = 0;
+        return true;
+    }
+    return false;
 }
+
 // Call this method each frame in your game loop for the archerPlayer instance
 void RangedWeapons::update(float deltaTime)
 {
+    m_frameCounter++;
     if (m_isCharging)
     {
         m_chargeTime += deltaTime;
@@ -128,10 +139,8 @@ void RangedWeapons::update(float deltaTime)
             // Switch to charged bow sprite if not already set
             if (m_sprite.getTextureRect() != m_chargedBowRect)
             {
-                m_sprite.setTextureRect(m_chargedBowRect);
-                m_sprite.
-                        setOrigin(m_chargedBowRect.width / 2.f,
-                                  m_chargedBowRect.height / 2.f); // Adjust origin for charged bow
+                //m_sprite.setTextureRect(m_chargedBowRect);
+                //m_sprite.setOrigin(m_chargedBowRect.width / 2.f,m_chargedBowRect.height / 2.f); // Adjust origin for charged bow
             }
         }
         else
@@ -139,10 +148,8 @@ void RangedWeapons::update(float deltaTime)
             // Ensure normal bow sprite is shown if charge is not max
             if (m_sprite.getTextureRect() != m_normalBowRect)
             {
-                m_sprite.setTextureRect(m_normalBowRect);
-                m_sprite.
-                        setOrigin(m_normalBowRect.width / 2.f,
-                                  m_normalBowRect.height / 2.f); // Adjust origin for normal bow
+                //m_sprite.setTextureRect(m_normalBowRect);
+                //m_sprite.setOrigin(m_normalBowRect.width / 2.f,m_normalBowRect.height / 2.f); // Adjust origin for normal bow
             }
         }
     }

@@ -22,7 +22,7 @@ void Projectile::stop() {
 }
 
 
-void Projectile::update()
+void Projectile::update(float deltaTime)
 {
     constexpr float ROTATION_THRESHOLD = 0.1f;
     // Prüfe, ob sich die Ausrichtung stark verändert hat
@@ -46,7 +46,6 @@ void Projectile::update()
         }
     }
     // Zeitbasis: 1 Frame = 1/60 Sekunden
-    constexpr float deltaTime = 1.0f / 60.0f;
     // Verstrichene Zeit erhöhen
     m_elapsedTime += deltaTime;
 

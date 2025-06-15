@@ -2,6 +2,7 @@
 #include "../../../Settings/AudioManager.h"
 
 #include "../../../Items/ItemFactory.h"
+#include "../../../Items/RangedWeapons.h"
 using namespace Entity;
 
 Player::Player(int _hp, int _hpMax, int _xp, const std::string& texturePath) : MovableEntity(texturePath, 0, 0, 128, 128, 1.5f),
@@ -37,6 +38,11 @@ void Player::equipItem(const b2WorldId worldId, const std::shared_ptr<Item>& ite
         return;
     }
 
+   /* if (m_equipedItem->isSpawned())
+    {
+        m_equipedItem->Despawn();
+    }*/
+
     const float itemScale {item->type == POTION || item->type == AMMO ? 0.5f : 1.f};
     m_equipedItem = std::make_unique<EquipedItem>(
         item,
@@ -48,7 +54,7 @@ void Player::equipItem(const b2WorldId worldId, const std::shared_ptr<Item>& ite
     const b2Vec2 localPlayerRightHand = { -1.f, 0.3f }; // players right hand
     b2Vec2 worldHandPosition = b2TransformPoint(playerTransform, localPlayerRightHand);
 
-    m_equipedItem->Spawn(worldId, worldHandPosition);
+    m_equipedItem->Spawn(worldId, worldHandPosition, b2_kinematicBody);
 
     if (m_equipedItem) {
         b2Vec2 weaponLocalAnchor = {0.0f, 0.9f}; // swords pommel (schwertknauf)
@@ -57,8 +63,14 @@ void Player::equipItem(const b2WorldId worldId, const std::shared_ptr<Item>& ite
     }
 }
 
-void Player::update()
+void Player::update(float deltaTime)
 {
+
+    if (auto * rangedWeapon = dynamic_cast<RangedWeapons*>(m_equipedItem.get()))
+    {
+        rangedWeapon->update(deltaTime);
+        m_equipedItem->m_sprite.setTextureRect(rangedWeapon->currentBowRect());
+    }
     if (m_equipedItem)
     {
         m_equipedItem->update(this->getRotation(), this->getPosition());

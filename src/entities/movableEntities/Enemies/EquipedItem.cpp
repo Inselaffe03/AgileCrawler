@@ -7,22 +7,22 @@
 #include <utility>
 
 #include "../../../Items/Item.h"
+#include "../../../Items/RangedWeapons.h"
 
 using namespace Entity;
 
 EquipedItem::EquipedItem(std::shared_ptr<Item> item, const float scale)
-    : MovableEntity(item->getTexturePath(), item->getTextureTopPos(), item->getTextureLeftPos(), item->getTextureWidth(), item->getTextureHeight(), scale), m_Item(std::move(item))
+    : MovableEntity(item->getTexturePath(), item->getTextureTopPos(), item->getTextureLeftPos(),
+                    item->getTextureWidth(), item->getTextureHeight(), scale), m_Item(std::move(item))
 {
 }
 
 void EquipedItem::useItem()
 {
-
 }
 
 void EquipedItem::update(b2Rot playerBodyRotation, b2Vec2 playerPosition)
 {
-
     float playerAngle = b2Rot_GetAngle(playerBodyRotation);
     // Example: Sword points opposite to player's facing direction + its own default orientation
     b2Rot desiredWeaponRotation = b2MakeRot(playerAngle + PI);
@@ -34,6 +34,16 @@ void EquipedItem::update(b2Rot playerBodyRotation, b2Vec2 playerPosition)
 
     b2Vec2 weaponAnchorOffsetWorld = b2RotateVector(desiredWeaponRotation, m_jointToOwner.localAnchorB);
     b2Vec2 desiredWeaponPosition = b2Sub(playerAnchorWorld, weaponAnchorOffsetWorld);
-
+    if (m_Item->type == RANGEDWEAPON)
+    {
+        desiredWeaponRotation = b2MakeRot(playerAngle + PI * 1.5f);
+        auto *rangedWeapon = dynamic_cast<RangedWeapons*>(m_Item.get());
+        static sf::Texture texture;
+        if (!texture.loadFromFile("../../assets/items_sprite.png")) {
+            // Fehlerbehandlung, falls das Laden fehlschlägt
+        }
+        m_sprite.setTexture(texture);
+        m_sprite.setTextureRect(rangedWeapon->currentBowRect());
+    }
     b2Body_SetTransform(this->m_bodyId, desiredWeaponPosition, desiredWeaponRotation);
 }

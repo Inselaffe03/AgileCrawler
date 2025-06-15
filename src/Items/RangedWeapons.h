@@ -16,7 +16,13 @@ public:
 
     void update(float deltaTime);
     void startChargingAttack();
+    sf::IntRect currentBowRect() const
+    {
+        return m_isCharging ? m_chargedBowRect : m_normalBowRect;
+    }
 private:
+
+    int m_frameCounter;
     // shootArrow now takes a chargeRatio to determine power
     void shootArrow(float chargeRatio) const;
 
@@ -27,12 +33,12 @@ private:
     /// @return true if the player shoot an arrow again
     bool canAttack();
 
-
+       sf::IntRect m_chargedBowRect;  // Texture rect for charged bow
+    sf::IntRect m_normalBowRect;   // Texture rect for normal bow
     bool m_isCharging;
     float m_chargeTime; // Seconds
 
-    sf::IntRect m_chargedBowRect;  // Texture rect for charged bow
-    sf::IntRect m_normalBowRect;   // Texture rect for normal bow
+
 
     static const float MAX_CHARGE_TIME;
     static const float MIN_ARROW_VELOCITY_MULTIPLIER;

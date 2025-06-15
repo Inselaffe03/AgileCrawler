@@ -3,8 +3,9 @@
 #include <iostream>
 
 #include "InventoryManager.h"
-#include "../entities/movableEntities/Player.h"
-
+#include "../entities/movableEntities/Player/Player.h"
+#include "../Items/Weapons.h"
+#include "../Items/RangedWeapons.h"
 
 namespace Entity
 {

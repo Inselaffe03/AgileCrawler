@@ -26,8 +26,6 @@ set( ENTITY_SOURCE
         entities/movableEntities/Enemies/AStarPathfinder.h
         entities/movableEntities/Enemies/rayCasting.cpp
         entities/movableEntities/Enemies/rayCasting.h
-        entities/movableEntities/Player/barbarPlayer.h
-        entities/movableEntities/Player/barbarPlayer.cpp
 )
 
 set ( STARTMENU_SOURCE
@@ -114,9 +112,11 @@ target_link_libraries(agilecrawler PRIVATE sfml-graphics sfml-audio)
 target_link_libraries(agilecrawler PRIVATE ImGui-SFML::ImGui-SFML)
 target_link_libraries(agilecrawler PRIVATE box2d)
 
+if(WIN32)
 add_custom_command(TARGET agilecrawler POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "${OPENAL_DLL}"
         $<TARGET_FILE_DIR:agilecrawler>
         COMMENT "Copying OpenAL32.dll to runtime dir"
 )
+endif ()

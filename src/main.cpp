@@ -30,7 +30,6 @@
 #include "entityHandler.h"
 #include "Inventory/Hotbar.h"
 #include "Items/ItemFactory.h"
-#include "entities/movableEntities/Player/barbarPlayer.h"
 #include "Menus/PlayerClassMenu.h"
 #include "Settings/AudioManager.h"
 
@@ -641,14 +640,6 @@ int main()
                     //remove dead entities
                     entityHandler::getInstance().removeEnemies();
                     entityHandler::getInstance().removeProjectiles();
-                    if (dynamic_cast<barbarPlayer*>(player))
-                    {
-                        auto barbarPlayer = dynamic_cast<Entity::barbarPlayer*>(player);
-                        if (barbarPlayer->dequipWeaponNextCycle())
-                        {
-                            barbarPlayer->dequipWeapon();
-                        }
-                    }
                     //render imgui
                     ImGui::SFML::Render(m_Window);
                     //display everything

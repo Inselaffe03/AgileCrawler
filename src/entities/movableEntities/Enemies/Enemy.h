@@ -31,7 +31,8 @@ namespace Entity
         ///
         /// @param target
         /// update the enemy's position and rotation towards the target
-        void update();
+        /// @param deltaTime
+        void update(float deltaTime);
 
         ///
         /// @param expPos

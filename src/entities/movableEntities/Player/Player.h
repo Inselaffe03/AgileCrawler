@@ -64,7 +64,7 @@ namespace Entity
 
         void render(sf::RenderWindow& window) override;
 
-        void update() override;
+        void update(float deltaTime) override;
 
         auto getTraits() { return &m_traits; }
         int getLevel() const { return m_level; }
@@ -75,9 +75,6 @@ namespace Entity
 
         void renderTraits(sf::RenderWindow& window, int posX, int posY);
 
-        /// virtual method for a common function, to be implemented by derived classes
-        /// @param worldId
-        virtual void doAttack(const b2WorldId& worldId) = 0;
     private:
         void equipWeapon(b2WorldId worldId);
         std::unique_ptr<Entity::EquipedItem> m_weapon;

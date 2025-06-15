@@ -6,7 +6,6 @@
 #include "entities/movableEntities/Player/Player.h"
 #include "entities/movableEntities/Enemies/Enemy.h"
 #include "entities/movableEntities/Enemies/meleeEnemy.h"
-#include "entities/movableEntities/Player/barbarPlayer.h"
 #include "entities/staticEntities/NPC/experienceNPC.h"
 #include "entities/staticEntities/NPC/itemNPC.h"
 #include "Menus/PlayerClassMenu.h"
@@ -28,25 +27,13 @@ void entityHandler::destroyInstance()
     m_instance.reset();
 }
 
-void entityHandler::updateEntities(float deltaTime, Room& room,bool inventoryVisible)
+void entityHandler::updateEntities(float deltaTime, Room& room, bool inventoryVisible)
 
 {
-    for (auto& enemy : enemies)
+    for (auto& enemy: enemies)
     {
-        try
-        {
-            auto meleeEnemy = dynamic_cast<Entity::meleeEnemy*>(enemy.get());
 
-            if (meleeEnemy->isSpawned() && meleeEnemy->getCurrentHp() > 0)
-            {
-                meleeEnemy->update();
-                meleeEnemy->doAttack(getPlayer(), m_WorldId, room);
-            }
-        }
-        catch (const std::bad_cast& e)
-        {
-            std::cerr << "Error casting enemy to meleeEnemy: " << e.what() << std::endl;
-        }
+            enemy->doAttack(getPlayer(), m_WorldId, room);
     }
 
     for (auto it = fadingTexts.begin(); it != fadingTexts.end();)
@@ -61,17 +48,17 @@ void entityHandler::updateEntities(float deltaTime, Room& room,bool inventoryVis
         }
     }
 
-    for (auto& projectile : projectiles)
+    for (auto& projectile: projectiles)
     {
         if (projectile->isSpawned())
         {
-            projectile->update();
+            projectile->update(deltaTime);
         }
     }
 
     // update itemContainer
-    int closestContainerIndex{-1};
-    float distanceToClosestContainer{CHEST_OPEN_DISTANCE};
+    int closestContainerIndex { -1 };
+    float distanceToClosestContainer { CHEST_OPEN_DISTANCE };
     for (int i = 0; i < itemContainer.size(); i++)
     {
         auto const& container = itemContainer[i];
@@ -128,12 +115,7 @@ void entityHandler::updateEntities(float deltaTime, Room& room,bool inventoryVis
     {
         InventoryManager::removeInventory(INVENTORY_TYPES::OTHER);
     }
-
-auto barbarPlayer = dynamic_cast<Entity::barbarPlayer*>(player.get());
-    if (barbarPlayer)
-    {
-        barbarPlayer->update();
-    }
+    player->update(deltaTime);
 }
 
 Entity::Player *entityHandler::getPlayer() const
@@ -141,28 +123,28 @@ Entity::Player *entityHandler::getPlayer() const
     return player.get();
 }
 
-std::vector<std::unique_ptr<Entity::Enemy>>& entityHandler::getEnemies()
+std::vector<std::unique_ptr<Entity::Enemy> >& entityHandler::getEnemies()
 {
     return enemies;
 }
 
-std::vector<std::unique_ptr<FadingText>>& entityHandler::getFadingTexts()
+std::vector<std::unique_ptr<FadingText> >& entityHandler::getFadingTexts()
 {
     return fadingTexts;
 }
 
-std::vector<std::unique_ptr<Projectile>>& entityHandler::getProjectiles()
+std::vector<std::unique_ptr<Projectile> >& entityHandler::getProjectiles()
 {
     return projectiles;
 }
 
-std::vector<std::unique_ptr<Entity::ItemContainer>>& entityHandler::getItemContainer()
+std::vector<std::unique_ptr<Entity::ItemContainer> >& entityHandler::getItemContainer()
 {
     return itemContainer;
 }
 
 
-std::vector<std::unique_ptr<Entity::Experience>>& entityHandler::getExperience()
+std::vector<std::unique_ptr<Entity::Experience> >& entityHandler::getExperience()
 {
     return experiences;
 }
@@ -178,7 +160,7 @@ void entityHandler::createPlayer(const b2Vec2& position, const PlayerClass selec
     {
         if (selectedClass == BARBAR)
         {
-            player = std::make_unique<Entity::barbarPlayer>(100, 100, 200, "../../assets/Char_Barb_Sprite.png");
+            player = std::make_unique<Entity::Player>(100, 100, 200, "../../assets/Char_Barb_Sprite.png");
 
             hotbar.getEmptySlot()->setItem(ItemFactory::createItem(Items::BroadSword));
 
@@ -186,10 +168,10 @@ void entityHandler::createPlayer(const b2Vec2& position, const PlayerClass selec
         }
         else
         {
-            player = std::make_unique<Entity::barbarPlayer>(80, 80, 200, "../../assets/Char_Ranger_Sprite.png");
+            player = std::make_unique<Entity::Player>(80, 80, 200, "../../assets/Char_Ranger_Sprite.png");
 
             hotbar.getEmptySlot()->setItem(ItemFactory::createItem(Items::Bow));
-            Slot* arrowSlot {hotbar.getEmptySlot()};
+            Slot *arrowSlot { hotbar.getEmptySlot() };
             arrowSlot->setItem(ItemFactory::createItem(Items::Arrow));
             arrowSlot->setAmount(25);
 
@@ -205,9 +187,9 @@ void entityHandler::createPlayer(const b2Vec2& position, const PlayerClass selec
     }
 }
 
-void entityHandler::createEnemy(const b2Vec2& position, std::vector<std::shared_ptr<Item>>& _items, std::vector<int> _amounts)
+void entityHandler::createEnemy(const b2Vec2& position, std::vector<std::shared_ptr<Item> >& _items,
+                                std::vector<int> _amounts)
 {
-
     int difficulty = Settings::get().difficulty;
 
     float hpMultiplier = 1.0f;
@@ -260,10 +242,10 @@ void entityHandler::createEnemy(const b2Vec2& position, std::vector<std::shared_
 
     // Debug-Output
     std::cout << "Gegner erstellt: HP=" << hp
-              << ", Schaden=" << dmg
-              << ", Bewegung=" << movementSpeed
-              << ", Schwierigkeit=" << difficulty
-              << std::endl;
+            << ", Schaden=" << dmg
+            << ", Bewegung=" << movementSpeed
+            << ", Schwierigkeit=" << difficulty
+            << std::endl;
 }
 
 void entityHandler::createExperience(const b2Vec2& position, int expAmount)
@@ -296,7 +278,7 @@ void entityHandler::removeEnemies()
     }
 }
 
-void entityHandler::removeExperience(Entity::Experience* experience)
+void entityHandler::removeExperience(Entity::Experience *experience)
 {
     auto it = std::find_if(experiences.begin(), experiences.end(),
                            [experience](const std::unique_ptr<Entity::Experience>& ptr)
@@ -315,32 +297,29 @@ void entityHandler::removeExperience(Entity::Experience* experience)
 
 void entityHandler::render(sf::RenderWindow& window)
 {
-    for (const auto& enemy : enemies)
+    for (const auto& enemy: enemies)
     {
-        if (auto melee = dynamic_cast<meleeEnemy*>(enemy.get()))
-            melee->render(window);
-        else
-            enemy->render(window);
+        enemy->render(window);
     }
 
-    for (const auto& experience : experiences)
+    for (const auto& experience: experiences)
     {
         experience->render(window);
     }
 
-    for (const auto& container : itemContainer)
+    for (const auto& container: itemContainer)
     {
         container->render(window);
     }
 
     player->render(window);
 
-    for (const auto& fadingText : fadingTexts)
+    for (const auto& fadingText: fadingTexts)
     {
         fadingText->render(window);
     }
 
-    for (auto& projectile : projectiles)
+    for (auto& projectile: projectiles)
     {
         if (projectile->isSpawned())
             projectile->render(window);
@@ -361,7 +340,8 @@ void entityHandler::createProjectile(b2Vec2 velocity)
     );
 }
 
-void entityHandler::createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength, const b2Vec2 _position)
+void entityHandler::createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength,
+                                        const b2Vec2 _position)
 {
     itemContainer.emplace_back(std::make_unique<ItemContainer>(_inventorySize, _inventoryRowLength, _type));
     itemContainer.back()->Spawn(m_WorldId, _position, 2);
@@ -436,10 +416,12 @@ std::vector<std::unique_ptr<Entity::neutralNPC> >& entityHandler::getNPCs()
     return npcs;
 }
 
-void entityHandler::setPlayerPosition(b2Vec2 _position) {
+void entityHandler::setPlayerPosition(b2Vec2 _position)
+{
     player->setPosition(_position);
 }
 
-void entityHandler::setPlayerPosition(float x, float y) {
-    player->setPosition({x, y});
+void entityHandler::setPlayerPosition(float x, float y)
+{
+    player->setPosition({ x, y });
 }

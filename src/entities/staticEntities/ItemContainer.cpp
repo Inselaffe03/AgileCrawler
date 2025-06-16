@@ -23,7 +23,7 @@ ItemContainer::ItemContainer(const int _inventorySize, const int _inventoryRowLe
             addTexture("../../assets/chest/Chest_Gold_Open_Question_mark.png", 0, 0, 84, 72);
             break;
         case CONTAINER_TYPE::LOOTBAG:
-            addTexture("../../assets/moving-items.png", 300, 150, 130, 130);
+            addTexture("../../assets/chest/Chest_Enemy_Drop.png", 0, 0, 60, 44);
             break;
     }
     updateSprite();

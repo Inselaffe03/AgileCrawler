@@ -12,6 +12,7 @@
 #include "Menus/PlayerClassMenu.h"
 #include "Inventory/InventoryManager.h"
 #include "Items/ItemFactory.h"
+#include "Items/StaffWeapons.h"
 #include "Settings/AudioManager.h"
 #include "Settings/Settings.h"
 
@@ -33,8 +34,8 @@ void entityHandler::updateEntities(float deltaTime, Room& room,bool inventoryVis
 {
     for (auto& enemy: enemies)
     {
-
-            enemy->doAttack(getPlayer(), m_WorldId, room);
+        enemy->updateEffects();
+        enemy->doAttack(getPlayer(), m_WorldId, room);
         enemy->update(deltaTime);
     }
 
@@ -102,7 +103,19 @@ void entityHandler::updateEntities(float deltaTime, Room& room,bool inventoryVis
 
             if (container->isEmpty())
             {
-                container->setRandomItems(3); // optionally generate loot
+                int itemCount { 3 };
+                if (player->hasEffect(effectType::LUCK))
+                {
+                    static std::random_device rd;
+                    static std::mt19937 gen(rd());
+                    static std::uniform_real_distribution<> dis(0.0, 1.0);
+
+                    if (dis(gen) < 0.20)
+                    {
+                        itemCount = 4;
+                    }
+                }
+                container->setRandomItems(itemCount); // optionally generate loot
             }
 
             if (container->getContainerType() == CONTAINER_TYPE::LOOTBAG)
@@ -117,6 +130,8 @@ void entityHandler::updateEntities(float deltaTime, Room& room,bool inventoryVis
     {
         InventoryManager::removeInventory(INVENTORY_TYPES::OTHER);
     }
+
+    player->updateEffects();
     player->update(deltaTime);
 }
 
@@ -162,15 +177,15 @@ void entityHandler::createPlayer(const b2Vec2& position, const PlayerClass selec
     {
         if (selectedClass == BARBAR)
         {
-            player = std::make_unique<Entity::Player>(100, 100, 200, "../../assets/Char_Barb_Sprite.png");
+            player = std::make_unique<Entity::Player>(100, 100, 50, 50, 200, "../../assets/Char_Barb_Sprite.png");
 
             hotbar.getEmptySlot()->setItem(ItemFactory::createItem(Items::BroadSword));
 
             player->getTraits()->at("Strength") += 2;
         }
-        else
+        else if (selectedClass == RANGER)
         {
-            player = std::make_unique<Entity::Player>(80, 80, 200, "../../assets/Char_Ranger_Sprite.png");
+            player = std::make_unique<Entity::Player>(80, 80, 50, 50, 200, "../../assets/Char_Ranger_Sprite.png");
 
             hotbar.getEmptySlot()->setItem(ItemFactory::createItem(Items::Bow));
             Slot *arrowSlot { hotbar.getEmptySlot() };
@@ -178,6 +193,14 @@ void entityHandler::createPlayer(const b2Vec2& position, const PlayerClass selec
             arrowSlot->setAmount(25);
 
             player->getTraits()->at("Charisma") += 2;
+        }
+        else
+        {
+            player = std::make_unique<Entity::Player>(70, 70, 100, 100, 200, "../../assets/Char_Mage_Sprite.png");
+
+            hotbar.getEmptySlot()->setItem(ItemFactory::createItem(Items::GreenStaff));
+
+            player->getTraits()->at("Dexterity") += 2;
         }
         player->Spawn(m_WorldId, position);
     }
@@ -348,8 +371,11 @@ void entityHandler::render(sf::RenderWindow& window)
 
     for (auto& npc: npcs)
     {
-        npc->render(window);
-        npc->openGUI();
+        if (npc != nullptr && npc->isSpawned())
+        {
+            npc->render(window);
+            npc->openGUI();
+        }
     }
 }
 
@@ -359,6 +385,17 @@ void entityHandler::createProjectile(b2Vec2 position, b2Rot rotation, b2Vec2 vel
         Projectile::createAndFireFromPlayer(position, rotation, m_WorldId,
                                             "../../assets/Arrow_Sprite.png", 52, 12, 0.8f, velocity)
     );
+}
+
+void entityHandler::createMagicProjectile(const b2Vec2 position, const b2Rot rotation, const b2Vec2 velocity,
+                                          const StaffWeapons *staffWeapon, const std::vector<Effects>& effects)
+{
+    auto projectile = Projectile::createAndFireFromPlayer(position, rotation, m_WorldId,
+                                                          staffWeapon->m_projectileTexturePath, 40, 14, 0.8f, velocity,
+                                                          ProjectileType::MAGIC, staffWeapon->getDamage());
+
+    projectile->m_effects = effects; // Copy effects
+    projectiles.emplace_back(std::move(projectile));
 }
 
 void entityHandler::createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength,

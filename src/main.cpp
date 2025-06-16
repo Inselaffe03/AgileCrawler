@@ -221,6 +221,11 @@ int main()
                     m_State = AppState::Game;
                 }
                 else if (m_Choice == 3)
+                {
+                    selectedClass = MAGE;
+                    m_State = AppState::Game;
+                }
+                else if (m_Choice == 4)
                     m_State = AppState::Menu;
                 else if (m_Choice == -1)
                     m_State = AppState::Exit;
@@ -254,7 +259,7 @@ int main()
                 collisionHandler collisionHandler;
 
                 //Initialising the Level
-                levelGenerator Level {m_WorldId,16};
+                levelGenerator Level {m_WorldId,4};
 
                 // Boolean value for handling multiple things after a room change
                 bool roomWasChanged {false};
@@ -316,13 +321,16 @@ int main()
                 );**/
 
                 //creating an Inventory
-                Hotbar hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
+                Hotbar hotbar(5, 5, INVENTORY_TYPES::HOTBAR, m_WorldId);
                 bool inventoryVisible {false};
                 bool playerTraitsVisible{false};
 
                 //creating a MovingItem a la manzke
                 b2Vec2 playerPosition { Level.currentRoom->player_spawn };
                 entityHandler::getInstance().createPlayer(playerPosition, selectedClass, hotbar);
+
+                //Player holding weapon in hotbar slot 0
+                hotbar.setActiveSlotIndex(0, m_WorldId, entityHandler::getInstance().getPlayer());
 
                 std::vector<std::shared_ptr<Item>> enemyItems = {ItemFactory::createItem(Items::GreenStaff)};
                 /*b2Vec2 meleeEnemyPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
@@ -535,7 +543,7 @@ int main()
                             if (enemy->isSpawned())
                             {
                                 enemy->setCurrentHp(enemy->getCurrentHp() - entityHandler::getInstance().getPlayer()->getDamage());
-                                enemy->onHit(20);
+                                enemy->onHit(200);
                             }
                         }
                     }
@@ -673,6 +681,16 @@ int main()
                                     break;
                                 }
                             }
+                            if (Level.currentRoom->ladder_positions.size() > 0)
+                            {
+                                float distanceToLadder {CHEST_OPEN_DISTANCE/2};
+                                if (b2Distance(player->getPosition(), Level.currentRoom->ladder_positions[0]) <= distanceToLadder)
+                                {
+                                    std::cout << "new2" << std::endl;
+                                    Level = levelGenerator(m_WorldId,4);
+                                    player->setPosition(Level.currentRoom->player_spawn);
+                                }
+                            }
                         }
                     }
 
@@ -710,9 +728,9 @@ int main()
 
                         if (Level.currentRoom->trainers_in_room.empty())
                         {
-                            for (int train {0}; train<Level.currentRoom->getNumberOfTraderSpawns(); train++)
+                            for (int train {0}; train<Level.currentRoom->getNumberOfTrainerSpawns(); train++)
                             {
-                                temp_spawnPosition = Level.currentRoom->trader_spawns[train];
+                                temp_spawnPosition = Level.currentRoom->trainer_spawns[train];
                                 entityHandler::getInstance().createExpNPC(temp_spawnPosition, "Achilles");
                                 auto& neutralNPC {entityHandler::getInstance().getNPCs()};
                                 Entity::experienceNPC* newNPC {static_cast<Entity::experienceNPC*>(neutralNPC.back().get())};

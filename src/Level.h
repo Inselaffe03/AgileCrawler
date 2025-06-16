@@ -40,6 +40,7 @@ public:
     /// Roomset is refered to in levelGenerator, its an internal shorthand to load room-files
     int getRoomSet();
     void setRoomSet(int roomSet);
+    void rerollRoom(int roomSet);
 
     ///
     /// @return

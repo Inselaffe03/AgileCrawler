@@ -59,7 +59,7 @@ public:
 
     ///
     ///loads the txt-files corresponding to an integer stored in the Level-class
-    void loadRoomSet();
+    void loadRoomSet(Level level);
 
     ///
     /// @return

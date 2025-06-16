@@ -32,6 +32,42 @@ void Enemy::update(float deltaTime)
     }
     MovableEntity::update(deltaTime);
 }
+
+void Enemy::updateEffects()
+{
+    m_effectFrameCounter++;
+    if (m_effectFrameCounter < FPS)
+        return;
+    m_effectFrameCounter = 0;
+
+    for (Effects& effect: m_currentEffects)
+    {
+        switch (effect.m_effectType)
+        {
+            case effectType::REGENERATION:
+                m_currentHp += effect.m_amount;
+                if (m_currentHp > m_maxHp)
+                    m_currentHp = m_maxHp;
+                break;
+            case effectType::INSTANT_HEAL:
+                m_currentHp += effect.m_amount;
+                if (m_currentHp > m_maxHp)
+                    m_currentHp = m_maxHp;
+                break;
+            case effectType::POISON:
+                onHit(effect.m_amount);
+                m_currentHp -= effect.m_amount;
+        }
+        effect.duration--;
+    }
+
+    // Remove effects that expired
+    m_currentEffects.erase(
+        std::remove_if(m_currentEffects.begin(), m_currentEffects.end(),
+                       [](const Effects& e) { return e.duration <= 0; }),
+        m_currentEffects.end());
+}
+
 void Enemy::drop(b2Vec2 expPos)
 {
     if (m_currentHp <= 0)
@@ -47,6 +83,16 @@ void Enemy::onHit(int damage)
 
     m_currentHp -= damage;
     MovableEntity::onHit(damage);
+
+    if (hasEffect(effectType::LIFE_STEAL))
+    {
+        const auto player = entityHandler::getInstance().getPlayer();
+        const int healAmount = static_cast<int>(damage * 0.2f);
+
+        player->setHp(player->getHp() + healAmount);
+        if (player->getHp() > player->getHpMax())
+            player->setHp(player->getHpMax());
+    }
 
     AudioManager::getInstance().playSound("enemy_hit");
 

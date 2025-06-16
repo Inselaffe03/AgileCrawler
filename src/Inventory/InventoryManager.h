@@ -22,6 +22,8 @@ public:
 
     static void drawAllItems(sf::RenderWindow& window, const sf::Event& event, int windowHeight, int windowWidth);
 
+    static Inventory *getSpecificInventory(INVENTORY_TYPES type);
+
 private:
     static inline std::map<INVENTORY_TYPES, Inventory *> OpenInventories; //Inline --> will be defined later
 };

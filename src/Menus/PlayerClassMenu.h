@@ -7,7 +7,8 @@
 enum PlayerClass
 {
     BARBAR,
-    RANGER
+    RANGER,
+    MAGE
 };
 
 class PlayerClassMenu final : public Menu
@@ -28,6 +29,7 @@ private:
 
     sf::Texture barbarTexture;
     sf::Texture rangerTexture;
+    sf::Texture mageTexture;
 };
 
 

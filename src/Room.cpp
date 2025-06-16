@@ -28,6 +28,7 @@ Room::Room(b2WorldId myWorldId) : room_layout
    * 6 = trader spawn
    * 7 = trainer spawn
    * 8 = player spawn
+   * 9 = ladder spawn
    */
   {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
   {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
@@ -141,6 +142,9 @@ void Room::render(sf::RenderWindow &window)
           debugBox.setOutlineColor(sf::Color::Red);
           window.draw(debugBox);
         }
+      } else if (room_layout[y][x] == 9)
+      {
+        spriteToDraw = &ladder_sprite;
       } else
       {
         spriteToDraw = &floor_sprite;
@@ -318,6 +322,9 @@ void Room::loadSprites()
   if(!rock_texture.loadFromFile("../../assets/rock.png"))
     throw std::runtime_error("Failed to load rock.png");
 
+  if(!ladder_texture.loadFromFile("../../assets/ladder.png"))
+    throw std::runtime_error("Failed to load ladder.png");
+
   wall_sprite.setTexture(wall_texture);
   floor_sprite.setTexture(floor_texture);
   door_sprite0.setTexture(door_texture0);
@@ -325,6 +332,7 @@ void Room::loadSprites()
   door_sprite2.setTexture(door_texture2);
   door_sprite3.setTexture(door_texture3);
   rock_sprite.setTexture(rock_texture);
+  ladder_sprite.setTexture(ladder_texture);
 }
 
 int Room::getNumberOfEnemySpawns()
@@ -412,6 +420,8 @@ void Room::setSpawnVectors()
         south_spawn = getPositionInMeters(x, y+7);
         east_spawn = getPositionInMeters(x+14, y);
         west_spawn = getPositionInMeters(x-14, y);
+      } else if (room_layout[y][x] == 9) {
+        ladder_positions.push_back(getPositionInMeters(x, y));
       } else if (room_layout[y][x] == 2)
       {
         door_positions.push_back(getPositionInMeters(x, y));

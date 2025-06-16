@@ -36,6 +36,15 @@ std::string StaffWeapons::getAdditionalDisplayInfo()
 
 void StaffWeapons::doAttack()
 {
+    auto player = entityHandler::getInstance().getPlayer();
+
+    if (player->getMana() < 10)
+    {
+        std::cout << "not enough mana to use the Staff" << std::endl;
+        return;
+    }
+    player->setMana(player->getMana() - 10);
+
     const float playerAngle { b2Rot_GetAngle(entityHandler::getInstance().getPlayer()->getRotation()) + PI * 0.5f };
     const auto playerPos { entityHandler::getInstance().getPlayer()->getPosition() };
 

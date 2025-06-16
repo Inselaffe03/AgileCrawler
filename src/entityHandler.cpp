@@ -177,7 +177,7 @@ void entityHandler::createPlayer(const b2Vec2& position, const PlayerClass selec
     {
         if (selectedClass == BARBAR)
         {
-            player = std::make_unique<Entity::Player>(100, 100, 200, "../../assets/Char_Barb_Sprite.png");
+            player = std::make_unique<Entity::Player>(100, 100, 50, 50, 200, "../../assets/Char_Barb_Sprite.png");
 
             hotbar.getEmptySlot()->setItem(ItemFactory::createItem(Items::BroadSword));
 
@@ -185,7 +185,7 @@ void entityHandler::createPlayer(const b2Vec2& position, const PlayerClass selec
         }
         else if (selectedClass == RANGER)
         {
-            player = std::make_unique<Entity::Player>(80, 80, 200, "../../assets/Char_Ranger_Sprite.png");
+            player = std::make_unique<Entity::Player>(80, 80, 50, 50, 200, "../../assets/Char_Ranger_Sprite.png");
 
             hotbar.getEmptySlot()->setItem(ItemFactory::createItem(Items::Bow));
             Slot *arrowSlot { hotbar.getEmptySlot() };
@@ -196,7 +196,7 @@ void entityHandler::createPlayer(const b2Vec2& position, const PlayerClass selec
         }
         else
         {
-            player = std::make_unique<Entity::Player>(70, 70, 200, "../../assets/Char_Mage_Sprite.png");
+            player = std::make_unique<Entity::Player>(70, 70, 100, 100, 200, "../../assets/Char_Mage_Sprite.png");
 
             hotbar.getEmptySlot()->setItem(ItemFactory::createItem(Items::GreenStaff));
 

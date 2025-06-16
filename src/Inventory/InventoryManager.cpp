@@ -38,3 +38,8 @@ void InventoryManager::drawAllItems(sf::RenderWindow& window, const sf::Event& e
         inventory->drawItems(window, event, windowHeight, windowWidth);
     }
 }
+
+Inventory *InventoryManager::getSpecificInventory(const INVENTORY_TYPES type)
+{
+    return OpenInventories.at(type);
+}

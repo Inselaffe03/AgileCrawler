@@ -205,7 +205,7 @@ Slot *Inventory::getEmptySlot()
     return nullptr;
 }
 
-Slot *Inventory::getSlotWithItem(Items items)
+Slot *Inventory::getSlotWithItem(const Items items)
 {
     for (auto &slot : slots) {
         if (slot.hasItem && slot.getItem()->id == items && slot.getAmount() < slot.getItem()->maxStackSize) {

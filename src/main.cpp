@@ -221,6 +221,11 @@ int main()
                     m_State = AppState::Game;
                 }
                 else if (m_Choice == 3)
+                {
+                    selectedClass = MAGE;
+                    m_State = AppState::Game;
+                }
+                else if (m_Choice == 4)
                     m_State = AppState::Menu;
                 else if (m_Choice == -1)
                     m_State = AppState::Exit;

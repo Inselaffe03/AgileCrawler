@@ -12,6 +12,7 @@
 #include "SFML/Graphics/RenderWindow.hpp"
 #include "SFML/Graphics/RenderWindow.hpp"
 #include <cassert>
+#include "../../Items/Effects.h"
 
 
 #include "../../Constants.h"
@@ -28,6 +29,7 @@ namespace Entity
         b2BodyId m_bodyId;
         bool bm_isSpawned;
         sf::Sprite m_sprite;
+        std::vector<Effects> m_currentEffects;
 
         /// ctor
         /// \param _texturePath path to the combined sprite
@@ -102,6 +104,12 @@ namespace Entity
         /// \param window the window, the object is drawn to
         virtual void render(sf::RenderWindow &window);
 
+        /// update the effects of the entity
+        virtual void updateEffects();
+
+        /// checks if the entity has a specific effect
+        bool hasEffect(effectType effectType) const;
+
         bool isSpawned() const {
             return bm_isSpawned;
         }
@@ -109,6 +117,8 @@ namespace Entity
         friend std::ostream &operator<<(std::ostream &os, MovableEntity const &d);
 
         void onHit(int damage) const;
+    protected:
+        int m_effectFrameCounter { 0 };
     };
 }
 #endif //FH_PROJEKT_MOVABLEENTITY_H

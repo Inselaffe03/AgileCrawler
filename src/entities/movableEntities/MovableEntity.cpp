@@ -122,9 +122,26 @@ void MovableEntity::render(sf::RenderWindow& window)
     window.draw(m_sprite);
 }
 
+void MovableEntity::updateEffects()
+{
+
+}
+
+bool MovableEntity::hasEffect(const effectType effectType) const
+{
+    return std::any_of(
+        m_currentEffects.begin(),
+        m_currentEffects.end(),
+        [&](const Effects& e)
+        {
+            return e.m_effectType == effectType;
+        }
+    );
+}
+
 void MovableEntity::onHit(int damage) const
 {
-      sf::Vector2f position { this->getPosition().x * PPM, this->getPosition().y * PPM };
+    sf::Vector2f position { this->getPosition().x * PPM, this->getPosition().y * PPM };
     entityHandler::getInstance().createFadingText("- " + std::to_string(damage), position, sf::Color::Red);
 }
 

@@ -88,7 +88,7 @@ Room::~Room()
   unload();
 }
 
-void Room::render(sf::RenderWindow &window)
+void Room::render(sf::RenderWindow &window, Level level) {
 {
   sf::RectangleShape debugBox;
   for (int y {0}; y < room_height; ++y)
@@ -119,16 +119,44 @@ void Room::render(sf::RenderWindow &window)
         switch (door_key)
           {
           case (26): //North
-            spriteToDraw = &door_sprite0;
+            if (!level.isBlockadeNorth())
+            {
+              spriteToDraw = &door_sprite0;
+            }
+            else
+            {
+              spriteToDraw = &wall_sprite;
+            }
           break;
           case (16): //West
-            spriteToDraw = &door_sprite1;
+            if (!level.isBlockadeWest())
+            {
+              spriteToDraw = &door_sprite1;
+            }
+            else
+            {
+              spriteToDraw = &wall_sprite;
+            }
           break;
           case (67): //East
-            spriteToDraw = &door_sprite2;
+            if (!level.isBlockadeEast())
+            {
+              spriteToDraw = &door_sprite2;
+            }
+            else
+            {
+              spriteToDraw = &wall_sprite;
+            }
           break;
           case (55):
-            spriteToDraw = &door_sprite3;
+            if (!level.isBlockadeSouth())
+            {
+              spriteToDraw = &door_sprite3;
+            }
+            else
+            {
+              spriteToDraw = &wall_sprite;
+            }
           break;
         }
       } else if (room_layout[y][x] == 3)

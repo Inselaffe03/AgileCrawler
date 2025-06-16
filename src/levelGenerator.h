@@ -68,6 +68,9 @@ public:
 
     ///
     ///changes the Rooms, generates a new one if none is given, automatically attaches it to neighboring rooms
+    void goSpawn();
+    void goEnd();
+    void goShop();
     void goNorth();
     void goEast();
     void goSouth();

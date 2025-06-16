@@ -184,6 +184,83 @@ void levelGenerator::weightDistributor(int newRoom, int oldRoom)
     }
 }
 
+void levelGenerator::goSpawn()
+{
+    currentRoom->setIsRoomLoaded(false);
+    currentRoom->unload();
+
+    this->level_index = 0;
+    //chooses the correct Room
+    loadRoomSet(this->levels[this->level_index]);
+    this->room_index = this->levels[this->level_index].getRoom();
+    this->currentRoom = &room_list[room_index];;
+    currentRoom->setIsRoomLoaded(true);
+    currentRoom->load();
+
+    std::cout << "S[" << levels[level_index].getMapX() << "|" << levels[level_index].getMapY() << "] " << this->size << ":" << this->levels[level_index].getDepth() << std::endl;
+    std::cout << "---North:" << levels[level_index].isBlockadeNorth() << ":" << levels[level_index].getNorth() << std::endl;
+    std::cout << "---South:" << levels[level_index].isBlockadeSouth() << ":" << levels[level_index].getSouth() << std::endl;
+    std::cout << "---East:" << levels[level_index].isBlockadeEast() << ":" << levels[level_index].getEast() << std::endl;
+    std::cout << "---West:" << levels[level_index].isBlockadeWest() << ":" << levels[level_index].getWest() << std::endl;
+}
+
+void levelGenerator::goShop()
+{
+    currentRoom->setIsRoomLoaded(false);
+    currentRoom->unload();
+
+    int shop_index {0};
+    for (int i = 0; i < levels.size(); ++i)
+    {
+        if (this->levels[i].getRoomSet()==3)
+        {
+            shop_index = i;
+            break;
+        }
+    }
+    this->level_index = shop_index;
+    //chooses the correct Room
+    loadRoomSet(this->levels[this->level_index]);
+    this->room_index = this->levels[this->level_index].getRoom();
+    this->currentRoom = &room_list[room_index];;
+    currentRoom->setIsRoomLoaded(true);
+    currentRoom->load();
+
+    std::cout << "S[" << levels[level_index].getMapX() << "|" << levels[level_index].getMapY() << "] " << this->size << ":" << this->levels[level_index].getDepth() << std::endl;
+    std::cout << "---North:" << levels[level_index].isBlockadeNorth() << ":" << levels[level_index].getNorth() << std::endl;
+    std::cout << "---South:" << levels[level_index].isBlockadeSouth() << ":" << levels[level_index].getSouth() << std::endl;
+    std::cout << "---East:" << levels[level_index].isBlockadeEast() << ":" << levels[level_index].getEast() << std::endl;
+    std::cout << "---West:" << levels[level_index].isBlockadeWest() << ":" << levels[level_index].getWest() << std::endl;
+}
+
+void levelGenerator::goEnd()
+{
+    currentRoom->setIsRoomLoaded(false);
+    currentRoom->unload();
+
+    int end_index {0};
+    for (int i = 0; i < levels.size(); ++i)
+    {
+        if (this->levels[i].getRoomSet()==2)
+        {
+            end_index = i;
+            break;
+        }
+    }
+    this->level_index = end_index;
+    //chooses the correct Room
+    loadRoomSet(this->levels[this->level_index]);
+    this->room_index = this->levels[this->level_index].getRoom();
+    this->currentRoom = &room_list[room_index];;
+    currentRoom->setIsRoomLoaded(true);
+    currentRoom->load();
+
+    std::cout << "S[" << levels[level_index].getMapX() << "|" << levels[level_index].getMapY() << "] " << this->size << ":" << this->levels[level_index].getDepth() << std::endl;
+    std::cout << "---North:" << levels[level_index].isBlockadeNorth() << ":" << levels[level_index].getNorth() << std::endl;
+    std::cout << "---South:" << levels[level_index].isBlockadeSouth() << ":" << levels[level_index].getSouth() << std::endl;
+    std::cout << "---East:" << levels[level_index].isBlockadeEast() << ":" << levels[level_index].getEast() << std::endl;
+    std::cout << "---West:" << levels[level_index].isBlockadeWest() << ":" << levels[level_index].getWest() << std::endl;
+}
 
 void levelGenerator::goNorth()
 {
@@ -401,7 +478,7 @@ Level levelGenerator::currentLevel()
 
 void levelGenerator::render(sf::RenderWindow& window)
 {
-    currentRoom->render(window);
+    currentRoom->render(window, currentLevel());
 }
 
 void levelGenerator::generateRequiredRooms(int x, int y)

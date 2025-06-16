@@ -20,6 +20,7 @@
 
 /*Globals*/
 #include "Constants.h"
+#include "Level.h"
 
 
 #ifndef ROOM_H
@@ -52,7 +53,7 @@ public:
     Room(b2WorldId myWorldId, int layout[ROOM_HEIGHT][ROOM_WIDTH]);
     Room(const Room& copy);
     ~Room();
-    void render(sf::RenderWindow &window);
+    void render(sf::RenderWindow &window, Level level);
     void load();
     void unload();
     bool getIsRoomLoaded();

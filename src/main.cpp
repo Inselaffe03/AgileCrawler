@@ -648,33 +648,50 @@ int main()
                                     switch (direction_key)
                                     {
                                         case (26): //North
-                                            std::cout << "North transition triggered." << std::endl;
-                                        Level.goNorth(); // simulate press
-                                        player->setPosition(Level.currentRoom->south_spawn);
-                                        break;
+                                            if (!Level.currentLevel().isBlockadeNorth())
+                                            {
+                                                std::cout << "North transition triggered." << std::endl;
+                                                Level.goNorth();
+                                                player->setPosition(Level.currentRoom->south_spawn);
+
+                                                //set to true to handle spawns later on
+                                                roomWasChanged = true;
+                                            }
+                                                break;
                                         case (16): //West
-                                            std::cout << "West transition triggered." << std::endl;
-                                        Level.goWest();
-                                        player->setPosition(Level.currentRoom->east_spawn);
+                                            if (!Level.currentLevel().isBlockadeWest())
+                                            {
+                                                std::cout << "West transition triggered." << std::endl;
+                                                Level.goWest();
+                                                player->setPosition(Level.currentRoom->east_spawn);
+
+                                                //set to true to handle spawns later on
+                                                roomWasChanged = true;
+                                            }
                                         break;
                                         case (67): //East
-                                            std::cout << "East transition triggered." << std::endl;
-                                        Level.goEast();
-                                        player->setPosition(Level.currentRoom->west_spawn);
+                                            if (!Level.currentLevel().isBlockadeEast())
+                                            {
+                                                std::cout << "East transition triggered." << std::endl;
+                                                Level.goEast();
+                                                player->setPosition(Level.currentRoom->west_spawn);
+
+                                                //set to true to handle spawns later on
+                                                roomWasChanged = true;
+                                            }
                                         break;
                                         case (55):
-                                            std::cout << "South transition triggered." << std::endl;
-                                        Level.goSouth();
-                                        player->setPosition(Level.currentRoom->north_spawn);
-                                        break;
+                                            if (!Level.currentLevel().isBlockadeSouth())
+                                            {
+                                                std::cout << "South transition triggered." << std::endl;
+                                                Level.goSouth();
+                                                player->setPosition(Level.currentRoom->north_spawn);
+
+                                                //set to true to handle spawns later on
+                                                roomWasChanged = true;
+                                            }
+                                            break;
                                     }
-
-                                    //updating player
-                                    //player->setPosition(Level.currentRoom->player_spawn);
-
-                                    //set to true to handle spawns later on
-                                    roomWasChanged = true;
-
                                     //setting the cooldown so that the player isn't continuously teleported between rooms
                                     change_cooldown = 300;
 
@@ -774,7 +791,7 @@ int main()
                     if (Level.currentRoom->getIsRoomLoaded())
                     {
                         //Render the room with the offset to center it on screen
-                        Level.currentRoom->render(m_Window);
+                        Level.currentRoom->render(m_Window, Level.currentLevel());
                     }
 
                     entityHandler::getInstance().render(m_Window);

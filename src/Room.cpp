@@ -80,7 +80,7 @@ Room::~Room() {
   unload();
 }
 
-void Room::render(sf::RenderWindow &window) {
+void Room::render(sf::RenderWindow &window, Level level) {
   sf::RectangleShape debugBox;
   for (int y {0}; y < room_height; ++y) {
     for (int x {0}; x < room_width; ++x) {
@@ -97,14 +97,51 @@ void Room::render(sf::RenderWindow &window) {
           window.draw(debugBox);
         }
       } else if (room_layout[y][x] == 2) {
-        if (x+y == 16 || x+y == 34)
+        int door_key = x+y;
+        switch (door_key)
         {
-          spriteToDraw = &door_sprite_2;
+          case (16): //North
+            if (!level.isBlockadeNorth())
+            {
+              spriteToDraw = &door_sprite_2;
+            }
+            else
+            {
+              spriteToDraw = &wall_sprite;
+            }
+            break;
+          case (9): //West
+            if (!level.isBlockadeWest())
+            {
+              spriteToDraw = &door_sprite;
+            }
+            else
+            {
+              spriteToDraw = &wall_sprite;
+            }
+            break;
+          case (41): //East
+            if (!level.isBlockadeEast())
+            {
+              spriteToDraw = &door_sprite;
+            }
+            else
+            {
+              spriteToDraw = &wall_sprite;
+            }
+            break;
+          case (34):
+            if (!level.isBlockadeSouth())
+            {
+              spriteToDraw = &door_sprite_2;
+            }
+            else
+            {
+              spriteToDraw = &wall_sprite;
+            }
+            break;
         }
-        else
-        {
-          spriteToDraw = &door_sprite;
-        }
+
       } else if (room_layout[y][x] == 3) {
         spriteToDraw = &rock_sprite;
         if(showCollisionBox) {

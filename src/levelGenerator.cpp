@@ -397,7 +397,7 @@ Level levelGenerator::currentLevel()
 
 void levelGenerator::render(sf::RenderWindow& window)
 {
-    currentRoom->render(window);
+    currentRoom->render(window, currentLevel());
 }
 
 void levelGenerator::generateRequiredRooms(int x, int y)

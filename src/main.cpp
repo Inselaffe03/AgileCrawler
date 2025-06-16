@@ -316,7 +316,7 @@ int main()
                 );**/
 
                 //creating an Inventory
-                Hotbar hotbar(5, 5, INVENTORY_TYPES::HOTBAR);
+                Hotbar hotbar(5, 5, INVENTORY_TYPES::HOTBAR, m_WorldId);
                 bool inventoryVisible {false};
                 bool playerTraitsVisible{false};
 

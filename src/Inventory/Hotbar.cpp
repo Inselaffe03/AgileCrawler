@@ -16,8 +16,9 @@ namespace Entity
     class Player;
 }
 
-Hotbar::Hotbar(const int size, const int rowLength, const INVENTORY_TYPES type, const b2WorldId m_WorldId) : Inventory(size, rowLength, type), m_WorldId(m_WorldId)
+Hotbar::Hotbar(const int size, const int rowLength, const INVENTORY_TYPES type, b2WorldId worldId) : Inventory(size, rowLength, type)
 {
+    m_WorldId = worldId;
 }
 
 void Hotbar::setActiveSlotIndex(const int index, const b2WorldId worldId, Entity::Player * player)
@@ -200,7 +201,7 @@ void Hotbar::decreaseActiveItemAmount() const
         // If the slot is empty, set it to None
         hotbar->getSlot(activeSlotIndex).setItem(ItemFactory::createItem(Items::None));
         hotbar->getSlot(activeSlotIndex).setAmount(0);
-        //hotbar->setActiveSlotIndex(activeSlotIndex, m_WorldId, entityHandler::getInstance().getPlayer());
+        hotbar->setActiveSlotIndex(activeSlotIndex, Hotbar::m_WorldId, entityHandler::getInstance().getPlayer());
     }
 }
 

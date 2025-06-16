@@ -136,3 +136,22 @@ void ItemContainer::updateSprite()
     }
 }
 
+std::vector<std::shared_ptr<Item>> ItemContainer::getAllItems()
+{
+    std::vector<std::shared_ptr<Item>> items;
+    for (int i {0}; i<inventory.size; i++)
+    {
+        items.push_back(inventory.getSlot(i).getItem());
+    }
+    return items;
+}
+
+std::vector<int> ItemContainer::getItemAmounts()
+{
+    std::vector<int> itemAmounts;
+    for (int i {0}; i<inventory.size; i++)
+    {
+        itemAmounts.push_back(inventory.getSlot(i).getAmount());
+    }
+    return itemAmounts;
+}

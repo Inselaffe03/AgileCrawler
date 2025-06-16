@@ -626,6 +626,11 @@ int main()
                                     {
                                         for (int c {0}; c<Level.currentRoom->chests_in_room.size(); c++)
                                         {
+                                            Level.currentRoom->items_in_chests.push_back(Level.currentRoom->chests_in_room[c]->getAllItems());
+                                            for (int item {0}; item<Level.currentRoom->items_in_chests[c].size(); item++)
+                                            {
+                                                Level.currentRoom->item_amounts = Level.currentRoom->chests_in_room[c]->getItemAmounts();
+                                            }
                                             Level.currentRoom->chests_in_room[c]->Despawn();
                                         }
                                     }
@@ -715,7 +720,7 @@ int main()
                             }
                         }
 
-                        if (Level.currentRoom->chests_in_room.empty())
+                        if (Level.currentRoom->chests_in_room.empty() && Level.currentRoom->items_in_chests.empty() && Level.currentRoom->item_amounts.empty())
                         {
                             for (int c {0}; c<Level.currentRoom->getNumberOfChestSpawns(); c++)
                             {
@@ -726,6 +731,11 @@ int main()
                                 auto& containers {entityHandler::getInstance().getItemContainer()};
                                 Entity::ItemContainer* newChest {containers.back().get()};
                                 Level.currentRoom->chests_in_room.push_back(newChest);
+                                Level.currentRoom->items_in_chests.push_back(Level.currentRoom->chests_in_room[c]->getAllItems());
+                                for (int i {0}; i<Level.currentRoom->items_in_chests[c].size(); i++)
+                                {
+                                    Level.currentRoom->item_amounts = Level.currentRoom->chests_in_room[c]->getItemAmounts();
+                                }
                             }
                         }
                         else
@@ -733,6 +743,7 @@ int main()
                             for (int c {0}; c<Level.currentRoom->chests_in_room.size(); c++)
                             {
                                 Level.currentRoom->chests_in_room[c]->Spawn(m_WorldId, Level.currentRoom->chest_spawns[c], 2);
+                                Level.currentRoom->chests_in_room[c]->setAllItems(Level.currentRoom->items_in_chests[c], Level.currentRoom->item_amounts);
                             }
                         }
 

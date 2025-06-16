@@ -16,6 +16,7 @@
 #include "entities/staticEntities/ItemContainer.h"
 #include "entities/staticEntities/NPC/experienceNPC.h"
 #include "entities/staticEntities/NPC/itemNPC.h"
+#include "Items/Item.h"
 
 /*Globals*/
 #include "Constants.h"
@@ -45,6 +46,8 @@ public:
     std::vector<Entity::itemNPC*> traders_in_room;
     std::vector<Entity::experienceNPC*> trainers_in_room;
     std::vector<Entity::ItemContainer*> chests_in_room;
+    std::vector<std::vector<std::shared_ptr<Item>>> items_in_chests;
+    std::vector<int> item_amounts;
     Room(b2WorldId myWorldId);
     Room(b2WorldId myWorldId, int layout[ROOM_HEIGHT][ROOM_WIDTH]);
     Room(const Room& copy);

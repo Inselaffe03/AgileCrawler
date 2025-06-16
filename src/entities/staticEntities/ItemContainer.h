@@ -56,6 +56,10 @@ namespace Entity
 
         /// update texture depending on type and state
         void updateSprite();
+
+        std::vector<std::shared_ptr<Item>> getAllItems();
+
+        std::vector<int> getItemAmounts();
     };
 }
 

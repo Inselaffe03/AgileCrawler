@@ -30,6 +30,8 @@ Player::Player(int _hp, int _hpMax, int _xp, const std::string& texturePath) : M
     inventory.getSlot(5).setAmount(2);
     inventory.getSlot(0).setItem(ItemFactory::createItem(Items::GreenStaff));
     inventory.getSlot(0).setAmount(1);
+    inventory.getSlot(6).setItem(ItemFactory::createItem(Items::AdvancedRedStaff));
+    inventory.getSlot(6).setAmount(1);
 }
 
 void Player::damage(const int damage) {

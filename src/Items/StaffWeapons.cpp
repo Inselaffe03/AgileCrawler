@@ -11,7 +11,12 @@ StaffWeapons::StaffWeapons(const Items _id, std::string name, const int maxStack
                                                                               textureHeight, price, damage, STAFFWEAPON),
                                                                       velocity(_velocity)
 {
-    m_projectileTexturePath = "../../assets/Poision_Projectile.png";
+    if (this->name.find("Green") != std::string::npos) {
+        m_projectileTexturePath = "../../assets/Poison_Projectile.png";
+    }else
+    {
+        m_projectileTexturePath = "../../assets/LifeSteal_Projectile.png";
+    }
 }
 
 std::string StaffWeapons::getAdditionalDisplayInfo()

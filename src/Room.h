@@ -16,6 +16,7 @@
 #include "entities/staticEntities/ItemContainer.h"
 #include "entities/staticEntities/NPC/experienceNPC.h"
 #include "entities/staticEntities/NPC/itemNPC.h"
+#include "Items/Item.h"
 
 /*Globals*/
 #include "Constants.h"
@@ -25,10 +26,11 @@
 #ifndef ROOM_H
 #define ROOM_H
 
-class Room {
+class Room
+{
 private:
-    sf::Texture wall_texture, floor_texture, door_texture, door_texture_2, rock_texture, ladder_texture;
-    sf::Sprite wall_sprite, floor_sprite, door_sprite, door_sprite_2,rock_sprite, ladder_sprite;
+    sf::Texture wall_texture, floor_texture, rock_texture, door_texture0, door_texture1, door_texture2, door_texture3, ladder_texture;
+    sf::Sprite wall_sprite, floor_sprite, rock_sprite, door_sprite0, door_sprite1, door_sprite2, door_sprite3, ladder_sprite;
     b2WorldId worldId;
     std::vector<b2BodyId> collisionBodies;
     bool showCollisionBox {false};
@@ -45,6 +47,8 @@ public:
     std::vector<Entity::itemNPC*> traders_in_room;
     std::vector<Entity::experienceNPC*> trainers_in_room;
     std::vector<Entity::ItemContainer*> chests_in_room;
+    std::vector<std::vector<std::shared_ptr<Item>>> items_in_chests;
+    std::vector<std::vector<int>> item_amounts;
     Room(b2WorldId myWorldId);
     Room(b2WorldId myWorldId, int layout[ROOM_HEIGHT][ROOM_WIDTH]);
     Room(const Room& copy);

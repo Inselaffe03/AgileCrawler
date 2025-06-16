@@ -20,7 +20,11 @@ class levelGenerator {
     Level* searchTarget;
     std::vector<Level*> levelsPointer;
     std::vector<Room> startRoom;
-    std::vector<Room> room_list;
+    std::vector<Room>* room_list {nullptr};
+    std::vector<Room> start_room_list;
+    std::vector<Room> standard_room_list;
+    std::vector<Room> end_room_list;
+    std::vector<Room> shop_room_list;
 
 public:
     ///

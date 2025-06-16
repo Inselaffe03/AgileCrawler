@@ -263,8 +263,8 @@ int main()
 
                 // Boolean value for handling multiple things after a room change
                 bool roomWasChanged {false};
-                //Choosing the current room
-                Level.currentRoom->setIsRoomCleared(true);
+                // Cooldown for avoiding continuous room changes
+                int change_cooldown {0};
 
                 // Calculate physics scaling
                 const float m_WidthBox2D = WINDOW_WIDTH / PPM;
@@ -803,7 +803,6 @@ int main()
                     //check player distance to doors in the room for transition
                     if (Level.currentRoom->getIsRoomCleared() && Level.currentRoom->getIsRoomLoaded())
                     {
-                        int change_cooldown {0};
                         if (change_cooldown > 0)
                             change_cooldown--;
                         else
@@ -820,6 +819,7 @@ int main()
                                         {
                                             Level.currentRoom->traders_in_room[trade]->Despawn();
                                         }
+                                        Level.currentRoom->traders_in_room.clear();
                                     }
                                     if (!Level.currentRoom->trainers_in_room.empty())
                                     {
@@ -827,19 +827,24 @@ int main()
                                         {
                                             Level.currentRoom->trainers_in_room[train]->Despawn();
                                         }
+                                        Level.currentRoom->trainers_in_room.clear();
                                     }
                                     if (!Level.currentRoom->chests_in_room.empty())
                                     {
                                         for (int c {0}; c<Level.currentRoom->chests_in_room.size(); c++)
                                         {
+                                            Level.currentRoom->items_in_chests.clear();
+                                            Level.currentRoom->item_amounts.clear();
+                                            Level.currentRoom->items_in_chests.push_back(Level.currentRoom->chests_in_room[c]->getAllItems());
+                                            Level.currentRoom->item_amounts.push_back(Level.currentRoom->chests_in_room[c]->getItemAmounts());
                                             Level.currentRoom->chests_in_room[c]->Despawn();
                                         }
+                                        Level.currentRoom->chests_in_room.clear();
                                     }
                                     entityHandler::getInstance().removeAllItemContainer();
                                     //since there are only 4 possible positions for doors, there are only 4 possible results for the direction key
                                     int int_door_x {static_cast<int>(Level.currentRoom->door_positions[i].x)};
                                     int int_door_y {static_cast<int>(Level.currentRoom->door_positions[i].y)};
-                                    std::cout << int_door_x << ", " << int_door_y << std::endl;
                                     int direction_key {int_door_x + int_door_y};
 
                                     switch (direction_key)
@@ -890,7 +895,7 @@ int main()
                                             break;
                                     }
                                     //setting the cooldown so that the player isn't continuously teleported between rooms
-                                    change_cooldown = 300;
+                                    change_cooldown = 50;
 
                                     //stopping the for-loop as soon as a door has been triggered
                                     break;
@@ -910,14 +915,22 @@ int main()
                     }
 
                     //handle events for properly loading a new room
-                    if (roomWasChanged) {
+                    if (roomWasChanged)
+                    {
                         b2Vec2 temp_spawnPosition {0};
 
-                        if (!Level.currentRoom->getIsRoomCleared()) {
+                        if (!Level.currentRoom->getIsRoomCleared())
+                        {
                             for (int e {0}; e<Level.currentRoom->getNumberOfEnemySpawns(); e++)
                             {
                                 temp_spawnPosition = Level.currentRoom->enemy_spawns[e];
-                                entityHandler::getInstance().createEnemy(temp_spawnPosition, enemyItems, {1}, RANGED);
+                                if (rand() % 100 < 50)
+                                {
+                                    entityHandler::getInstance().createEnemy(temp_spawnPosition, enemyItems, {1}, RANGED);
+                                } else
+                                {
+                                    entityHandler::getInstance().createEnemy(temp_spawnPosition, enemyItems, {1}, MELEE);
+                                }
                             }
                         }
 
@@ -945,7 +958,7 @@ int main()
                             }
                         }
 
-                        if (Level.currentRoom->chests_in_room.empty())
+                        if (Level.currentRoom->chests_in_room.empty() && Level.currentRoom->items_in_chests.empty() && Level.currentRoom->item_amounts.empty())
                         {
                             for (int c {0}; c<Level.currentRoom->getNumberOfChestSpawns(); c++)
                             {
@@ -956,13 +969,21 @@ int main()
                                 auto& containers {entityHandler::getInstance().getItemContainer()};
                                 Entity::ItemContainer* newChest {containers.back().get()};
                                 Level.currentRoom->chests_in_room.push_back(newChest);
+                                Level.currentRoom->items_in_chests.push_back(Level.currentRoom->chests_in_room[c]->getAllItems());
+                                Level.currentRoom->item_amounts.push_back(Level.currentRoom->chests_in_room[c]->getItemAmounts());
                             }
-                        }
-                        else
+                        } else
                         {
-                            for (int c {0}; c<Level.currentRoom->chests_in_room.size(); c++)
+                            for (int c {0}; c<Level.currentRoom->getNumberOfChestSpawns(); c++)
                             {
-                                Level.currentRoom->chests_in_room[c]->Spawn(m_WorldId, Level.currentRoom->chest_spawns[c], 2);
+                                temp_spawnPosition = Level.currentRoom->chest_spawns[c];
+                                entityHandler::getInstance().createItemContainer(
+                                    CONTAINER_TYPE::IRON_CHEST, 10, 5, temp_spawnPosition
+                                );
+                                auto& containers {entityHandler::getInstance().getItemContainer()};
+                                Entity::ItemContainer* newChest {containers.back().get()};
+                                Level.currentRoom->chests_in_room.push_back(newChest);
+                                Level.currentRoom->chests_in_room[c]->setAllItems(Level.currentRoom->items_in_chests[c], Level.currentRoom->item_amounts[c]);
                             }
                         }
 

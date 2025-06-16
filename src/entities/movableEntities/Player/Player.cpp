@@ -26,6 +26,8 @@ Player::Player(int _hp, int _hpMax, int _xp, const std::string& texturePath) : M
     inventory.getSlot(4).setAmount(2);
     inventory.getSlot(4).setItem(ItemFactory::createItem(Items::InstantHealPotion));
     inventory.getSlot(4).setAmount(2);
+    inventory.getSlot(5).setItem(ItemFactory::createItem(Items::RegenerationPotion));
+    inventory.getSlot(5).setAmount(2);
 }
 
 void Player::damage(const int damage) {

@@ -6,9 +6,9 @@
 #include "../entityHandler.h"
 #include "../entities/movableEntities/Player/Player.h"
 #include "../Items/ItemFactory.h"
-#include "../Items/Weapons.h"
-#include "../Items/RangedWeapons.h"
 #include "../Items/Potions.h"
+#include "../Items/RangedWeapons.h"
+#include "../Items/Weapons.h"
 
 namespace Entity
 {
@@ -62,24 +62,15 @@ void Hotbar::handleActionPress() const
 
     if (item->type == ITEM_TYPE::POTION) //Remove one potion when it's used
     {
-        const auto potion {std::dynamic_pointer_cast<Potions>(item)};
+        const auto potion { std::dynamic_pointer_cast<Potions>(item) };
         if (!potion->applyPotionEffect())
         {
             std::cout << "Potion effect already applied. Potion won't be used" << std::endl;
             return; // If the potion effect was not applied, do not remove the potion
         }
-
-        hotbar->getSlot(activeSlotIndex).setAmount(hotbar->getSlot(activeSlotIndex).getAmount() - 1);
-        if (hotbar->getSlot(activeSlotIndex).getAmount() <= 0)
-        {
-            // If the slot is empty, set it to None
-            hotbar->getSlot(activeSlotIndex).setItem(ItemFactory::createItem(Items::None));
-            hotbar->getSlot(activeSlotIndex).setAmount(0);
-            hotbar->setActiveSlotIndex(activeSlotIndex, m_WorldId, entityHandler::getInstance().getPlayer());
-        }
+        hotbar->decreaseActiveItemAmount();
     }
-
-    if (auto *rangedWeapon = dynamic_cast<RangedWeapons*>(item.get()))
+    else if (auto *rangedWeapon = dynamic_cast<RangedWeapons *>(item.get()))
     {
         if (!checkForAmmo())
         {
@@ -223,7 +214,7 @@ void Hotbar::decreaseActiveItemAmount() const
         // If the slot is empty, set it to None
         hotbar->getSlot(activeSlotIndex).setItem(ItemFactory::createItem(Items::None));
         hotbar->getSlot(activeSlotIndex).setAmount(0);
-        //hotbar->setActiveSlotIndex(activeSlotIndex, m_WorldId, entityHandler::getInstance().getPlayer());
+        hotbar->setActiveSlotIndex(activeSlotIndex, m_WorldId, entityHandler::getInstance().getPlayer());
     }
 }
 

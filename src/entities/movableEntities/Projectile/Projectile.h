@@ -10,12 +10,17 @@
 #include <box2d/box2d.h>
 #include <memory>
 
-class Player;
+enum ProjectileType
+{
+    ARROW,
+    MAGIC,
+};
 
 class Projectile : public Entity::MovableEntity {
 public:
+    bool m_deleteOnCollision;
     Projectile(std::string texturePath, int textureTopPos, int textureLeftPos, int textureWidth,
-               int textureHeight, float scale, b2Vec2 velocity, float lifetime, int damage);
+               int textureHeight, float scale, b2Vec2 velocity, float lifetime, int damage, ProjectileType type, bool deleteOnCollision = false);
 
     void stop(); //Set Velocity to 0
 
@@ -27,12 +32,15 @@ public:
         int textureWidth,
         int textureHeight,
         float scale,
-        b2Vec2 velocity = b2Vec2_zero
+        b2Vec2 velocity = b2Vec2_zero,
+        ProjectileType type = ProjectileType::ARROW,
+        int damage = 5
         );
 
     void update(float deltaTime);
     int getDamage() const { return m_damage; }
     bool isTimeExceeded() const { return m_timeExceeded; }
+    void setTimeExceeded(const bool timeExceeded) { m_timeExceeded = timeExceeded; }
 
     void setVelocity(b2Vec2& velocity); //Set Velocity to the given value
     b2Vec2 getVelocity();
@@ -44,6 +52,7 @@ private:
     float m_elapsedTime;// unused, but can be used for future enhancements
     int m_damage;
     bool m_timeExceeded = false;
+    ProjectileType m_type;
     std::vector<b2Rot> prefRotation;
 };
 

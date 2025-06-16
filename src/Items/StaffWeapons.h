@@ -14,7 +14,10 @@ public:
 
     std::string getAdditionalDisplayInfo() override;
 
+    void doAttack() override;
+
     const float velocity { 0.f }; // Velocity of the projectile
+    std::string m_projectileTexturePath;
 };
 
 

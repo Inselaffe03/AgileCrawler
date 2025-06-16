@@ -2,6 +2,7 @@
 #include <iomanip>
 #include <sstream>
 #include "Item.h"
+#include "../entityHandler.h"
 
 StaffWeapons::StaffWeapons(const Items _id, std::string name, const int maxStackSize, const int textureTopPos,
                            const int textureLeftPos, const int textureWidth, const int textureHeight, const int price,
@@ -10,6 +11,7 @@ StaffWeapons::StaffWeapons(const Items _id, std::string name, const int maxStack
                                                                               textureHeight, price, damage, STAFFWEAPON),
                                                                       velocity(_velocity)
 {
+    m_projectileTexturePath = "../../assets/Poision_Projectile.png";
 }
 
 std::string StaffWeapons::getAdditionalDisplayInfo()
@@ -18,4 +20,17 @@ std::string StaffWeapons::getAdditionalDisplayInfo()
     ss << "Damage: " << getDamage() << "\n" << "Range: "
        << std::fixed << std::setprecision(1) << velocity; // Display damage and projectile velocity with only one decimal space
     return ss.str();
+}
+
+void StaffWeapons::doAttack()
+{
+    const float playerAngle = b2Rot_GetAngle(entityHandler::getInstance().getPlayer()->getRotation()) + PI * 0.5f;
+    const auto playerPos = entityHandler::getInstance().getPlayer()->getPosition();
+
+    b2Vec2 velocityVec = {
+        25.f * cosf(playerAngle),
+        25.f * sinf(playerAngle)
+        };
+
+    entityHandler::getInstance().createMagicProjectile(playerPos, b2MakeRot(playerAngle - PI * 0.5f), velocityVec, this);
 }

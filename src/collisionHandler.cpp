@@ -39,7 +39,24 @@ void collisionHandler::handleCollision(const b2WorldId& world)
         if (playerInvolved && otherUserData != nullptr)
             handlePlayerCollision(otherUserData, beginEvent->shapeIdA, beginEvent->shapeIdB);
         else
+        {
             handleEnemyCollision(beginEvent->shapeIdA, beginEvent->shapeIdB);
+
+            for (auto& projectile: entityHandler::getInstance().getProjectiles())
+            {
+                if (!projectile->m_deleteOnCollision)
+                    continue;
+
+                if (userDataA == projectile.get() || userDataB == projectile.get())
+                {
+                    auto* activeWeapon = player->getActiveWeapon();
+                    if (!activeWeapon || (userDataA != activeWeapon && userDataB != activeWeapon))
+                    {
+                        projectile->setTimeExceeded(true);
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -109,7 +126,9 @@ void collisionHandler::handleEnemyCollision(b2ShapeId shapeIdA, b2ShapeId shapeI
             {
                 if (userDataA == enemy.get() || userDataB == enemy.get())
                 {
-                    enemy.get()->onHit(projectile->getDamage());
+                    enemy->onHit(projectile->getDamage());
+                    if (projectile->m_deleteOnCollision)
+                        projectile->setTimeExceeded(true);
                     break;
                 }
             }

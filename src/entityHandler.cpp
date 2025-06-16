@@ -12,6 +12,7 @@
 #include "Menus/PlayerClassMenu.h"
 #include "Inventory/InventoryManager.h"
 #include "Items/ItemFactory.h"
+#include "Items/StaffWeapons.h"
 #include "Settings/AudioManager.h"
 #include "Settings/Settings.h"
 
@@ -380,6 +381,15 @@ void entityHandler::createProjectile(b2Vec2 position, b2Rot rotation, b2Vec2 vel
     projectiles.emplace_back(
         Projectile::createAndFireFromPlayer(position, rotation, m_WorldId,
                                             "../../assets/Arrow_Sprite.png", 52, 12, 0.8f, velocity)
+    );
+}
+
+void entityHandler::createMagicProjectile(const b2Vec2 position, const b2Rot rotation, const b2Vec2 velocity,
+                                          const StaffWeapons *staffWeapon)
+{
+    projectiles.emplace_back(
+        Projectile::createAndFireFromPlayer(position, rotation, m_WorldId,
+                                            staffWeapon->m_projectileTexturePath, 40, 14, 0.8f, velocity, ProjectileType::MAGIC, staffWeapon->getDamage())
     );
 }
 

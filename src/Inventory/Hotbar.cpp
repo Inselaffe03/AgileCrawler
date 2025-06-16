@@ -84,7 +84,7 @@ void Hotbar::handleActionPress() const
 void Hotbar::handleActionRelease() const
 {
     const auto item {handleAction()};
-    if (Weapons *weapon = dynamic_cast<Weapons *>(item.get()))
+    if (auto *weapon = dynamic_cast<Weapons *>(item.get()))
     {
         weapon->doAttack();
     }

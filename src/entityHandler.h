@@ -13,6 +13,7 @@
 #include "entities/staticEntities/Experience/Experience.h"
 #include "entities/staticEntities/Experience/FadingText.h"
 #include "entities/staticEntities/NPC/neutralNPC.h"
+#include "Items/StaffWeapons.h"
 #include "Menus/PlayerClassMenu.h"
 
 ///
@@ -76,6 +77,8 @@ public:
     ///
     ///creates a projectile at the players position
     void createProjectile(b2Vec2 position, b2Rot rotation, b2Vec2 velocity = b2Vec2_zero);
+
+    void createMagicProjectile(b2Vec2 position, b2Rot rotation, b2Vec2 velocity, const StaffWeapons *staffWeapon);
 
     ///
     /// @param _inventorySize size of the itemContainers inventory

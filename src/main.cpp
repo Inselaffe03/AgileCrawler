@@ -653,6 +653,9 @@ int main()
                                                 std::cout << "North transition triggered." << std::endl;
                                                 Level.goNorth();
                                                 player->setPosition(Level.currentRoom->south_spawn);
+
+                                                //set to true to handle spawns later on
+                                                roomWasChanged = true;
                                             }
                                                 break;
                                         case (16): //West
@@ -661,6 +664,9 @@ int main()
                                                 std::cout << "West transition triggered." << std::endl;
                                                 Level.goWest();
                                                 player->setPosition(Level.currentRoom->east_spawn);
+
+                                                //set to true to handle spawns later on
+                                                roomWasChanged = true;
                                             }
                                         break;
                                         case (67): //East
@@ -669,6 +675,9 @@ int main()
                                                 std::cout << "East transition triggered." << std::endl;
                                                 Level.goEast();
                                                 player->setPosition(Level.currentRoom->west_spawn);
+
+                                                //set to true to handle spawns later on
+                                                roomWasChanged = true;
                                             }
                                         break;
                                         case (55):
@@ -677,16 +686,12 @@ int main()
                                                 std::cout << "South transition triggered." << std::endl;
                                                 Level.goSouth();
                                                 player->setPosition(Level.currentRoom->north_spawn);
+
+                                                //set to true to handle spawns later on
+                                                roomWasChanged = true;
                                             }
                                             break;
                                     }
-
-                                    //updating player
-                                    //player->setPosition(Level.currentRoom->player_spawn);
-
-                                    //set to true to handle spawns later on
-                                    roomWasChanged = true;
-
                                     //setting the cooldown so that the player isn't continuously teleported between rooms
                                     change_cooldown = 300;
 

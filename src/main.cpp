@@ -531,8 +531,8 @@ int main()
 
                     ImGui::SFML::Update(m_Window, m_GameClock.restart());
 
-                    ImGui::Begin("Hello, world!");
-                    ImGui::Begin("Hello, world!", nullptr, ImGuiWindowFlags_None);
+                    ImGui::Begin("Demo-Menu");
+                    ImGui::Begin("Demo-Menu", nullptr, ImGuiWindowFlags_None);
 
                     if (ImGui::Button("attack enemy"))
                     {
@@ -553,24 +553,241 @@ int main()
                         player->damage(10);
                         std::cout << "Player HP: " << player->getHp() << std::endl;
                     }
+
+                    if (ImGui::Button("Go Shop"))
+                    {
+                        std::cout << "Visiting the Shop" << std::endl;
+                        //cleanup the current Room
+                        if (!Level.currentRoom->traders_in_room.empty())
+                        {
+                            for (int trade {0}; trade<Level.currentRoom->traders_in_room.size(); trade++)
+                            {
+                                Level.currentRoom->traders_in_room[trade]->Despawn();
+                            }
+                        }
+                        if (!Level.currentRoom->trainers_in_room.empty())
+                        {
+                            for (int train {0}; train<Level.currentRoom->trainers_in_room.size(); train++)
+                            {
+                                Level.currentRoom->trainers_in_room[train]->Despawn();
+                            }
+                        }
+                        if (!Level.currentRoom->chests_in_room.empty())
+                        {
+                            for (int c {0}; c<Level.currentRoom->chests_in_room.size(); c++)
+                            {
+                                Level.currentRoom->chests_in_room[c]->Despawn();
+                            }
+                        }
+                        Level.goShop();
+                        player->setPosition(Level.currentRoom->south_spawn);
+
+                        //set to true to handle spawns later on
+                        roomWasChanged = true;
+                    }
+                    ImGui::SameLine();
                     if (ImGui::Button("Go North"))
                     {
-                        Level.goNorth();
+                        if (!Level.currentLevel().isBlockadeNorth())
+                        {
+                            std::cout << "North transition triggered." << std::endl;
+                            //cleanup the current Room
+                            if (!Level.currentRoom->traders_in_room.empty())
+                            {
+                                for (int trade {0}; trade<Level.currentRoom->traders_in_room.size(); trade++)
+                                {
+                                    Level.currentRoom->traders_in_room[trade]->Despawn();
+                                }
+                            }
+                            if (!Level.currentRoom->trainers_in_room.empty())
+                            {
+                                for (int train {0}; train<Level.currentRoom->trainers_in_room.size(); train++)
+                                {
+                                    Level.currentRoom->trainers_in_room[train]->Despawn();
+                                }
+                            }
+                            if (!Level.currentRoom->chests_in_room.empty())
+                            {
+                                for (int c {0}; c<Level.currentRoom->chests_in_room.size(); c++)
+                                {
+                                    Level.currentRoom->chests_in_room[c]->Despawn();
+                                }
+                            }
+                            Level.goNorth();
+                            player->setPosition(Level.currentRoom->south_spawn);
+
+                            //set to true to handle spawns later on
+                            roomWasChanged = true;
+                        }
+                    }
+                    ImGui::SameLine();
+                    if (ImGui::Button("Go to the End"))
+                    {
+                        std::cout << "Go to a land down under" << std::endl;
+                        //cleanup the current Room
+                        if (!Level.currentRoom->traders_in_room.empty())
+                        {
+                            for (int trade {0}; trade<Level.currentRoom->traders_in_room.size(); trade++)
+                            {
+                                Level.currentRoom->traders_in_room[trade]->Despawn();
+                            }
+                        }
+                        if (!Level.currentRoom->trainers_in_room.empty())
+                        {
+                            for (int train {0}; train<Level.currentRoom->trainers_in_room.size(); train++)
+                            {
+                                Level.currentRoom->trainers_in_room[train]->Despawn();
+                            }
+                        }
+                        if (!Level.currentRoom->chests_in_room.empty())
+                        {
+                            for (int c {0}; c<Level.currentRoom->chests_in_room.size(); c++)
+                            {
+                                Level.currentRoom->chests_in_room[c]->Despawn();
+                            }
+                        }
+                        Level.goEnd();
+                        player->setPosition(Level.currentRoom->south_spawn);
+
+                        //set to true to handle spawns later on
+                        roomWasChanged = true;
                     }
 
                     if (ImGui::Button("Go West"))
                     {
-                        Level.goWest();
+                        if (!Level.currentLevel().isBlockadeWest())
+                        {
+                            std::cout << "West transition triggered." << std::endl;
+                            //cleanup the current Room
+                            if (!Level.currentRoom->traders_in_room.empty())
+                            {
+                                for (int trade {0}; trade<Level.currentRoom->traders_in_room.size(); trade++)
+                                {
+                                    Level.currentRoom->traders_in_room[trade]->Despawn();
+                                }
+                            }
+                            if (!Level.currentRoom->trainers_in_room.empty())
+                            {
+                                for (int train {0}; train<Level.currentRoom->trainers_in_room.size(); train++)
+                                {
+                                    Level.currentRoom->trainers_in_room[train]->Despawn();
+                                }
+                            }
+                            if (!Level.currentRoom->chests_in_room.empty())
+                            {
+                                for (int c {0}; c<Level.currentRoom->chests_in_room.size(); c++)
+                                {
+                                    Level.currentRoom->chests_in_room[c]->Despawn();
+                                }
+                            }
+                            Level.goWest();
+                            player->setPosition(Level.currentRoom->east_spawn);
+
+                            //set to true to handle spawns later on
+                            roomWasChanged = true;
+                        }
+                    }
+                    ImGui::SameLine();
+                    if (ImGui::Button("Go Spawn"))
+                    {
+                        std::cout << "The Fools Journey" << std::endl;
+                        //cleanup the current Room
+                        if (!Level.currentRoom->traders_in_room.empty())
+                        {
+                            for (int trade {0}; trade<Level.currentRoom->traders_in_room.size(); trade++)
+                            {
+                                Level.currentRoom->traders_in_room[trade]->Despawn();
+                            }
+                        }
+                        if (!Level.currentRoom->trainers_in_room.empty())
+                        {
+                            for (int train {0}; train<Level.currentRoom->trainers_in_room.size(); train++)
+                            {
+                                Level.currentRoom->trainers_in_room[train]->Despawn();
+                            }
+                        }
+                        if (!Level.currentRoom->chests_in_room.empty())
+                        {
+                            for (int c {0}; c<Level.currentRoom->chests_in_room.size(); c++)
+                            {
+                                Level.currentRoom->chests_in_room[c]->Despawn();
+                            }
+                        }
+                        Level.goSpawn();
+                        player->setPosition(Level.currentRoom->player_spawn);
+
+                        //set to true to handle spawns later on
+                        roomWasChanged = true;
                     }
                     ImGui::SameLine();
                     if (ImGui::Button("Go East"))
                     {
-                        Level.goEast();
+                        if (!Level.currentLevel().isBlockadeEast())
+                        {
+                            std::cout << "East transition triggered." << std::endl;
+                            //cleanup the current Room
+                            if (!Level.currentRoom->traders_in_room.empty())
+                            {
+                                for (int trade {0}; trade<Level.currentRoom->traders_in_room.size(); trade++)
+                                {
+                                    Level.currentRoom->traders_in_room[trade]->Despawn();
+                                }
+                            }
+                            if (!Level.currentRoom->trainers_in_room.empty())
+                            {
+                                for (int train {0}; train<Level.currentRoom->trainers_in_room.size(); train++)
+                                {
+                                    Level.currentRoom->trainers_in_room[train]->Despawn();
+                                }
+                            }
+                            if (!Level.currentRoom->chests_in_room.empty())
+                            {
+                                for (int c {0}; c<Level.currentRoom->chests_in_room.size(); c++)
+                                {
+                                    Level.currentRoom->chests_in_room[c]->Despawn();
+                                }
+                            }
+                            Level.goEast();
+                            player->setPosition(Level.currentRoom->west_spawn);
+
+                            //set to true to handle spawns later on
+                            roomWasChanged = true;
+                        }
                     }
 
                     if (ImGui::Button("Go South"))
                     {
-                        Level.goSouth();
+                        if (!Level.currentLevel().isBlockadeSouth())
+                        {
+                            std::cout << "South transition triggered." << std::endl;
+                            //cleanup the current Room
+                            if (!Level.currentRoom->traders_in_room.empty())
+                            {
+                                for (int trade {0}; trade<Level.currentRoom->traders_in_room.size(); trade++)
+                                {
+                                    Level.currentRoom->traders_in_room[trade]->Despawn();
+                                }
+                            }
+                            if (!Level.currentRoom->trainers_in_room.empty())
+                            {
+                                for (int train {0}; train<Level.currentRoom->trainers_in_room.size(); train++)
+                                {
+                                    Level.currentRoom->trainers_in_room[train]->Despawn();
+                                }
+                            }
+                            if (!Level.currentRoom->chests_in_room.empty())
+                            {
+                                for (int c {0}; c<Level.currentRoom->chests_in_room.size(); c++)
+                                {
+                                    Level.currentRoom->chests_in_room[c]->Despawn();
+                                }
+                            }
+                            Level.goSouth();
+                            player->setPosition(Level.currentRoom->north_spawn);
+
+                            //set to true to handle spawns later on
+                            roomWasChanged = true;
+                        }
                     }
 
                     // Update loop

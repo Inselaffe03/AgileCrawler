@@ -88,7 +88,7 @@ Room::~Room()
   unload();
 }
 
-void Room::render(sf::RenderWindow &window, Level level) {
+void Room::render(sf::RenderWindow &window, Level level)
 {
   sf::RectangleShape debugBox;
   for (int y {0}; y < room_height; ++y)

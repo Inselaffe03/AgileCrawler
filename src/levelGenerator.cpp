@@ -193,7 +193,7 @@ void levelGenerator::goSpawn()
     //chooses the correct Room
     loadRoomSet(this->levels[this->level_index]);
     this->room_index = this->levels[this->level_index].getRoom();
-    this->currentRoom = &room_list[room_index];;
+    this->currentRoom = &(*room_list)[room_index];;
     currentRoom->setIsRoomLoaded(true);
     currentRoom->load();
 
@@ -222,7 +222,7 @@ void levelGenerator::goShop()
     //chooses the correct Room
     loadRoomSet(this->levels[this->level_index]);
     this->room_index = this->levels[this->level_index].getRoom();
-    this->currentRoom = &room_list[room_index];;
+    this->currentRoom = &(*room_list)[room_index];;
     currentRoom->setIsRoomLoaded(true);
     currentRoom->load();
 
@@ -251,7 +251,7 @@ void levelGenerator::goEnd()
     //chooses the correct Room
     loadRoomSet(this->levels[this->level_index]);
     this->room_index = this->levels[this->level_index].getRoom();
-    this->currentRoom = &room_list[room_index];;
+    this->currentRoom = &(*room_list)[room_index];;
     currentRoom->setIsRoomLoaded(true);
     currentRoom->load();
 

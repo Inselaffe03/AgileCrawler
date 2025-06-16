@@ -104,7 +104,6 @@ bool ItemContainer::isEmpty() {
 void ItemContainer::setAllItems(const std::vector<std::shared_ptr<Item> >& _items, const std::vector<int>& _amounts)
 {
     clearAllItems();
-    std::cout << "There are " << _items.size() << " Items and " << _amounts.size() << " Amounts" << std::endl;
     for (int i = 0; i < _items.size(); i++) {
         setItem(i, _items[i], _amounts[i]);
     }

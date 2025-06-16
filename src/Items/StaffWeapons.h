@@ -10,7 +10,7 @@ public:
 
     StaffWeapons(Items _id, std::string name, int maxStackSize, int textureTopPos, int textureLeftPos,
                   int textureWidth,
-                  int textureHeight, int price, int damage, float _velocity);
+                  int textureHeight, int price, int damage, float _velocity, std::vector<Effects> m_effects);
 
     std::string getAdditionalDisplayInfo() override;
 

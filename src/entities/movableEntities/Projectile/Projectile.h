@@ -19,6 +19,8 @@ enum ProjectileType
 class Projectile : public Entity::MovableEntity {
 public:
     bool m_deleteOnCollision;
+    std::vector<Effects> m_effects;
+
     Projectile(std::string texturePath, int textureTopPos, int textureLeftPos, int textureWidth,
                int textureHeight, float scale, b2Vec2 velocity, float lifetime, int damage, ProjectileType type, bool deleteOnCollision = false);
 

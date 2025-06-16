@@ -34,8 +34,8 @@ void entityHandler::updateEntities(float deltaTime, Room& room,bool inventoryVis
 {
     for (auto& enemy: enemies)
     {
-
-            enemy->doAttack(getPlayer(), m_WorldId, room);
+        enemy->updateEffects();
+        enemy->doAttack(getPlayer(), m_WorldId, room);
         enemy->update(deltaTime);
     }
 
@@ -385,12 +385,14 @@ void entityHandler::createProjectile(b2Vec2 position, b2Rot rotation, b2Vec2 vel
 }
 
 void entityHandler::createMagicProjectile(const b2Vec2 position, const b2Rot rotation, const b2Vec2 velocity,
-                                          const StaffWeapons *staffWeapon)
+                                          const StaffWeapons *staffWeapon, const std::vector<Effects>& effects)
 {
-    projectiles.emplace_back(
-        Projectile::createAndFireFromPlayer(position, rotation, m_WorldId,
-                                            staffWeapon->m_projectileTexturePath, 40, 14, 0.8f, velocity, ProjectileType::MAGIC, staffWeapon->getDamage())
-    );
+    auto projectile = Projectile::createAndFireFromPlayer(position, rotation, m_WorldId,
+                                                          staffWeapon->m_projectileTexturePath, 40, 14, 0.8f, velocity,
+                                                          ProjectileType::MAGIC, staffWeapon->getDamage());
+
+    projectile->m_effects = effects; // Copy effects
+    projectiles.emplace_back(std::move(projectile));
 }
 
 void entityHandler::createItemContainer(Entity::CONTAINER_TYPE _type, int _inventorySize, int _inventoryRowLength,

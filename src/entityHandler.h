@@ -78,7 +78,8 @@ public:
     ///creates a projectile at the players position
     void createProjectile(b2Vec2 position, b2Rot rotation, b2Vec2 velocity = b2Vec2_zero);
 
-    void createMagicProjectile(b2Vec2 position, b2Rot rotation, b2Vec2 velocity, const StaffWeapons *staffWeapon);
+    void createMagicProjectile(b2Vec2 position, b2Rot rotation, b2Vec2 velocity, const StaffWeapons *staffWeapon,
+                               const std::vector<Effects>& effects);
 
     ///
     /// @param _inventorySize size of the itemContainers inventory

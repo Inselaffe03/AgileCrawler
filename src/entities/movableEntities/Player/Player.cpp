@@ -210,18 +210,6 @@ void Player::updateEffects()
         m_currentEffects.end());
 }
 
-bool Player::hasEffect(const effectType effectType) const
-{
-    return std::any_of(
-        m_currentEffects.begin(),
-        m_currentEffects.end(),
-        [&](const Effects& e)
-        {
-            return e.m_effectType == effectType;
-        }
-    );
-}
-
 void Player::increaseTraits(std::string trait, int requiredExp)
 {
     if (m_level * 10 > m_xpAmount)

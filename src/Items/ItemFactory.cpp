@@ -71,7 +71,7 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
         textureWidth = 20;
         textureHeight = 88;
         maxStackSize = 1;
-        m_effects.emplace_back(effectType::POISON, amountType::CONSTANT, 5, 0);
+        m_effects.emplace_back(effectType::POISON, amountType::CONSTANT, 5, 3);
         m_price = 200;
         damage = 5;
         velocity = 1.0f;
@@ -85,7 +85,7 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
         textureWidth = 20;
         textureHeight = 88;
         maxStackSize = 1;
-        m_effects.emplace_back(effectType::LIFE_STEAL, amountType::PERCENTAGE, 10, 0);
+        m_effects.emplace_back(effectType::LIFE_STEAL, amountType::PERCENTAGE, 10, 3);
         m_price = 200;
         damage = 5;
         velocity = 1.0f;
@@ -99,7 +99,7 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
         textureWidth = 20;
         textureHeight = 88;
         maxStackSize = 1;
-        m_effects.emplace_back(effectType::LIFE_STEAL, amountType::PERCENTAGE, 20, 0);
+        m_effects.emplace_back(effectType::LIFE_STEAL, amountType::PERCENTAGE, 20, 4);
         m_price = 300;
         damage = 10;
         velocity = 1.2f;
@@ -113,7 +113,7 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
         textureWidth = 20;
         textureHeight = 88;
         maxStackSize = 1;
-        m_effects.emplace_back(effectType::POISON, amountType::CONSTANT, 10, 0);
+        m_effects.emplace_back(effectType::POISON, amountType::CONSTANT, 10, 4);
         m_price = 300;
         damage = 10;
         velocity = 1.2f;
@@ -368,7 +368,7 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
     if (type == STAFFWEAPON)
     {
         return std::make_shared<StaffWeapons>(_id, name, maxStackSize, textureTopPos, textureLeftPos, textureWidth,
-                                              textureHeight, m_price, damage, velocity);
+                                              textureHeight, m_price, damage, velocity, m_effects);
     }
     if (type == POTION)
     {

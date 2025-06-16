@@ -622,6 +622,7 @@ int main()
                                         {
                                             Level.currentRoom->traders_in_room[trade]->Despawn();
                                         }
+                                        Level.currentRoom->traders_in_room.clear();
                                     }
                                     if (!Level.currentRoom->trainers_in_room.empty())
                                     {
@@ -629,18 +630,19 @@ int main()
                                         {
                                             Level.currentRoom->trainers_in_room[train]->Despawn();
                                         }
+                                        Level.currentRoom->trainers_in_room.clear();
                                     }
                                     if (!Level.currentRoom->chests_in_room.empty())
                                     {
                                         for (int c {0}; c<Level.currentRoom->chests_in_room.size(); c++)
                                         {
+                                            Level.currentRoom->items_in_chests.clear();
+                                            Level.currentRoom->item_amounts.clear();
                                             Level.currentRoom->items_in_chests.push_back(Level.currentRoom->chests_in_room[c]->getAllItems());
-                                            for (int item {0}; item<Level.currentRoom->items_in_chests[c].size(); item++)
-                                            {
-                                                Level.currentRoom->item_amounts = Level.currentRoom->chests_in_room[c]->getItemAmounts();
-                                            }
+                                            Level.currentRoom->item_amounts.push_back(Level.currentRoom->chests_in_room[c]->getItemAmounts());
                                             Level.currentRoom->chests_in_room[c]->Despawn();
                                         }
+                                        Level.currentRoom->chests_in_room.clear();
                                     }
                                     entityHandler::getInstance().removeAllItemContainer();
                                     //since there are only 4 possible positions for doors, there are only 4 possible results for the direction key
@@ -675,7 +677,7 @@ int main()
                                     roomWasChanged = true;
 
                                     //setting the cooldown so that the player isn't continuously teleported between rooms
-                                    change_cooldown = 300;
+                                    change_cooldown = 50;
 
                                     //stopping the for-loop as soon as a door has been triggered
                                     break;
@@ -750,18 +752,28 @@ int main()
                                 Entity::ItemContainer* newChest {containers.back().get()};
                                 Level.currentRoom->chests_in_room.push_back(newChest);
                                 Level.currentRoom->items_in_chests.push_back(Level.currentRoom->chests_in_room[c]->getAllItems());
-                                for (int i {0}; i<Level.currentRoom->items_in_chests[c].size(); i++)
-                                {
-                                    Level.currentRoom->item_amounts = Level.currentRoom->chests_in_room[c]->getItemAmounts();
-                                }
+                                Level.currentRoom->item_amounts.push_back(Level.currentRoom->chests_in_room[c]->getItemAmounts());
                             }
-                        }
-                        else
+                        } else
                         {
-                            for (int c {0}; c<Level.currentRoom->chests_in_room.size(); c++)
+                            std::cout << "Trying to re-load Chests" << std::endl;
+                            for (int c {0}; c<Level.currentRoom->getNumberOfChestSpawns(); c++)
                             {
-                                Level.currentRoom->chests_in_room[c]->Spawn(m_WorldId, Level.currentRoom->chest_spawns[c], 2);
-                                Level.currentRoom->chests_in_room[c]->setAllItems(Level.currentRoom->items_in_chests[c], Level.currentRoom->item_amounts);
+                                std::cout << "Trying to load Chest " << c << std::endl;
+                                temp_spawnPosition = Level.currentRoom->chest_spawns[c];
+                                entityHandler::getInstance().createItemContainer(
+                                    CONTAINER_TYPE::IRON_CHEST, 10, 5, temp_spawnPosition
+                                );
+                                auto& containers {entityHandler::getInstance().getItemContainer()};
+                                Entity::ItemContainer* newChest {containers.back().get()};
+                                Level.currentRoom->chests_in_room.push_back(newChest);
+                                std::cout << "Chest " << c << " pushed into Vector" << std::endl;
+                                std::cout << "About to set Chest " << c << " contents" << std::endl;
+                                std::cout << "There are " << Level.currentRoom->chests_in_room.size() << " Chests" << std::endl;
+                                std::cout << "There are " << Level.currentRoom->items_in_chests.size() << " Item-Lists saved" << std::endl;
+                                std::cout << "There are " << Level.currentRoom->item_amounts.size() << " Amount Listes saved" << std::endl;
+                                Level.currentRoom->chests_in_room[c]->setAllItems(Level.currentRoom->items_in_chests[c], Level.currentRoom->item_amounts[c]);
+                                std::cout << "Contents for Chest " << c << "set correctly" << std::endl;
                             }
                         }
 

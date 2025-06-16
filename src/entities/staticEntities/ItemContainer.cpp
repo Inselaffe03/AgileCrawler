@@ -104,6 +104,7 @@ bool ItemContainer::isEmpty() {
 void ItemContainer::setAllItems(const std::vector<std::shared_ptr<Item> >& _items, const std::vector<int>& _amounts)
 {
     clearAllItems();
+    std::cout << "There are " << _items.size() << " Items and " << _amounts.size() << " Amounts" << std::endl;
     for (int i = 0; i < _items.size(); i++) {
         setItem(i, _items[i], _amounts[i]);
     }
@@ -141,7 +142,10 @@ std::vector<std::shared_ptr<Item>> ItemContainer::getAllItems()
     std::vector<std::shared_ptr<Item>> items;
     for (int i {0}; i<inventory.size; i++)
     {
-        items.push_back(inventory.getSlot(i).getItem());
+        if (inventory.getSlot(i).hasItem)
+        {
+            items.push_back(inventory.getSlot(i).getItem());
+        }
     }
     return items;
 }
@@ -151,7 +155,11 @@ std::vector<int> ItemContainer::getItemAmounts()
     std::vector<int> itemAmounts;
     for (int i {0}; i<inventory.size; i++)
     {
-        itemAmounts.push_back(inventory.getSlot(i).getAmount());
+        if (inventory.getSlot(i).hasItem)
+        {
+            std::cout << "Slot " << i << " has an item and amounts will be pushed" << std::endl;
+            itemAmounts.push_back(inventory.getSlot(i).getAmount());
+        }
     }
     return itemAmounts;
 }

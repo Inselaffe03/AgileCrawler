@@ -15,8 +15,9 @@ namespace Entity
     class Player;
 }
 
-Hotbar::Hotbar(const int size, const int rowLength, const INVENTORY_TYPES type, const b2WorldId m_WorldId) : Inventory(size, rowLength, type), m_WorldId(m_WorldId)
+Hotbar::Hotbar(const int size, const int rowLength, const INVENTORY_TYPES type, b2WorldId worldId) : Inventory(size, rowLength, type)
 {
+    m_WorldId = worldId;
 }
 
 void Hotbar::setActiveSlotIndex(const int index, const b2WorldId worldId, Entity::Player * player)

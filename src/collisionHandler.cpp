@@ -18,22 +18,24 @@ void collisionHandler::handleCollision(const b2WorldId& world)
     for (int i = 0; i < contactEvents.beginCount; ++i)
     {
         b2ContactBeginTouchEvent *beginEvent = contactEvents.beginEvents + i;
-        const auto userDataA { b2Shape_GetUserData(beginEvent->shapeIdA) };
-        const auto userDataB { b2Shape_GetUserData(beginEvent->shapeIdB) };
+        if (b2Shape_IsValid(beginEvent->shapeIdA) && b2Shape_IsValid(beginEvent->shapeIdB))
+        {
+            const auto userDataA { b2Shape_GetUserData(beginEvent->shapeIdA) };
+            const auto userDataB { b2Shape_GetUserData(beginEvent->shapeIdB) };
 
-        const void *otherUserData = nullptr;
-        bool playerInvolved = false;
-        auto player = entityHandler::getInstance().getPlayer();
-        if (userDataA == player)
-        {
-            otherUserData = userDataB;
-            playerInvolved = true;
-        }
-        else if (userDataB == player)
-        {
-            otherUserData = userDataA;
-            playerInvolved = true;
-        }
+            const void *otherUserData = nullptr;
+            bool playerInvolved = false;
+            auto player = entityHandler::getInstance().getPlayer();
+            if (userDataA == player)
+            {
+                otherUserData = userDataB;
+                playerInvolved = true;
+            }
+            else if (userDataB == player)
+            {
+                otherUserData = userDataA;
+                playerInvolved = true;
+            }
 
 
         if (playerInvolved && otherUserData != nullptr)

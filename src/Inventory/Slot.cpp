@@ -202,13 +202,13 @@ void Slot::drawItem(const float x, const float y, const float SlotSize, sf::Rend
                             {
                                 auto& hotbar = dynamic_cast<Hotbar&>(inventory);
                                 auto activeSlotIndex = hotbar.getActiveSlotIndex();
-                                hotbar.setActiveSlotIndex(activeSlotIndex, hotbar.m_WorldId, entityHandler::getInstance().getPlayer());
+                                hotbar.setActiveSlotIndex(activeSlotIndex, Hotbar::m_WorldId, entityHandler::getInstance().getPlayer());
                             }
                             if (inv->type == INVENTORY_TYPES::HOTBAR)
                             {
                                 auto& hotbar = *dynamic_cast<Hotbar*>(inv);
                                 auto activeSlotIndex = hotbar.getActiveSlotIndex();
-                                hotbar.setActiveSlotIndex(activeSlotIndex, hotbar.m_WorldId, entityHandler::getInstance().getPlayer());
+                                hotbar.setActiveSlotIndex(activeSlotIndex, Hotbar::m_WorldId, entityHandler::getInstance().getPlayer());
                             }
                             break;
                         }

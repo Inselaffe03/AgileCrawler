@@ -37,11 +37,27 @@ void collisionHandler::handleCollision(const b2WorldId& world)
                 playerInvolved = true;
             }
 
-
             if (playerInvolved && otherUserData != nullptr)
                 handlePlayerCollision(otherUserData, beginEvent->shapeIdA, beginEvent->shapeIdB);
             else
+            {
                 handleEnemyCollision(beginEvent->shapeIdA, beginEvent->shapeIdB);
+
+                for (auto& projectile: entityHandler::getInstance().getProjectiles())
+                {
+                    if (!projectile->m_deleteOnCollision)
+                        continue;
+
+                    if (userDataA == projectile.get() || userDataB == projectile.get())
+                    {
+                        auto* activeWeapon = player->getActiveWeapon();
+                        if (!activeWeapon || (userDataA != activeWeapon && userDataB != activeWeapon))
+                        {
+                            projectile->setTimeExceeded(true);
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -98,6 +114,18 @@ void collisionHandler::handlePlayerCollision(const void *otherUserData, b2ShapeI
     }
 }
 
+void applyPotionEffects(const std::vector<Effects>& effects, const std::unique_ptr<Enemy>& entity)
+{
+    for (auto& effect: effects)
+    {
+        auto& currentEffects {entity->m_currentEffects};
+        if (std::find(currentEffects.begin(), currentEffects.end(), effect) == currentEffects.end())
+        {
+            currentEffects.emplace_back(effect);
+        }
+    }
+}
+
 void collisionHandler::handleEnemyCollision(b2ShapeId shapeIdA, b2ShapeId shapeIdB)
 {
     auto userDataA { b2Shape_GetUserData(shapeIdA) };
@@ -112,7 +140,10 @@ void collisionHandler::handleEnemyCollision(b2ShapeId shapeIdA, b2ShapeId shapeI
             {
                 if (userDataA == enemy.get() || userDataB == enemy.get())
                 {
-                    enemy.get()->onHit(projectile->getDamage());
+                    enemy->onHit(projectile->getDamage());
+                    applyPotionEffects(projectile->m_effects, enemy);
+                    if (projectile->m_deleteOnCollision)
+                        projectile->setTimeExceeded(true);
                     break;
                 }
             }

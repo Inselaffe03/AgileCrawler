@@ -4,6 +4,7 @@
 #include "MeleeWeapon.h"
 #include "Potions.h"
 #include "RangedWeapons.h"
+#include "StaffWeapons.h"
 
 
 std::shared_ptr<Item> ItemFactory::createItem(Items _id)
@@ -64,13 +65,13 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
     else if (_id == Items::GreenStaff)
     {
         name = "Green Staff";
-        type = RANGEDWEAPON;
+        type = STAFFWEAPON;
         textureTopPos = 0;
         textureLeftPos = 156;
         textureWidth = 20;
         textureHeight = 88;
         maxStackSize = 1;
-        m_effects.emplace_back(effectType::POISON, amountType::CONSTANT, 5, 0);
+        m_effects.emplace_back(effectType::POISON, amountType::CONSTANT, 5, 3);
         m_price = 200;
         damage = 5;
         velocity = 1.0f;
@@ -78,13 +79,13 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
     else if (_id == Items::RedStaff)
     {
         name = "Red Staff";
-        type = RANGEDWEAPON;
+        type = STAFFWEAPON;
         textureTopPos = 0;
         textureLeftPos = 200;
         textureWidth = 20;
         textureHeight = 88;
         maxStackSize = 1;
-        m_effects.emplace_back(effectType::LIFE_STEAL, amountType::PERCENTAGE, 10, 0);
+        m_effects.emplace_back(effectType::LIFE_STEAL, amountType::PERCENTAGE, 10, 3);
         m_price = 200;
         damage = 5;
         velocity = 1.0f;
@@ -92,13 +93,13 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
     else if (_id == Items::AdvancedRedStaff)
     {
         name = "Advanced Red Staff";
-        type = RANGEDWEAPON;
+        type = STAFFWEAPON;
         textureTopPos = 0;
         textureLeftPos = 252;
         textureWidth = 20;
         textureHeight = 88;
         maxStackSize = 1;
-        m_effects.emplace_back(effectType::LIFE_STEAL, amountType::PERCENTAGE, 20, 0);
+        m_effects.emplace_back(effectType::LIFE_STEAL, amountType::PERCENTAGE, 20, 4);
         m_price = 300;
         damage = 10;
         velocity = 1.2f;
@@ -106,13 +107,13 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
     else if (_id == Items::AdvancedGreenStaff)
     {
         name = "Advanced Green Staff";
-        type = RANGEDWEAPON;
+        type = STAFFWEAPON;
         textureTopPos = 0;
         textureLeftPos = 292;
         textureWidth = 20;
         textureHeight = 88;
         maxStackSize = 1;
-        m_effects.emplace_back(effectType::POISON, amountType::CONSTANT, 10, 0);
+        m_effects.emplace_back(effectType::POISON, amountType::CONSTANT, 10, 4);
         m_price = 300;
         damage = 10;
         velocity = 1.2f;
@@ -363,6 +364,11 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
 
         return std::make_unique<RangedWeapons>(_id, name, maxStackSize, textureTopPos, textureLeftPos,
                                                textureWidth, textureHeight, m_price, damage, velocity);
+    }
+    if (type == STAFFWEAPON)
+    {
+        return std::make_shared<StaffWeapons>(_id, name, maxStackSize, textureTopPos, textureLeftPos, textureWidth,
+                                              textureHeight, m_price, damage, velocity, m_effects);
     }
     if (type == POTION)
     {

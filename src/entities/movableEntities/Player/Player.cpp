@@ -7,9 +7,15 @@
 
 using namespace Entity;
 
-Player::Player(int _hp, int _hpMax, int _xp, const std::string& texturePath) : MovableEntity(texturePath, 0, 0, 128, 128, 1.5f),
-                                               hp(_hp), hpMax(_hpMax), m_xpAmount(_xp), inventory(10, 5, INVENTORY_TYPES::PLAYER_INVENTORY)
+Player::Player(int _hp, int _hpMax, int _mana, int _manaMax, int _xp, const std::string& texturePath) : MovableEntity(texturePath, 0, 0, 128, 128, 1.5f),
+                                               hp(_hp), hpMax(_hpMax), mana(_mana), manaMax(_manaMax), m_xpAmount(_xp), inventory(10, 5, INVENTORY_TYPES::PLAYER_INVENTORY)
 {
+    constexpr int kLeft   = 306;
+    constexpr int kTop    = 226;
+    constexpr int kWidth  = 44;
+    constexpr int kHeight = 48;
+
+    manaTexture.loadFromFile("../../assets/items_sprite.png", sf::IntRect(kLeft, kTop, kWidth, kHeight));
     heartTexture.loadFromFile("../../assets/heart.png");
     font.loadFromFile("../../assets/fonts/arial.ttf");
 
@@ -28,6 +34,12 @@ Player::Player(int _hp, int _hpMax, int _xp, const std::string& texturePath) : M
     inventory.getSlot(4).setAmount(2);
     inventory.getSlot(5).setItem(ItemFactory::createItem(Items::RegenerationPotion));
     inventory.getSlot(5).setAmount(2);
+    inventory.getSlot(0).setItem(ItemFactory::createItem(Items::GreenStaff));
+    inventory.getSlot(0).setAmount(1);
+    inventory.getSlot(6).setItem(ItemFactory::createItem(Items::AdvancedRedStaff));
+    inventory.getSlot(6).setAmount(1);
+    inventory.getSlot(7).setItem(ItemFactory::createItem(Items::ManaRegenerationPotion));
+    inventory.getSlot(7).setAmount(2);
 }
 
 void Player::damage(const int damage) {
@@ -122,6 +134,11 @@ void Player::render(sf::RenderWindow& window)
     heartSprite.setTexture(heartTexture);
     heartSprite.setScale(0.5f, 0.5f);
 
+    // Mana Icon
+    sf::Sprite manaSprite;
+    manaSprite.setTexture(manaTexture);
+    manaSprite.setScale(0.7f, 0.7f);
+
     // HP Text
     sf::Text hpText;
     hpText.setFont(font);
@@ -130,20 +147,38 @@ void Player::render(sf::RenderWindow& window)
     hpText.setStyle(sf::Text::Bold);
     hpText.setString(std::to_string(hp) + "/" + std::to_string(hpMax));
 
+    // Mana Text
+    sf::Text manaText;
+    manaText.setFont(font);
+    manaText.setCharacterSize(28);
+    manaText.setFillColor(sf::Color::Blue);
+    manaText.setStyle(sf::Text::Bold);
+    manaText.setString(std::to_string(mana) + "/" + std::to_string(manaMax));
+
     // Positioning
-    constexpr float heartSpacing{10.f};
-    constexpr float marginLeft{WINDOW_WIDTH / 2 - 130};
-    constexpr float marginTop{750.f};
+    constexpr float spacing { 10.f };
+    constexpr float marginLeft { WINDOW_WIDTH / 2 - 130 };
+    constexpr float marginTop { 750.f };
 
-    constexpr float x{marginLeft};
-    const float y{marginTop};
+    // HP position
+    heartSprite.setPosition(marginLeft, marginTop);
+    hpText.setPosition(
+        heartSprite.getPosition().x + heartSprite.getGlobalBounds().width + spacing,
+        marginTop + heartSprite.getGlobalBounds().height / 2.f - hpText.getLocalBounds().height);
 
-    heartSprite.setPosition(x, y);
-    hpText.setPosition(x + heartSprite.getGlobalBounds().width + heartSpacing,
-                       y + heartSprite.getGlobalBounds().height / 2.f - hpText.getLocalBounds().height);
+    // Mana position
+    const float manaStartX { hpText.getPosition().x + hpText.getGlobalBounds().width + 2 * spacing };
 
+    manaSprite.setPosition(manaStartX, marginTop);
+    manaText.setPosition(
+        manaSprite.getPosition().x + manaSprite.getGlobalBounds().width + spacing,
+        marginTop + manaSprite.getGlobalBounds().height / 2.f - manaText.getLocalBounds().height);
+
+    // Draw all
     window.draw(heartSprite);
     window.draw(hpText);
+    window.draw(manaSprite);
+    window.draw(manaText);
 }
 
 int Player::getHp()
@@ -156,6 +191,16 @@ void Player::setHp(int _hp)
     hp = _hp;
 }
 
+int Player::getMana() const
+{
+    return mana;
+}
+
+void Player::setMana(const int _mana)
+{
+    mana = _mana;
+}
+
 int Player::getHpMax()
 {
     return hpMax;
@@ -164,6 +209,16 @@ int Player::getHpMax()
 void Player::setHpMax(int _hpMax)
 {
     hpMax = _hpMax;
+}
+
+int Player::getManaMax() const
+{
+    return manaMax;
+}
+
+void Player::setManaMax(const int _manaMax)
+{
+    manaMax = _manaMax;
 }
 
 void Player::addExp(int _exp)
@@ -188,7 +243,9 @@ void Player::updateEffects()
                     hp = hpMax;
                 break;
             case effectType::MANA_REGENERATION:
-                // TODO mana will be implemented in Sprint 4
+                mana += effect.m_amount;
+                if (mana > manaMax)
+                    mana = manaMax;
                 break;
             case effectType::INSTANT_HEAL:
                 hp += effect.m_amount;
@@ -204,18 +261,6 @@ void Player::updateEffects()
         std::remove_if(m_currentEffects.begin(), m_currentEffects.end(),
                        [](const Effects& e) { return e.duration <= 0; }),
         m_currentEffects.end());
-}
-
-bool Player::hasEffect(const effectType effectType) const
-{
-    return std::any_of(
-        m_currentEffects.begin(),
-        m_currentEffects.end(),
-        [&](const Effects& e)
-        {
-            return e.m_effectType == effectType;
-        }
-    );
 }
 
 void Player::increaseTraits(std::string trait, int requiredExp)

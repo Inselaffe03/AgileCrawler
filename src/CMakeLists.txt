@@ -78,6 +78,8 @@ set ( ITEM_SOURCE
         Items/MeleeWeapon.h
         Items/ItemFactory.cpp
         Items/ItemFactory.h
+        Items/StaffWeapons.cpp
+        Items/StaffWeapons.h
 )
 
 set(Utilities_SOURCE

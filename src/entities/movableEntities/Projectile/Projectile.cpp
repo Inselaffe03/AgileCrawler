@@ -10,9 +10,9 @@
 
 Projectile::Projectile(std::string texturePath, int textureTopPos, int textureLeftPos, int textureWidth,
                        int textureHeight,
-                       float scale, b2Vec2 velocity, float lifetime, int damage)
+                       float scale, b2Vec2 velocity, float lifetime, int damage, ProjectileType type, bool deleteOnCollision)
     : MovableEntity(texturePath, textureTopPos, textureLeftPos, textureWidth, textureHeight, scale),
-      m_velocity(velocity), m_lifetime(lifetime), m_damage(damage), m_elapsedTime(0.0f)
+      m_velocity(velocity), m_lifetime(lifetime), m_damage(damage), m_elapsedTime(0.0f), m_type(type), m_deleteOnCollision(deleteOnCollision)
 {
 
 }
@@ -64,7 +64,7 @@ void Projectile::update(float deltaTime)
 
 std::unique_ptr<Projectile> Projectile::createAndFireFromPlayer(b2Vec2 position, b2Rot rotation, b2WorldId worldId,
                                                                 std::string texturePath, int textureWidth,
-                                                                int textureHeight, float scale, b2Vec2 velocity)
+                                                                int textureHeight, float scale, b2Vec2 velocity, ProjectileType type, int damage)
 {
 
     float rotationRad = std::atan2(rotation.s, rotation.c);
@@ -79,7 +79,7 @@ std::unique_ptr<Projectile> Projectile::createAndFireFromPlayer(b2Vec2 position,
 
     auto projectile = std::make_unique<Projectile>(
         texturePath, 0, 0, textureWidth, textureHeight, scale,
-        b2Vec2{0.0f, 0.0f}, 2.5f, 5
+        b2Vec2{0.0f, 0.0f}, 2.5f, damage, type, type == MAGIC
     );
 
     float offsetDistance = 2.0f;

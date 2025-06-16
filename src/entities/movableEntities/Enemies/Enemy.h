@@ -40,6 +40,10 @@ namespace Entity
         void update(float deltaTime) override;
 
         ///
+        /// update the enemy's current effects
+        void updateEffects() override;
+
+        ///
         /// @param expPos
         /// drops experience at expPos
         void drop(b2Vec2 expPos);

@@ -538,7 +538,7 @@ int main()
                             if (enemy->isSpawned())
                             {
                                 enemy->setCurrentHp(enemy->getCurrentHp() - entityHandler::getInstance().getPlayer()->getDamage());
-                                enemy->onHit(20);
+                                enemy->onHit(200);
                             }
                         }
                     }
@@ -675,6 +675,16 @@ int main()
 
                                     //stopping the for-loop as soon as a door has been triggered
                                     break;
+                                }
+                            }
+                            if (Level.currentRoom->ladder_positions.size() > 0)
+                            {
+                                float distanceToLadder {CHEST_OPEN_DISTANCE/2};
+                                if (b2Distance(player->getPosition(), Level.currentRoom->ladder_positions[0]) <= distanceToLadder)
+                                {
+                                    std::cout << "new2" << std::endl;
+                                    Level = levelGenerator(m_WorldId,16);
+                                    player->setPosition(Level.currentRoom->player_spawn);
                                 }
                             }
                         }

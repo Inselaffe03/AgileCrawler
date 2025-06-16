@@ -74,6 +74,11 @@ void Level::setRoomSet(int roomSet)
     this->roomSet = roomSet;
 }
 
+void Level::rerollRoom(int roomSet)
+{
+    this->roomNumber = std::rand() % roomSet;
+    this->maxRoomNumber = roomSet;
+}
 
 int Level::getRoom()
 {

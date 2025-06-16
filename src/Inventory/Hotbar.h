@@ -28,6 +28,12 @@ public:
 
     void drawActiveSlot(sf::RenderWindow& window, int windowHeight, int windowWidth);
 
+    bool checkForAmmo() const;
+
+    void removeAmmo() const;
+
+    void decreaseActiveItemAmount() const;
+
 private:
     sf::RectangleShape activeSlot; //Currently Selected Slot
     int activeSlotIndex {0}; // Index of the currently active slot in the hotbar

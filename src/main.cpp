@@ -756,10 +756,8 @@ int main()
                             }
                         } else
                         {
-                            std::cout << "Trying to re-load Chests" << std::endl;
                             for (int c {0}; c<Level.currentRoom->getNumberOfChestSpawns(); c++)
                             {
-                                std::cout << "Trying to load Chest " << c << std::endl;
                                 temp_spawnPosition = Level.currentRoom->chest_spawns[c];
                                 entityHandler::getInstance().createItemContainer(
                                     CONTAINER_TYPE::IRON_CHEST, 10, 5, temp_spawnPosition
@@ -767,13 +765,7 @@ int main()
                                 auto& containers {entityHandler::getInstance().getItemContainer()};
                                 Entity::ItemContainer* newChest {containers.back().get()};
                                 Level.currentRoom->chests_in_room.push_back(newChest);
-                                std::cout << "Chest " << c << " pushed into Vector" << std::endl;
-                                std::cout << "About to set Chest " << c << " contents" << std::endl;
-                                std::cout << "There are " << Level.currentRoom->chests_in_room.size() << " Chests" << std::endl;
-                                std::cout << "There are " << Level.currentRoom->items_in_chests.size() << " Item-Lists saved" << std::endl;
-                                std::cout << "There are " << Level.currentRoom->item_amounts.size() << " Amount Listes saved" << std::endl;
                                 Level.currentRoom->chests_in_room[c]->setAllItems(Level.currentRoom->items_in_chests[c], Level.currentRoom->item_amounts[c]);
-                                std::cout << "Contents for Chest " << c << "set correctly" << std::endl;
                             }
                         }
 

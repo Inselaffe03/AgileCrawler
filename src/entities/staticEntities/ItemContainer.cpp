@@ -157,7 +157,6 @@ std::vector<int> ItemContainer::getItemAmounts()
     {
         if (inventory.getSlot(i).hasItem)
         {
-            std::cout << "Slot " << i << " has an item and amounts will be pushed" << std::endl;
             itemAmounts.push_back(inventory.getSlot(i).getAmount());
         }
     }

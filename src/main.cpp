@@ -579,16 +579,8 @@ int main()
                                 Level.currentRoom->chests_in_room[c]->Despawn();
                             }
                         }
-                        if (!Level.currentRoom()->enemies_in_room.empty())
-                        {
-                            for (int e {0}; e<Level.currentRoom()->enemies_in_room.size(); e++)
-                            {
-                                Level.currentRoom()->enemies_in_room[e]->Despawn();
-                            }
-                        }
                         Level.goShop();
                         player->setPosition(Level.currentRoom->south_spawn);
-
                         //set to true to handle spawns later on
                         roomWasChanged = true;
                     }
@@ -618,13 +610,6 @@ int main()
                                 for (int c {0}; c<Level.currentRoom->chests_in_room.size(); c++)
                                 {
                                     Level.currentRoom->chests_in_room[c]->Despawn();
-                                }
-                            }
-                            if (!Level.currentRoom()->enemies_in_room.empty())
-                            {
-                                for (int e {0}; e<Level.currentRoom()->enemies_in_room.size(); e++)
-                                {
-                                    Level.currentRoom()->enemies_in_room[e]->Despawn();
                                 }
                             }
                             Level.goNorth();

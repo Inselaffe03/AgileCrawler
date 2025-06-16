@@ -254,7 +254,7 @@ int main()
                 collisionHandler collisionHandler;
 
                 //Initialising the Level
-                levelGenerator Level {m_WorldId,16};
+                levelGenerator Level {m_WorldId,4};
 
                 // Boolean value for handling multiple things after a room change
                 bool roomWasChanged {false};
@@ -680,7 +680,7 @@ int main()
                                 if (b2Distance(player->getPosition(), Level.currentRoom->ladder_positions[0]) <= distanceToLadder)
                                 {
                                     std::cout << "new2" << std::endl;
-                                    Level = levelGenerator(m_WorldId,16);
+                                    Level = levelGenerator(m_WorldId,4);
                                     player->setPosition(Level.currentRoom->player_spawn);
                                 }
                             }
@@ -713,9 +713,9 @@ int main()
 
                         if (Level.currentRoom->trainers_in_room.empty())
                         {
-                            for (int train {0}; train<Level.currentRoom->getNumberOfTraderSpawns(); train++)
+                            for (int train {0}; train<Level.currentRoom->getNumberOfTrainerSpawns(); train++)
                             {
-                                temp_spawnPosition = Level.currentRoom->trader_spawns[train];
+                                temp_spawnPosition = Level.currentRoom->trainer_spawns[train];
                                 entityHandler::getInstance().createExpNPC(temp_spawnPosition, "Achilles");
                                 auto& neutralNPC {entityHandler::getInstance().getNPCs()};
                                 Entity::experienceNPC* newNPC {static_cast<Entity::experienceNPC*>(neutralNPC.back().get())};

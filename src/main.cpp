@@ -314,12 +314,6 @@ int main()
                 Settings::get().bindKeys();
                 InputHandler::Instance()->bindKey(sf::Keyboard::Escape);
 
-                // create a chestsa
-                /**entityHandler::getInstance().createItemContainer(
-                        CONTAINER_TYPE::CHEST, 10, 5,
-                        {10, 10}
-                );**/
-
                 //creating an Inventory
                 Hotbar hotbar(5, 5, INVENTORY_TYPES::HOTBAR, m_WorldId);
                 bool inventoryVisible {false};
@@ -333,19 +327,6 @@ int main()
                 hotbar.setActiveSlotIndex(0, m_WorldId, entityHandler::getInstance().getPlayer());
 
                 std::vector<std::shared_ptr<Item>> enemyItems = {ItemFactory::createItem(Items::GreenStaff)};
-                /*b2Vec2 meleeEnemyPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
-                //creating a melee enemy
-                entityHandler::getInstance().createEnemy(meleeEnemyPosition, enemyItems, {1}, MELEE);
-
-                b2Vec2 rangedEnemyPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
-                //creating a ranged enemy
-                entityHandler::getInstance().createEnemy(rangedEnemyPosition, enemyItems, {1}, RANGED);
-*/
-                /*b2Vec2 npcPosition{rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
-                entityHandler::getInstance().createExpNPC(npcPosition, "Achilles");
-
-                npcPosition = {rand() % WINDOW_WIDTH / PPM, rand() % WINDOW_HEIGHT / PPM};
-                entityHandler::getInstance().createItemNPC(npcPosition, "gregor");*/
 
                 bool m_GamePaused{false};
 

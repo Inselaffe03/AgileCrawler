@@ -7,6 +7,7 @@ PlayerClassMenu::PlayerClassMenu(sf::RenderWindow& window): Menu(window)
 {
     barbarTexture.loadFromFile("../../assets/sword.png");
     rangerTexture.loadFromFile("../../assets/Arrow_Sprite.png");
+    mageTexture.loadFromFile("../../assets/Poision_Projectile.png");
 }
 
 void PlayerClassMenu::renderMenu()
@@ -39,104 +40,67 @@ void PlayerClassMenu::renderMenu()
     ImGui::Spacing();
     ImGui::Separator();
 
-    const float columnWidth { windowWidth * 0.44f };
-    const float columnSpacing { windowWidth * 0.1f };
+    const float columnSpacing { windowWidth * 0.02f };
+    const float columnWidth { (windowWidth - 2 * columnSpacing) / 3.02f };
     const float columnHeight { windowHeight * 0.7f };
 
-    ImGui::BeginChild("LeftColumn", ImVec2(columnWidth, columnHeight), false);
-
-    const bool leftHovered { ImGui::IsWindowHovered() };
-    if (leftHovered)
+    auto drawClassColumn = [&](const std::string& id, const std::string& label, const sf::Texture& texture,
+                               const int choiceValue)
     {
-        ImGui::GetWindowDrawList()->AddRect(
-            ImGui::GetWindowPos(),
-            ImVec2(ImGui::GetWindowPos().x + columnWidth, ImGui::GetWindowPos().y + columnHeight),
-            IM_COL32(255, 255, 255, 255),
-            0.0f, // Radius
-            0, // Flags
-            3.0f  // Thickness
-        );
-    }
+        ImGui::BeginChild(id.c_str(), ImVec2(columnWidth, columnHeight), false);
+        const bool hovered = ImGui::IsWindowHovered();
+        if (hovered)
+        {
+            ImGui::GetWindowDrawList()->AddRect(
+                ImGui::GetWindowPos(),
+                ImVec2(ImGui::GetWindowPos().x + columnWidth, ImGui::GetWindowPos().y + columnHeight),
+                IM_COL32(255, 255, 255, 255),
+                0.0f, 0, 3.0f
+            );
+        }
 
-    // Class Title
-    ImGui::Spacing();
-    ImGui::Spacing();
-    float textWidth {ImGui::CalcTextSize("BARBAR").x};
-    ImGui::SetCursorPosX((columnWidth - textWidth) * 0.5f);
-    ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.0f, 1.0f), "BARBAR");
-    ImGui::Spacing();
-    ImGui::Spacing();
+        ImGui::Spacing();
+        ImGui::Spacing();
+        const float textWidth { ImGui::CalcTextSize(label.c_str()).x };
+        ImGui::SetCursorPosX((columnWidth - textWidth) * 0.5f);
+        ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.0f, 1.0f), "%s", label.c_str());
+        ImGui::Spacing();
+        ImGui::Spacing();
 
-    // Barbar-Image
-    const float barbarImageWidth {barbarTexture.getSize().x * 1.f};
-    const float barbarImageHeight {barbarTexture.getSize().y * 1.f};
-    ImGui::SetCursorPos(ImVec2(
-        (columnWidth - barbarImageWidth) * 0.5f,
-        (columnHeight - barbarImageHeight) * 0.5f
-    ));
-    ImGui::Image(barbarTexture.getNativeHandle(), ImVec2(barbarImageWidth, barbarImageHeight));
+        constexpr float scale = 1.2f;
+        const float imageWidth = texture.getSize().x * scale;
+        const float imageHeight = texture.getSize().y * scale;
+        ImGui::SetCursorPos(ImVec2(
+            (columnWidth - imageWidth) * 0.5f,
+            (columnHeight - imageHeight) * 0.5f
+        ));
+        ImGui::Image(texture.getNativeHandle(), ImVec2(imageWidth, imageHeight));
 
-    if (leftHovered && ImGui::IsMouseClicked(0))
-    {
-        m_choice = 1;
-        m_shouldExit = true;
-    }
+        if (hovered && ImGui::IsMouseClicked(0))
+        {
+            m_choice = choiceValue;
+            m_shouldExit = true;
+        }
 
-    ImGui::EndChild();
+        ImGui::EndChild();
+    };
 
+    drawClassColumn("BarbarColumn", "BARBAR", barbarTexture, 1);
     ImGui::SameLine(0, columnSpacing);
-
-    ImGui::BeginChild("RightColumn", ImVec2(columnWidth, columnHeight), false);
-
-    const bool rightHovered = ImGui::IsWindowHovered();
-    if (rightHovered)
-    {
-        ImGui::GetWindowDrawList()->AddRect(
-            ImGui::GetWindowPos(),
-            ImVec2(ImGui::GetWindowPos().x + columnWidth, ImGui::GetWindowPos().y + columnHeight),
-            IM_COL32(255, 255, 255, 255),
-            0.0f, // Radius
-            0, // Flags
-            3.0f  // Thickness
-        );
-    }
-
-    // Class Title
-    ImGui::Spacing();
-    ImGui::Spacing();
-    textWidth = ImGui::CalcTextSize("RANGER").x;
-    ImGui::SetCursorPosX((columnWidth - textWidth) * 0.5f);
-    ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.0f, 1.0f), "RANGER");
-    ImGui::Spacing();
-    ImGui::Spacing();
-
-    // Ranger-Image
-    const float rangerImageWidth {rangerTexture.getSize().x * 1.2f};
-    const float rangerImageHeight {rangerTexture.getSize().y * 1.2f};
-    ImGui::SetCursorPos(ImVec2(
-        (columnWidth - rangerImageWidth) * 0.5f,
-        (columnHeight - rangerImageHeight) * 0.5f
-    ));
-    ImGui::Image(rangerTexture.getNativeHandle(), ImVec2(rangerImageWidth, rangerImageHeight));
-
-    if (rightHovered && ImGui::IsMouseClicked(0))
-    {
-        m_choice = 2;
-        m_shouldExit = true;
-    }
-
-    ImGui::EndChild();
+    drawClassColumn("RangerColumn", "RANGER", rangerTexture, 2);
+    ImGui::SameLine(0, columnSpacing);
+    drawClassColumn("MageColumn", "MAGE", mageTexture, 3);
 
     // Back-Button
-    constexpr float buttonWidth {130.0f};
-    const float buttonY {ImGui::GetWindowPos().y + columnHeight + 20.0f};
+    constexpr float buttonWidth { 140.0f };
+    const float buttonY { ImGui::GetWindowPos().y + columnHeight + 20.0f };
     const sf::Color buttonColor { 70, 70, 70, 255 };
 
     ImGui::SetCursorPos(ImVec2((windowWidth - buttonWidth - 20) * 0.5f, buttonY + 50));
     ImGui::PushStyleColor(ImGuiCol_Button, buttonColor);
-    if (ImGui::Button("Back To Main Menu", ImVec2(buttonWidth, 30.f)))
+    if (ImGui::Button("Back To Menu", ImVec2(buttonWidth, 30.f)))
     {
-        m_choice = 3;
+        m_choice = 4;
         m_shouldExit = true;
     }
     ImGui::PopStyleColor(1);

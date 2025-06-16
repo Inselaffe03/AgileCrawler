@@ -14,11 +14,12 @@ class Hotbar : public Inventory
 {
 public:
     using Inventory::Inventory;
-    Hotbar(int size, int rowLength, INVENTORY_TYPES type, b2WorldId m_WorldId);
-    b2WorldId m_WorldId;
+    static inline b2WorldId m_WorldId;
 
     Slot getActiveSlot() const; // Returns the active slot in the hotbar
     int getActiveSlotIndex() const;
+
+    Hotbar(int size, int rowLength, INVENTORY_TYPES type, b2WorldId worldId);
 
     void setActiveSlotIndex(int index, b2WorldId worldId, Entity::Player *); // Sets the active slot index in the hotbar
     std::shared_ptr<Item> handleAction() const;
@@ -36,7 +37,7 @@ public:
 
 private:
     sf::RectangleShape activeSlot; //Currently Selected Slot
-    int activeSlotIndex {0}; // Index of the currently active slot in the hotbar
+    int activeSlotIndex {2}; // Index of the currently active slot in the hotbar. Starting with middle slot
 };
 
 #endif

@@ -15,6 +15,7 @@ enum ITEM_TYPE
 {
     MELEEWEAPON,
     RANGEDWEAPON,
+    STAFFWEAPON,
     SHIELD,
     AMMO,
     POTION,

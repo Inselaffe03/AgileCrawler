@@ -4,6 +4,7 @@
 #include "MeleeWeapon.h"
 #include "Potions.h"
 #include "RangedWeapons.h"
+#include "StaffWeapons.h"
 
 
 std::shared_ptr<Item> ItemFactory::createItem(Items _id)
@@ -64,7 +65,7 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
     else if (_id == Items::GreenStaff)
     {
         name = "Green Staff";
-        type = RANGEDWEAPON;
+        type = STAFFWEAPON;
         textureTopPos = 0;
         textureLeftPos = 156;
         textureWidth = 20;
@@ -78,7 +79,7 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
     else if (_id == Items::RedStaff)
     {
         name = "Red Staff";
-        type = RANGEDWEAPON;
+        type = STAFFWEAPON;
         textureTopPos = 0;
         textureLeftPos = 200;
         textureWidth = 20;
@@ -92,7 +93,7 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
     else if (_id == Items::AdvancedRedStaff)
     {
         name = "Advanced Red Staff";
-        type = RANGEDWEAPON;
+        type = STAFFWEAPON;
         textureTopPos = 0;
         textureLeftPos = 252;
         textureWidth = 20;
@@ -106,7 +107,7 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
     else if (_id == Items::AdvancedGreenStaff)
     {
         name = "Advanced Green Staff";
-        type = RANGEDWEAPON;
+        type = STAFFWEAPON;
         textureTopPos = 0;
         textureLeftPos = 292;
         textureWidth = 20;
@@ -363,6 +364,11 @@ std::shared_ptr<Item> ItemFactory::createItem(Items _id)
 
         return std::make_unique<RangedWeapons>(_id, name, maxStackSize, textureTopPos, textureLeftPos,
                                                textureWidth, textureHeight, m_price, damage, velocity);
+    }
+    if (type == STAFFWEAPON)
+    {
+        return std::make_shared<StaffWeapons>(_id, name, maxStackSize, textureTopPos, textureLeftPos, textureWidth,
+                                              textureHeight, m_price, damage, velocity);
     }
     if (type == POTION)
     {

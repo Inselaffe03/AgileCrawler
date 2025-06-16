@@ -182,7 +182,7 @@ void entityHandler::createPlayer(const b2Vec2& position, const PlayerClass selec
 
             player->getTraits()->at("Strength") += 2;
         }
-        else
+        else if (selectedClass == RANGER)
         {
             player = std::make_unique<Entity::Player>(80, 80, 200, "../../assets/Char_Ranger_Sprite.png");
 
@@ -192,6 +192,14 @@ void entityHandler::createPlayer(const b2Vec2& position, const PlayerClass selec
             arrowSlot->setAmount(25);
 
             player->getTraits()->at("Charisma") += 2;
+        }
+        else
+        {
+            player = std::make_unique<Entity::Player>(70, 70, 200, "../../assets/Char_Mage_Sprite.png");
+
+            hotbar.getEmptySlot()->setItem(ItemFactory::createItem(Items::GreenStaff));
+
+            player->getTraits()->at("Dexterity") += 2;
         }
         player->Spawn(m_WorldId, position);
     }

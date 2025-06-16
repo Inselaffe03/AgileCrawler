@@ -24,8 +24,7 @@ public:
         return m_isCharging ? m_chargedBowRect : m_normalBowRect;
     }
 private:
-
-    int m_frameCounter;
+    int m_frameCounter { 0 };
     // shootArrow now takes a chargeRatio to determine power
     void shootArrow(float chargeRatio) const;
 

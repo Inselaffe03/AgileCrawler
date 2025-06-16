@@ -24,6 +24,10 @@ Player::Player(int _hp, int _hpMax, int _xp, const std::string& texturePath) : M
     inventory.getSlot(3).setAmount(1);
     inventory.getSlot(4).setItem(ItemFactory::createItem(Items::RegenerationPotion));
     inventory.getSlot(4).setAmount(2);
+    inventory.getSlot(4).setItem(ItemFactory::createItem(Items::InstantHealPotion));
+    inventory.getSlot(4).setAmount(2);
+    inventory.getSlot(5).setItem(ItemFactory::createItem(Items::RegenerationPotion));
+    inventory.getSlot(5).setAmount(2);
 }
 
 void Player::damage(const int damage) {
@@ -77,6 +81,30 @@ void Player::update(float deltaTime)
     }
 }
 
+void Player::renderEffects(sf::RenderWindow& window) const
+{
+    constexpr float marginLeft{10.f};
+    constexpr float marginTop{40.f};
+    constexpr float spacing{25.f};
+
+    float currentY = marginTop;
+
+    sf::Text effectText;
+    effectText.setFont(font);
+    effectText.setCharacterSize(16);
+    effectText.setFillColor(sf::Color::White);
+
+    for (const auto& effect : m_currentEffects)
+    {
+        effectText.setString(effect.effectName + ": " + std::to_string(effect.duration) + "s");
+        effectText.setPosition(marginLeft, currentY);
+        window.draw(effectText);
+
+        currentY += spacing;
+    }
+
+}
+
 void Player::render(sf::RenderWindow& window)
 {
     m_frameCounter++;
@@ -86,6 +114,8 @@ void Player::render(sf::RenderWindow& window)
     {
         this->m_equipedItem->render(window);
     }
+
+    renderEffects(window);
 
     // Heart Icon
     sf::Sprite heartSprite;
@@ -139,6 +169,53 @@ void Player::setHpMax(int _hpMax)
 void Player::addExp(int _exp)
 {
     m_xpAmount += _exp;
+}
+
+void Player::updateEffects()
+{
+    m_effectFrameCounter++;
+    if (m_effectFrameCounter < FPS)
+        return;
+    m_effectFrameCounter = 0;
+
+    for (Effects& effect: m_currentEffects)
+    {
+        switch (effect.m_effectType)
+        {
+            case effectType::REGENERATION:
+                hp += effect.m_amount;
+                if (hp > hpMax)
+                    hp = hpMax;
+                break;
+            case effectType::MANA_REGENERATION:
+                // TODO mana will be implemented in Sprint 4
+                break;
+            case effectType::INSTANT_HEAL:
+                hp += effect.m_amount;
+                if (hp > hpMax)
+                    hp = hpMax;
+                break;
+        }
+        effect.duration--;
+    }
+
+    // Remove effects that expired
+    m_currentEffects.erase(
+        std::remove_if(m_currentEffects.begin(), m_currentEffects.end(),
+                       [](const Effects& e) { return e.duration <= 0; }),
+        m_currentEffects.end());
+}
+
+bool Player::hasEffect(const effectType effectType) const
+{
+    return std::any_of(
+        m_currentEffects.begin(),
+        m_currentEffects.end(),
+        [&](const Effects& e)
+        {
+            return e.m_effectType == effectType;
+        }
+    );
 }
 
 void Player::increaseTraits(std::string trait, int requiredExp)

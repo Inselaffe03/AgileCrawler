@@ -46,6 +46,8 @@ namespace Entity
         int m_frameCounter { 0 };
 
     public:
+        std::vector<Effects> m_currentEffects;
+
         Player(int _hp, int _hpMax, int _xp, const std::string& texturePath);
 
         ~Player() = default;
@@ -76,6 +78,10 @@ namespace Entity
         void doAttack(Player *player, const b2WorldId& worldId);
         void increaseTraits(std::string trait, int requiredExp);
 
+        void updateEffects();
+
+        bool hasEffect(effectType effectType) const;
+
         PlayerInventory& getInventory() { return inventory; }
 
         void renderTraits(sf::RenderWindow& window, int posX, int posY);
@@ -85,8 +91,13 @@ int getDamage() const { return m_damage; }
         float getSpeed() const { return m_speed; }
         void setSpeed(float _speed) { m_speed = _speed; }
     private:
-        void equipWeapon(b2WorldId worldId);
         std::unique_ptr<Entity::EquipedItem> m_weapon;
+        int m_effectFrameCounter { 0 };
+
+        void equipWeapon(b2WorldId worldId);
+
+        void renderEffects(sf::RenderWindow& window) const;
+
     };
 }
 

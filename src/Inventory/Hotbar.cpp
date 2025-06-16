@@ -6,10 +6,9 @@
 #include "../entityHandler.h"
 #include "../entities/movableEntities/Player/Player.h"
 #include "../Items/ItemFactory.h"
-
-
-#include "../Items/Weapons.h"
+#include "../Items/Potions.h"
 #include "../Items/RangedWeapons.h"
+#include "../Items/Weapons.h"
 
 namespace Entity
 {
@@ -56,8 +55,23 @@ std::shared_ptr<Item> Hotbar::handleAction() const
 
 void Hotbar::handleActionPress() const
 {
-     const auto item {handleAction()};
-    if (auto *rangedWeapon = dynamic_cast<RangedWeapons*>(item.get()))
+    const auto item {handleAction()};
+    if (item == nullptr)
+        return;
+
+    const auto hotbar {dynamic_cast<Hotbar*>(InventoryManager::getSpecificInventory(INVENTORY_TYPES::HOTBAR))};
+
+    if (item->type == ITEM_TYPE::POTION) //Remove one potion when it's used
+    {
+        const auto potion { std::dynamic_pointer_cast<Potions>(item) };
+        if (!potion->applyPotionEffect())
+        {
+            std::cout << "Potion effect already applied. Potion won't be used" << std::endl;
+            return; // If the potion effect was not applied, do not remove the potion
+        }
+        hotbar->decreaseActiveItemAmount();
+    }
+    else if (auto *rangedWeapon = dynamic_cast<RangedWeapons *>(item.get()))
     {
         if (!checkForAmmo())
         {
@@ -201,7 +215,7 @@ void Hotbar::decreaseActiveItemAmount() const
         // If the slot is empty, set it to None
         hotbar->getSlot(activeSlotIndex).setItem(ItemFactory::createItem(Items::None));
         hotbar->getSlot(activeSlotIndex).setAmount(0);
-        hotbar->setActiveSlotIndex(activeSlotIndex, Hotbar::m_WorldId, entityHandler::getInstance().getPlayer());
+        hotbar->setActiveSlotIndex(activeSlotIndex, m_WorldId, entityHandler::getInstance().getPlayer());
     }
 }
 

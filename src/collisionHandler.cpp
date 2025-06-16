@@ -37,24 +37,24 @@ void collisionHandler::handleCollision(const b2WorldId& world)
                 playerInvolved = true;
             }
 
-
-        if (playerInvolved && otherUserData != nullptr)
-            handlePlayerCollision(otherUserData, beginEvent->shapeIdA, beginEvent->shapeIdB);
-        else
-        {
-            handleEnemyCollision(beginEvent->shapeIdA, beginEvent->shapeIdB);
-
-            for (auto& projectile: entityHandler::getInstance().getProjectiles())
+            if (playerInvolved && otherUserData != nullptr)
+                handlePlayerCollision(otherUserData, beginEvent->shapeIdA, beginEvent->shapeIdB);
+            else
             {
-                if (!projectile->m_deleteOnCollision)
-                    continue;
+                handleEnemyCollision(beginEvent->shapeIdA, beginEvent->shapeIdB);
 
-                if (userDataA == projectile.get() || userDataB == projectile.get())
+                for (auto& projectile: entityHandler::getInstance().getProjectiles())
                 {
-                    auto* activeWeapon = player->getActiveWeapon();
-                    if (!activeWeapon || (userDataA != activeWeapon && userDataB != activeWeapon))
+                    if (!projectile->m_deleteOnCollision)
+                        continue;
+
+                    if (userDataA == projectile.get() || userDataB == projectile.get())
                     {
-                        projectile->setTimeExceeded(true);
+                        auto* activeWeapon = player->getActiveWeapon();
+                        if (!activeWeapon || (userDataA != activeWeapon && userDataB != activeWeapon))
+                        {
+                            projectile->setTimeExceeded(true);
+                        }
                     }
                 }
             }

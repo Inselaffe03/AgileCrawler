@@ -651,7 +651,7 @@ int main()
                                             if (!Level.currentLevel().isBlockadeNorth())
                                             {
                                                 std::cout << "North transition triggered." << std::endl;
-                                                Level.goNorth(); // simulate press
+                                                Level.goNorth();
                                                 player->setPosition(Level.currentRoom->south_spawn);
                                             }
                                                 break;

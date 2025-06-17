@@ -15,7 +15,7 @@ levelGenerator::levelGenerator(b2WorldId worldId, int size): tempRoom(static_cas
     start_room_list = readRoomData("../../assets/rooms/startroom.txt", m_WorldId);
     standard_room_list = readRoomData("../../assets/rooms/roomlist.txt", m_WorldId);
     end_room_list = readRoomData("../../assets/rooms/endroom.txt", m_WorldId);
-    shop_room_list = readRoomData("../../assets/rooms/endroom.txt", m_WorldId);
+    shop_room_list = readRoomData("../../assets/rooms/shoproom.txt", m_WorldId);
     this->room_list = &start_room_list;
     this->tempRoom = Level(static_cast<int>(room_list->size()), 0);
     this->tempRoom.setRoomSet(0);

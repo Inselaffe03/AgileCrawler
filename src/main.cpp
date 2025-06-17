@@ -560,6 +560,7 @@ int main()
                                 Level.currentRoom->chests_in_room[c]->Despawn();
                             }
                         }
+                        entityHandler::getInstance().removeAllItemContainer();
                         Level.goShop();
                         player->setPosition(Level.currentRoom->south_spawn);
                         //set to true to handle spawns later on
@@ -593,6 +594,7 @@ int main()
                                     Level.currentRoom->chests_in_room[c]->Despawn();
                                 }
                             }
+                            entityHandler::getInstance().removeAllItemContainer();
                             Level.goNorth();
                             player->setPosition(Level.currentRoom->south_spawn);
 
@@ -626,6 +628,7 @@ int main()
                                 Level.currentRoom->chests_in_room[c]->Despawn();
                             }
                         }
+                        entityHandler::getInstance().removeAllItemContainer();
                         Level.goEnd();
                         player->setPosition(Level.currentRoom->south_spawn);
 
@@ -660,6 +663,7 @@ int main()
                                     Level.currentRoom->chests_in_room[c]->Despawn();
                                 }
                             }
+                            entityHandler::getInstance().removeAllItemContainer();
                             Level.goWest();
                             player->setPosition(Level.currentRoom->east_spawn);
 
@@ -693,6 +697,7 @@ int main()
                                 Level.currentRoom->chests_in_room[c]->Despawn();
                             }
                         }
+                        entityHandler::getInstance().removeAllItemContainer();
                         Level.goSpawn();
                         player->setPosition(Level.currentRoom->player_spawn);
 
@@ -727,6 +732,7 @@ int main()
                                     Level.currentRoom->chests_in_room[c]->Despawn();
                                 }
                             }
+                            entityHandler::getInstance().removeAllItemContainer();
                             Level.goEast();
                             player->setPosition(Level.currentRoom->west_spawn);
 
@@ -762,6 +768,7 @@ int main()
                                     Level.currentRoom->chests_in_room[c]->Despawn();
                                 }
                             }
+                            entityHandler::getInstance().removeAllItemContainer();
                             Level.goSouth();
                             player->setPosition(Level.currentRoom->north_spawn);
 
@@ -906,6 +913,37 @@ int main()
                                 float distanceToLadder {CHEST_OPEN_DISTANCE/2};
                                 if (b2Distance(player->getPosition(), Level.currentRoom->ladder_positions[0]) <= distanceToLadder)
                                 {
+                                    //cleanup the current Room
+                                    if (!Level.currentRoom->traders_in_room.empty())
+                                    {
+                                        for (int trade {0}; trade<Level.currentRoom->traders_in_room.size(); trade++)
+                                        {
+                                            Level.currentRoom->traders_in_room[trade]->Despawn();
+                                        }
+                                        Level.currentRoom->traders_in_room.clear();
+                                    }
+                                    if (!Level.currentRoom->trainers_in_room.empty())
+                                    {
+                                        for (int train {0}; train<Level.currentRoom->trainers_in_room.size(); train++)
+                                        {
+                                            Level.currentRoom->trainers_in_room[train]->Despawn();
+                                        }
+                                        Level.currentRoom->trainers_in_room.clear();
+                                    }
+                                    if (!Level.currentRoom->chests_in_room.empty())
+                                    {
+                                        for (int c {0}; c<Level.currentRoom->chests_in_room.size(); c++)
+                                        {
+                                            Level.currentRoom->items_in_chests.clear();
+                                            Level.currentRoom->item_amounts.clear();
+                                            Level.currentRoom->items_in_chests.push_back(Level.currentRoom->chests_in_room[c]->getAllItems());
+                                            Level.currentRoom->item_amounts.push_back(Level.currentRoom->chests_in_room[c]->getItemAmounts());
+                                            Level.currentRoom->chests_in_room[c]->Despawn();
+                                        }
+                                        Level.currentRoom->chests_in_room.clear();
+                                    }
+                                    entityHandler::getInstance().removeAllItemContainer();
+
                                     std::cout << "new2" << std::endl;
                                     Level = levelGenerator(m_WorldId,4);
                                     player->setPosition(Level.currentRoom->player_spawn);

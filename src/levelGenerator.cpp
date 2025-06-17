@@ -33,7 +33,7 @@ levelGenerator::levelGenerator(b2WorldId worldId, int size): tempRoom(static_cas
 
     generateRequiredRooms(std::rand() % 2,std::rand() % 2);
 
-    std::cout << "[" << levels[level_index].getMapX() << "|" << levels[level_index].getMapY() << "] " << &levels[level_index] << std::endl;
+    std::cout << "[" << levels[level_index].getMapX() << "|" << levels[level_index].getMapY() << "]" << " : "  << this->levels[level_index].getDepth() << std::endl;
     std::cout << "---North:" << levels[level_index].isBlockadeNorth() << ":" << levels[level_index].getNorth() << std::endl;
     std::cout << "---South:" << levels[level_index].isBlockadeSouth() << ":" << levels[level_index].getSouth() << std::endl;
     std::cout << "---East:" << levels[level_index].isBlockadeEast() << ":" << levels[level_index].getEast() << std::endl;

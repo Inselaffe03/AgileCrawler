@@ -160,8 +160,10 @@ void collisionHandler::handleEnemyCollision(b2ShapeId shapeIdA, b2ShapeId shapeI
                 {
                     // Player's weapon hit an enemy
                     auto weapon = dynamic_cast<Weapons*>(playerWeapon->m_Item.get());
-                    enemies->onHit(weapon->getDamage());
-                    std::cout << "Enemy hit by player's weapon" << std::endl;
+                    if (weapon && weapon->type == MELEEWEAPON) //only try to apply damage if the item is a weapon
+                    {
+                        enemies->onHit(weapon->getDamage());
+                    }
                     break;
                 }
             }

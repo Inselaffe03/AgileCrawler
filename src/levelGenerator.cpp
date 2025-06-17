@@ -15,7 +15,7 @@ levelGenerator::levelGenerator(b2WorldId worldId, int size): tempRoom(static_cas
     start_room_list = readRoomData("../../assets/rooms/startroom.txt", m_WorldId);
     standard_room_list = readRoomData("../../assets/rooms/roomlist.txt", m_WorldId);
     end_room_list = readRoomData("../../assets/rooms/endroom.txt", m_WorldId);
-    shop_room_list = readRoomData("../../assets/rooms/endroom.txt", m_WorldId);
+    shop_room_list = readRoomData("../../assets/rooms/shoproom.txt", m_WorldId);
     this->room_list = &start_room_list;
     this->tempRoom = Level(static_cast<int>(room_list->size()), 0);
     this->tempRoom.setRoomSet(0);
@@ -33,7 +33,7 @@ levelGenerator::levelGenerator(b2WorldId worldId, int size): tempRoom(static_cas
 
     generateRequiredRooms(std::rand() % 2,std::rand() % 2);
 
-    std::cout << "[" << levels[level_index].getMapX() << "|" << levels[level_index].getMapY() << "] " << &levels[level_index] << std::endl;
+    std::cout << "[" << levels[level_index].getMapX() << "|" << levels[level_index].getMapY() << "]" << " : "  << this->levels[level_index].getDepth() << std::endl;
     std::cout << "---North:" << levels[level_index].isBlockadeNorth() << ":" << levels[level_index].getNorth() << std::endl;
     std::cout << "---South:" << levels[level_index].isBlockadeSouth() << ":" << levels[level_index].getSouth() << std::endl;
     std::cout << "---East:" << levels[level_index].isBlockadeEast() << ":" << levels[level_index].getEast() << std::endl;

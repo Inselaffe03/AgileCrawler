@@ -139,3 +139,143 @@ Ziel: Automatisierung von Builds und Tests.
 
 Links zu Vorlagen:
 - [CI Beispiele (GitLab FH Kiel)](https://gitlab.iue.fh-kiel.de/aem/aem-ci-examples)
+
+# PIC Anforderungen
+> Dieses Dokument dient der Nachverfolgung, Dokumentation und Selbsteinschätzung zu den Projektanforderungen.
+
+---
+
+## 1. Erzeugung eines ausführbaren C++ Programms
+| Name         | Erledigt ✔️ / ❌ | Kommentar |
+|--------------|------------------|-----------|
+| | |  |
+
+---
+
+## 2. Bibliothek mit eigenem Namespace
+| Name         | Erledigt ✔️ / ❌ | Kommentar |
+|--------------|------------------|-----------|
+| | |  |
+
+---
+
+## 3. Externe Bibliotheken
+| Name | Erledigt ✔️ / ❌ | Kommentar                                                                                                             |
+|------|------------------|-----------------------------------------------------------------------------------------------------------------------|
+| -    |✔️ | es wird SFML, ImGUI und box2d genutzt. Siehe Ordner dependencies, in der Hierachisch die Bibliotheken gefetch werden. |
+
+---
+
+## 4. Nutzung von CMake
+| Name | Erledigt ✔️ / ❌ | Kommentar                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+|------|------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| -    | ✔️             | CMake wird genutzt. Es gibt mehrere CMakeLists.txt, um die Orientierung beizubehalten. Eine für das Projekt, eine für die src-Datein und einige getrennte für die Bibliotheken: agilecrawler/CMakeLists.txt, agilecrawler/src/CMakeLists.txt, agilecrawler/dependencies/CMakeLists.txt, agilecrawler/dependencies/box2d/CMakeLists.txt, agilecrawler/dependencies/imgui-sfml/CMakeLists.txt, agilecrawler/dependencies/sfml/CMakeLists.txt |
+
+---
+
+## 5. Objektorientierte Analyse und Architektur
+| Name | Erledigt ✔️ / ❌ | Kommentar |
+|------|------------------|-----------|
+| -    | | |
+
+---
+
+## 6. Funktionsüberladung
+| Name         | Erledigt ✔️ / ❌ | Kommentar |
+|--------------|------------------|-----------|
+| | | |
+
+---
+
+## 7. Operatorüberladung
+| Name   | Erledigt ✔️ / ❌ | Kommentar                                                                                                                                               |
+|--------|------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Patrik |  ✔️ | Das A* Pathfinding nutzt eigene Nodes aus Points. Erstere und letztere haben Operatorüberladungen für `==`,`+`,`<`. AStarPathfinder.h line 27,28, 40ff. |
+
+---
+
+## 8. Datei- und Konsolen-IO
+| Name         | Erledigt ✔️ / ❌ | Kommentar |
+|--------------|------------------|-----------|
+| | | |
+
+---
+
+## 9. Smart Pointer
+| Name   | Erledigt ✔️ / ❌ | Kommentar                                                     |
+|--------|------------------|---------------------------------------------------------------|
+| Patrik |  ✔️ | Im entityHandler werden Entitäten durch unique_ptr verwaltet. |
+
+---
+
+## 10. Weitere Standard-Container
+| Name   | Erledigt ✔️ / ❌ | Kommentar                                                                                                                                                                                                                                                                                                                 |
+|--------|------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Patrik |✔️ | Verwendet: <br>`std::map` in für die Attribut Zuweisung des Players: Player.h Line 43ff.<br>`etd::priority_queue` um Knoten mit den geringsten Kosten effizient abzurufen. AStarPathfinder.h line 82. <br> `std::unordered_map`, um bereitsbesuchte Knoten schnell nachschlagen zu können. AStarPathfinder.h line 83 <br> |
+
+---
+
+## 11. Spaß am Projekt 😄
+| Name   | Spaßlevel 1–5 ⭐ | Kommentar                                                           |
+|--------|------------------|---------------------------------------------------------------------|
+| Patrik | ⭐⭐⭐⭐⭐           | hat spaß gemacht, vorallem der Unfug den man mit box2d machen kann. |
+
+---
+
+## 12. Laufzeitpolymorphismus
+| Name    | Erledigt ✔️ / ❌ | Kommentar                                                                                                                                                                                                                                                             |
+|---------|------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Patrik  | ️✔️             | virtuelle Methoden in der NPC base Klasse, um das GUI zu rendern. Aufgteilt in verschiedene Bereiche des Fensters, die von deriving Klassen genutzt werden, um ihre eigenen Inhalte z.B Shop für Items oder Klassenverbesserung darzustellen. neutralNPC.h line 39ff. |
+
+---
+
+## 13. Move-Semantik
+| Name         | Erledigt ✔️ / ❌ | Kommentar |
+|--------------|------------------|-----------|
+| ...          | ...              | ...       |
+
+---
+
+## 14. Vermeidung von Heap-Allokationen mit new und delete
+| Name   | Erledigt ✔️ / ❌ | Kommentar                                                                                                                                                                                                                                                                                           |
+|--------|------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Patrik | ✔️              | Im gesamten Code ist kein `new` und dazugehöriger `delete` zu finden. Entitieyys werden mit uniyyque_ptr verwaltet im EntityHandler. Es wurde bewusst auf shared_pointer hier verzichtet, um overhead zu vermeiden und da das Besitzverhältnis klar im entityHandler liegt und dort zu bleiben hat. |
+
+---
+
+## 15. Eigene Templates
+| Name   | Erledigt ✔️ / ❌ | Kommentar                                                                                                                                                            |
+|--------|------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Patrik |  ✔️ | Erst zum Schluss des Projektes Template funktionen hinzugefügt, um eine Schadensminderung von main vorzunehmen. Da main eine katastrophe ist. Siehe template ordner. |
+
+---
+
+## 16. Debugging
+| Name   | Erledigt ✔️ / ❌ | Kommentar                                                                                                                                                                                                                                                                                             |
+|--------|------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Patrik | ✔️ | Dank dem Debugger wurde es einfach zu verstehen, dass der Aufruf der collisionhandling vor dem des Löschens der Entitäten kommen muss. Da sonst versucht wird auf bereitsgelöscht Entitäten zuzugreifen bzw. ihre ID's überprüft werden, die es nicht mehr gibt, da diese schon gelöscht worden sind. |
+
+---
+
+## 17. Profiling
+| Name         | Erledigt ✔️ / ❌ | Kommentar |
+|--------------|------------------|-----------|
+| ...          | ...              | `valgrind` und `perf` genutzt, Engstellen im IO identifiziert. |
+
+---
+
+## 18. Git
+| Name         | Erledigt ✔️ / ❌ | Kommentar |
+|--------------|------------------|-----------|
+| ...          | ...              | Commits sauber, Branching-Strategie vorhanden. |
+
+---
+
+## 19. Statische Codeanalyse
+| Name         | Erledigt ✔️ / ❌ | Kommentar |
+|--------------|------------------|-----------|
+| ...          | ...              | `clang-tidy` mit Custom-Konfiguration, einige Hinweise übernommen. |
+
+---
+
+> Bitte jede erledigte Anforderung mit ✔️ (oder ❌) und optional einem Kommentar versehen. Spaßlevel: ⭐ = wenig, ⭐⭐⭐⭐⭐ = maximal.
